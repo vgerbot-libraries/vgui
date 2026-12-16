@@ -1,11 +1,10 @@
 use vgui::prelude::*;
+use vgui_base::components::surface::{kbd as base_kbd, KbdProps};
 
 #[vgui_component]
-pub fn kbd(
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
-    view! {
-        <kbd style={css! {
+pub fn kbd(children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
+    base_kbd(KbdProps {
+        style: css! {
             background: var(--muted);
             color: var(--muted-foreground);
             border-width: 1px;
@@ -14,8 +13,8 @@ pub fn kbd(
             border-radius: 4px;
             padding: 1px 6px;
             font-size: 12px;
-        }}>
-            {vgui::for_each(children, |c, _| c)}
-        </kbd>
-    }
+            font-family: "monospace";
+        },
+        children,
+    })
 }

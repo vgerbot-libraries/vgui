@@ -1,6 +1,5 @@
-use vgui::dialog;
-use vgui::for_each;
 use vgui::prelude::*;
+use vgui_base::components::drawer::{drawer as base_drawer, DrawerProps};
 
 #[vgui_component]
 pub fn drawer(
@@ -8,8 +7,11 @@ pub fn drawer(
     on_close: Box<dyn Fn(&mut gpui::App) + 'static>,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
-    dialog(open, on_close, view! {
-        <div style={css! {
+    base_drawer(DrawerProps {
+        open,
+        on_close,
+        children,
+        panel_style: css! {
             background: var(--sidebar);
             color: var(--sidebar-foreground);
             border-width: 1px;
@@ -22,8 +24,6 @@ pub fn drawer(
             display: flex;
             flex-direction: column;
             gap: 8px;
-        }}>
-            {for_each(children, |c, _| c)}
-        </div>
+        },
     })
 }

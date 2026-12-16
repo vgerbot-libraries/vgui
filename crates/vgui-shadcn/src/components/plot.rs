@@ -7,7 +7,10 @@
 //! domain override), so arbitrary math/sample data lands in frame.
 
 use gpui::{hsla, px, Hsla, IntoElement, Styled};
-use vgui::{canvas_element, __var_color};
+use vgui::{__var_color, canvas_element};
+use vgui_base::components::plot::{Plot as PlotData, PlotParts};
+
+pub use vgui_base::components::plot::PlotSeries;
 
 const MARGIN_L: f32 = 40.0;
 const MARGIN_R: f32 = 12.0;
@@ -20,34 +23,11 @@ fn palette(i: usize) -> Hsla {
     hsla(HUES[i % HUES.len()], 0.65, 0.5, 1.0)
 }
 
-/// One named scatter series.
-#[derive(Clone)]
-pub struct PlotSeries {
-    /// Legend label.
-    pub label: String,
-    /// `(x, y)` samples in data coordinates.
-    pub points: Vec<(f32, f32)>,
-}
-
-impl PlotSeries {
-    /// Create a series from samples.
-    pub fn new(label: impl Into<String>, points: Vec<(f32, f32)>) -> Self {
-        Self {
-            label: label.into(),
-            points,
-        }
-    }
-}
-
 /// A Cartesian scatter plot configuration.
 pub struct Plot {
     width: f32,
     height: f32,
-    series: Vec<PlotSeries>,
-    x_label: Option<String>,
-    y_label: Option<String>,
-    /// Optional fixed `(min, max)` data window; otherwise auto-scaled.
-    domain: Option<((f32, f32), (f32, f32))>,
+    data: PlotData,
 }
 
 impl Plot {
@@ -56,70 +36,33 @@ impl Plot {
         Self {
             width,
             height,
-            series: Vec::new(),
-            x_label: None,
-            y_label: None,
-            domain: None,
+            data: PlotData::new(),
         }
     }
 
     /// Add a scatter series.
     pub fn series(mut self, series: PlotSeries) -> Self {
-        self.series.push(series);
+        self.data = self.data.series(series);
         self
     }
 
     /// Set the horizontal axis title.
     pub fn x_label(mut self, label: impl Into<String>) -> Self {
-        self.x_label = Some(label.into());
+        self.data = self.data.x_label(label);
         self
     }
 
     /// Set the vertical axis title.
     pub fn y_label(mut self, label: impl Into<String>) -> Self {
-        self.y_label = Some(label.into());
+        self.data = self.data.y_label(label);
         self
     }
 
     /// Pin the visible data window `((xmin, xmax), (ymin, ymax))`.
     pub fn domain(mut self, x: (f32, f32), y: (f32, f32)) -> Self {
-        self.domain = Some((x, y));
+        self.data = self.data.domain(x, y);
         self
     }
-}
-
-fn bounds(series: &[PlotSeries]) -> ((f32, f32), (f32, f32)) {
-    let mut xmin = f32::INFINITY;
-    let mut xmax = f32::NEG_INFINITY;
-    let mut ymin = f32::INFINITY;
-    let mut ymax = f32::NEG_INFINITY;
-    for s in series {
-        for &(x, y) in &s.points {
-            xmin = xmin.min(x);
-            xmax = xmax.max(x);
-            ymin = ymin.min(y);
-            ymax = ymax.max(y);
-        }
-    }
-    if !xmin.is_finite() {
-        xmin = 0.0;
-        xmax = 1.0;
-        ymin = 0.0;
-        ymax = 1.0;
-    }
-    if (xmax - xmin).abs() < f32::EPSILON {
-        xmax = xmin + 1.0;
-    }
-    if (ymax - ymin).abs() < f32::EPSILON {
-        ymax = ymin + 1.0;
-    }
-    ((xmin, xmax), (ymin, ymax))
-}
-
-fn nice_ticks(min: f32, max: f32) -> Vec<f32> {
-    (0..=TICKS)
-        .map(|i| min + (max - min) * (i as f32 / TICKS as f32))
-        .collect()
 }
 
 /// Render a [`Plot`] to an animated-free canvas element.
@@ -127,13 +70,18 @@ pub fn plot(plot: Plot) -> gpui::AnyElement {
     let Plot {
         width,
         height,
+        data,
+    } = plot;
+
+    let scale = data.scale();
+    let PlotParts {
         series,
         x_label,
         y_label,
-        domain,
-    } = plot;
-
-    let ((xmin, xmax), (ymin, ymax)) = domain.unwrap_or_else(|| bounds(&series));
+        domain: _,
+    } = data.into_parts();
+    let x_ticks = scale.x_ticks(TICKS);
+    let y_ticks = scale.y_ticks(TICKS);
 
     let plot_w = (width - MARGIN_L - MARGIN_R).max(1.0);
     let plot_h = (height - MARGIN_T - MARGIN_B).max(1.0);
@@ -141,17 +89,16 @@ pub fn plot(plot: Plot) -> gpui::AnyElement {
     let axis = __var_color("--foreground", Some(hsla(0.0, 0.0, 0.2, 1.0)));
     let grid_c = __var_color("--border", Some(hsla(0.0, 0.0, 0.85, 1.0)));
     let tick_c = __var_color("--muted-foreground", Some(hsla(0.0, 0.0, 0.45, 1.0)));
-
     canvas_element(move |ctx| {
-        let to_x = |x: f32| MARGIN_L + (x - xmin) / (xmax - xmin) * plot_w;
+        let to_x = |x: f32| MARGIN_L + scale.map_x(x, plot_w);
         // Canvas y grows downward; flip data y.
-        let to_y = |y: f32| MARGIN_T + (1.0 - (y - ymin) / (ymax - ymin)) * plot_h;
+        let to_y = |y: f32| MARGIN_T + scale.map_y(y, plot_h);
 
         // Grid + tick labels.
         ctx.set_stroke_style(grid_c);
         ctx.set_line_width(1.0);
         ctx.set_font("10px sans-serif");
-        for (i, &v) in nice_ticks(xmin, xmax).iter().enumerate() {
+        for (i, &v) in x_ticks.iter().enumerate() {
             let x = to_x(v);
             ctx.begin_path();
             ctx.move_to(x, MARGIN_T);
@@ -162,7 +109,7 @@ pub fn plot(plot: Plot) -> gpui::AnyElement {
                 ctx.fill_text(&format!("{:.1}", v), x - 8.0, MARGIN_T + plot_h + 14.0);
             }
         }
-        for (i, &v) in nice_ticks(ymin, ymax).iter().enumerate() {
+        for (i, &v) in y_ticks.iter().enumerate() {
             let y = to_y(v);
             ctx.begin_path();
             ctx.move_to(MARGIN_L, y);

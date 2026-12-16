@@ -1,7 +1,5 @@
-use vgui::floating_at;
-use vgui::for_each;
 use vgui::prelude::*;
-use vgui::show;
+use vgui_base::components::overlay::{popover as base_popover, PopoverProps};
 
 #[vgui_component]
 pub fn popover(
@@ -9,24 +7,18 @@ pub fn popover(
     anchor: NodeRef,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
-    show(
+    base_popover(PopoverProps {
         open,
-        floating_at(
-            &anchor,
-            view! {
-                <div style={css! {
-                    background: var(--popover);
-                    color: var(--popover-foreground);
-                    border-width: 1px;
-                    border-style: solid;
-                    border-color: var(--border);
-                    border-radius: var(--radius);
-                    padding: 12px;
-                }}>
-                    {for_each(children, |c, _| c)}
-                </div>
-            },
-        ),
-        gpui::Empty,
-    )
+        anchor,
+        style: css! {
+            background: var(--popover);
+            color: var(--popover-foreground);
+            border-width: 1px;
+            border-style: solid;
+            border-color: var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+        },
+        children,
+    })
 }

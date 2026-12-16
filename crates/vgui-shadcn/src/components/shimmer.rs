@@ -5,27 +5,18 @@
 //! transform, so the surface and its moving highlight are painted on a
 //! [`vgui::canvas_element`] and advanced by a reactive interval.
 
-use gpui::{px, hsla, Hsla, IntoElement, Styled};
-use vgui::{canvas_element, create_signal, use_interval, __var_color};
+use gpui::{hsla, px, Hsla, IntoElement, Styled};
+use vgui::{__var_color, canvas_element};
+use vgui_base::components::animation::shimmer_phase;
 
 /// A rectangular shimmer placeholder.
 ///
 /// - `width`/`height` — surface size in logical pixels.
 /// - `period_ms` — full sweep duration; the highlight loops at this rate.
 pub fn shimmer(width: f32, height: f32, period_ms: u64) -> gpui::AnyElement {
-    let (t, set_t) = create_signal(0f32);
-    let (delay, _set_delay) = create_signal(16u64);
-    let tick = t.clone();
-    use_interval(
-        move |cx| {
-            // Advance phase by one ~16ms frame; wrap over a full period.
-            let step = 16.0 / (period_ms.max(1) as f32);
-            set_t.set(cx, (tick.get() + step) % 1.0);
-        },
-        delay,
-    );
+    let phase_signal = shimmer_phase(period_ms);
 
-    let phase = t.get();
+    let phase = phase_signal.get();
     let track = __var_color("--muted", Some(hsla(0.0, 0.0, 0.9, 1.0)));
     let highlight: Hsla = hsla(0.0, 0.0, 1.0, 0.6);
 

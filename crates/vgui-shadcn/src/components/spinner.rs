@@ -6,24 +6,16 @@
 //! on every tick.
 use std::f32::consts::PI;
 
-use gpui::{px, hsla, IntoElement, Styled};
-use vgui::{canvas_element, color, create_signal, use_interval, __var_color};
+use gpui::{hsla, px, IntoElement, Styled};
+use vgui::{__var_color, canvas_element, color};
+use vgui_base::components::animation::spinner_angle;
 
 /// A rotating spinner of `size` logical pixels.
 ///
 /// `speed_ms` is the frame period (~16ms ≈ 60fps); a larger value turns more
 /// slowly. The spinner advances 30° per tick.
 pub fn spinner(size: f32, speed_ms: u64) -> gpui::AnyElement {
-    let (angle, set_angle) = create_signal(0f32);
-    let (delay, _set_delay) = create_signal(speed_ms.max(1));
-    let tick_angle = angle.clone();
-    use_interval(
-        move |cx| {
-            let next = (tick_angle.get() + PI / 6.0) % (2.0 * PI);
-            set_angle.set(cx, next);
-        },
-        delay,
-    );
+    let angle = spinner_angle(speed_ms);
 
     let start = angle.get();
     let half = size / 2.0;

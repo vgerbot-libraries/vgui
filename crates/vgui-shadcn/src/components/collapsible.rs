@@ -1,31 +1,23 @@
-use vgui::for_each;
 use vgui::prelude::*;
-use vgui::show;
+use vgui_base::components::navigation::{
+    collapsible as base_collapsible, collapsible_content as base_collapsible_content,
+    CollapsibleContentProps, CollapsibleProps,
+};
 
 #[vgui_component]
-pub fn collapsible(
-    open: bool,
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
-    view! {
-        <div style={css! { display: flex; flex-direction: column; gap: 4px; }}>
-            {for_each(children, |c, _| c)}
-        </div>
-    }
+pub fn collapsible(open: bool, children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
+    base_collapsible(CollapsibleProps {
+        open,
+        children,
+        style: css! { display: flex; flex-direction: column; gap: 4px; },
+    })
 }
 
 #[vgui_component]
-pub fn collapsible_content(
-    open: bool,
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
-    show(
+pub fn collapsible_content(open: bool, children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
+    base_collapsible_content(CollapsibleContentProps {
         open,
-        view! {
-            <div style={css! { display: flex; flex-direction: column; }}>
-                {for_each(children, |c, _| c)}
-            </div>
-        },
-        gpui::Empty,
-    )
+        children,
+        style: css! { display: flex; flex-direction: column; },
+    })
 }

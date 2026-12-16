@@ -1,74 +1,44 @@
+use std::rc::Rc;
+
 use vgui::prelude::*;
+use vgui_base::components::breadcrumb::{breadcrumb as base_breadcrumb, BreadcrumbProps};
 
 use crate::icons;
 
-/// One breadcrumb entry: `(label, optional click callback)`. The last entry
-/// is rendered as the current page (non-interactive); earlier entries are
-/// clickable links when they carry a callback.
-pub type BreadcrumbItem = (String, Option<Box<dyn Fn(&mut gpui::App) + 'static>>);
+pub use vgui_base::components::breadcrumb::BreadcrumbItem;
 
 #[vgui_component]
 pub fn breadcrumb(items: Vec<BreadcrumbItem>) -> impl gpui::IntoElement {
-    let last = items.len().saturating_sub(1);
-    let mut entries = gpui::div()
-        .flex()
-        .flex_row()
-        .flex_wrap()
-        .items_center()
-        .gap_1();
-    for (i, (label, on_click)) in items.into_iter().enumerate() {
-        let current = i == last;
-        entries = entries.child(view! {
-            <span style={css! {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                gap: 4px;
-            }}>
-                {if i > 0 {
-                    view! { <span>{icons::CHEVRON_RIGHT}</span> }
-                        .into_any_element()
-                } else {
-                    gpui::div().into_any_element()
-                }}
-                {if current {
-                    view! {
-                        <span style={css! { color: var(--foreground); font-weight: 500; }}>
-                            {label}
-                        </span>
-                    }.into_any_element()
-                } else if let Some(on_click) = on_click {
-                    view! {
-                        <button
-                            style={css! {
-                                border-width: 0px;
-                                color: var(--muted-foreground);
-                                cursor: pointer;
-                                padding: 0px;
-                                font-size: 14px;
-                            }}
-                            hover={css! { color: var(--foreground); }}
-                            on:click={click(move |cx| on_click(cx))}
-                        >
-                            {label}
-                        </button>
-                    }.into_any_element()
-                } else {
-                    view! { <span>{label}</span> }.into_any_element()
-                }}
-            </span>
-        });
-    }
-
-    view! {
-        <nav role="navigation" style={css! {
+    base_breadcrumb(BreadcrumbProps {
+        items,
+        separator: Rc::new(|| view! { <span>{icons::CHEVRON_RIGHT}</span> }.into_any_element()),
+        nav: css! {
             display: flex;
             flex-direction: row;
             align-items: center;
             font-size: 14px;
             color: var(--muted-foreground);
-        }}>
-            {entries}
-        </nav>
-    }
+        },
+        list: css! { gap: 0.25rem; },
+        entry: Rc::new(|| {
+            css! {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 4px;
+            }
+        }),
+        current: Rc::new(|| css! { color: var(--foreground); font-weight: 500; }),
+        link: Rc::new(|| {
+            css! {
+                border-width: 0px;
+                color: var(--muted-foreground);
+                cursor: pointer;
+                padding: 0px;
+                font-size: 14px;
+                text-align: center;
+            }
+        }),
+        link_hover: Rc::new(|| css! { color: var(--foreground); }),
+    })
 }

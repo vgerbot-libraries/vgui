@@ -4,6 +4,7 @@
 //! [`prelude`] and call [`theme::apply_theme`] from the render closure.
 
 extern crate self as vgui_shadcn;
+mod style_util;
 
 pub mod components;
 pub mod hoc;

@@ -1,5 +1,8 @@
-use vgui::for_each;
 use vgui::prelude::*;
+use vgui_base::components::button::button as base_button;
+use vgui_base::state_style::StateStyles;
+
+use crate::style_util::css_of;
 
 variants! {
     Button {
@@ -62,22 +65,25 @@ pub fn button(
     on_click: Box<dyn Fn(&mut gpui::App) + 'static>,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
-    let variants = ButtonVariants::default()
-        .variant(variant)
-        .size(size);
-    let on_click = on_click;
-    let children = children;
+    let variants = ButtonVariants::default().variant(variant).size(size);
     let hover = match variant {
         ButtonVariant::Ghost | ButtonVariant::Outline => css! { background: var(--accent); },
         ButtonVariant::Secondary => css! { opacity: 0.8; },
         ButtonVariant::Link => css! { opacity: 0.8; },
         _ => css! { opacity: 0.9; },
     };
-    view! {
-        <button style={variants} hover={hover} on:click={click(move |cx| on_click(cx))}>
-            {for_each(children, |c, _| c)}
-        </button>
-    }
+    let styles = StateStyles {
+        base: css_of(variants),
+        hover: Some(hover),
+        ..StateStyles::default()
+    };
+    base_button(vgui_base::components::button::ButtonProps {
+        disabled: false,
+        selected: false,
+        styles,
+        on_click: Some(on_click),
+        children,
+    })
 }
 
 #[vgui_component]

@@ -6,15 +6,13 @@
 //! default, per-item measurements supported), so unlike gpui's fixed-row
 //! `uniform_list` the rows may differ in height. Wheel events move a scroll
 //! offset clamped to the content; the window is recomputed each render from
-//! [`VirtualListState::visible_range`].
+//! [`vgui::VirtualListState::visible_range`].
 
 use std::rc::Rc;
 
-use gpui::{
-    px, AnyElement, App, InteractiveElement, IntoElement, ParentElement, ScrollDelta,
-    ScrollWheelEvent, Styled, Window,
-};
-use vgui::{create_signal, next_auto_id, VirtualListState};
+use gpui::AnyElement;
+use vgui::css;
+use vgui_base::components::virtual_list::{virtual_list as base_virtual_list, VirtualListProps};
 
 /// A vertically scrolling, variable-height virtual list.
 ///
@@ -28,7 +26,21 @@ pub fn v_virtual_list(
     viewport_height: f32,
     make_row: Rc<dyn Fn(usize) -> AnyElement>,
 ) -> AnyElement {
-    virtual_list(count, row_height, viewport_height, make_row, false)
+    base_virtual_list(VirtualListProps {
+        count,
+        item_extent: row_height,
+        viewport: viewport_height,
+        make_item: make_row,
+        horizontal: false,
+        style: css! {
+            width: 320px;
+            background: var(--card);
+            border-width: 1px;
+            border-style: solid;
+            border-color: var(--border);
+            border-radius: var(--radius);
+        },
+    })
 }
 
 /// A horizontally scrolling, variable-width virtual list. Widths/windowing
@@ -39,88 +51,19 @@ pub fn h_virtual_list(
     viewport_width: f32,
     make_item: Rc<dyn Fn(usize) -> AnyElement>,
 ) -> AnyElement {
-    virtual_list(count, item_width, viewport_width, make_item, true)
-}
-
-fn virtual_list(
-    count: usize,
-    item_extent: f32,
-    viewport: f32,
-    make_item: Rc<dyn Fn(usize) -> AnyElement>,
-    horizontal: bool,
-) -> AnyElement {
-    let state = VirtualListState::new(count, item_extent).with_overscan(item_extent);
-    let (scroll, set_scroll) = create_signal(0.0_f32);
-
-    let offset = scroll.get();
-    let total = state.total_height();
-    let max_offset = (total - viewport).max(0.0);
-    let clamped = offset.clamp(0.0, max_offset);
-    let (first, last) = state.visible_range(clamped, viewport);
-    let before = state.top_spacer(first);
-    let after = state.bottom_spacer(last.saturating_sub(1));
-
-    let read_scroll = scroll.clone();
-    let set_scroll_on_wheel = set_scroll.clone();
-    let total_for_wheel = total;
-    let viewport_for_wheel = viewport;
-    let horiz = horizontal;
-
-    let mut viewport_el = gpui::div()
-        .id(("virtual-list", next_auto_id()))
-        .w(if horizontal { px(viewport) } else { px(320.) })
-        .h(if horizontal { px(120.) } else { px(viewport) })
-        .overflow_hidden()
-        .on_scroll_wheel(move |ev: &ScrollWheelEvent, _w: &mut Window, cx: &mut App| {
-            let dy = match &ev.delta {
-                ScrollDelta::Pixels(p) => {
-                    if horiz {
-                        f32::from(p.x)
-                    } else {
-                        f32::from(p.y)
-                    }
-                }
-                ScrollDelta::Lines(p) => {
-                    let lines = if horiz { p.x } else { p.y };
-                    lines * item_extent
-                }
-            };
-            let cur = read_scroll.get();
-            let max = (total_for_wheel - viewport_for_wheel).max(0.0);
-            set_scroll_on_wheel.set(cx, (cur + dy).clamp(0.0, max));
-        });
-
-    if horizontal {
-        let mut track = gpui::div().flex().flex_row();
-        if before > 0.0 {
-            track = track.child(gpui::div().w(px(before)).h(px(1.)));
-        }
-        for i in first..last {
-            track = track.child(make_item(i));
-        }
-        if after > 0.0 {
-            track = track.child(gpui::div().w(px(after)).h(px(1.)));
-        }
-        viewport_el = viewport_el.child(track);
-    } else {
-        let mut track = gpui::div().flex().flex_col();
-        if before > 0.0 {
-            track = track.child(gpui::div().w(px(1.)).h(px(before)));
-        }
-        for i in first..last {
-            track = track.child(make_item(i));
-        }
-        if after > 0.0 {
-            track = track.child(gpui::div().w(px(1.)).h(px(after)));
-        }
-        viewport_el = viewport_el.child(track);
-    }
-
-    vgui::css! {
-        background: var(--card);
-        border-width: 1px; border-style: solid; border-color: var(--border);
-        border-radius: var(--radius);
-    }
-    .apply(viewport_el)
-    .into_any_element()
+    base_virtual_list(VirtualListProps {
+        count,
+        item_extent: item_width,
+        viewport: viewport_width,
+        make_item,
+        horizontal: true,
+        style: css! {
+            height: 120px;
+            background: var(--card);
+            border-width: 1px;
+            border-style: solid;
+            border-color: var(--border);
+            border-radius: var(--radius);
+        },
+    })
 }

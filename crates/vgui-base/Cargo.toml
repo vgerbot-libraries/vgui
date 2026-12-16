@@ -1,0 +1,29 @@
+[package]
+name = "vgui-base"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Headless, style-free behavior components for vgui"
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+vgui.workspace = true
+gpui.workspace = true
+
+[features]
+default = []
+test-support = ["vgui/test-support"]
+
+[dev-dependencies]
+gpui.workspace = true
+gpui-platform.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+vgui = { workspace = true, features = ["test-support"] }
+
+[target.'cfg(target_family = "wasm")'.dev-dependencies]
+wasm-bindgen = "0.2"

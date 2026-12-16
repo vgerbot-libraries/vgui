@@ -1,6 +1,6 @@
-use vgui::dialog;
 use vgui::for_each;
 use vgui::prelude::*;
+use vgui_base::components::dialog::{dialog as base_dialog, DialogProps};
 
 #[vgui_component]
 pub fn dialog_component(
@@ -8,7 +8,7 @@ pub fn dialog_component(
     on_close: Box<dyn Fn(&mut gpui::App) + 'static>,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
-    dialog(open, on_close, view! {
+    let content = view! {
         <div style={css! {
             background: var(--popover);
             color: var(--popover-foreground);
@@ -24,13 +24,16 @@ pub fn dialog_component(
         }}>
             {for_each(children, |c, _| c)}
         </div>
+    };
+    base_dialog(DialogProps {
+        open,
+        on_close,
+        content: content.into_any_element(),
     })
 }
 
 #[vgui_component]
-pub fn dialog_title(
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
+pub fn dialog_title(children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
     view! {
         <span style={css! { font-size: 18px; font-weight: 600; color: var(--foreground); }}>
             {for_each(children, |c, _| c)}
@@ -39,9 +42,7 @@ pub fn dialog_title(
 }
 
 #[vgui_component]
-pub fn dialog_description(
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
+pub fn dialog_description(children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
     view! {
         <span style={css! { font-size: 14px; color: var(--muted-foreground); }}>
             {for_each(children, |c, _| c)}

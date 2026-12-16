@@ -1,27 +1,14 @@
 use vgui::prelude::*;
+use vgui_base::components::switch::{switch as base_switch, SwitchProps, SwitchStyles};
+use vgui_base::state_style::StateStyles;
 
 #[vgui_component]
 pub fn switch(
     checked: bool,
     on_change: Box<dyn Fn(bool, &mut gpui::App) + 'static>,
 ) -> impl gpui::IntoElement {
-    let track = if checked {
-        css! { background: var(--primary); border-radius: 999px; }
-    } else {
-        css! { background: var(--input); border-radius: 999px; }
-    };
-    let inner = if checked {
-        css! {
-            width: 40px;
-            height: 22px;
-            border-radius: 999px;
-            padding: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-        }
-    } else {
-        css! {
+    let track = StateStyles {
+        base: css! {
             width: 40px;
             height: 22px;
             border-radius: 999px;
@@ -29,21 +16,28 @@ pub fn switch(
             display: flex;
             align-items: center;
             justify-content: flex-start;
-        }
+            background: var(--input);
+            cursor: pointer;
+        },
+        selected: Some(css! {
+            background: var(--primary);
+            justify-content: flex-end;
+        }),
+        ..StateStyles::default()
     };
-    view! {
-        <button
-            style={track}
-            on:click={click(move |cx| on_change(!checked, cx))}
-        >
-            <div style={inner}>
-                <div style={css! {
-                    width: 18px;
-                    height: 18px;
-                    border-radius: 999px;
-                    background: var(--background);
-                }} />
-            </div>
-        </button>
-    }
+    let thumb = StateStyles {
+        base: css! {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: var(--background);
+        },
+        ..StateStyles::default()
+    };
+    base_switch(SwitchProps {
+        checked,
+        disabled: false,
+        styles: SwitchStyles { track, thumb },
+        on_change: Some(on_change),
+    })
 }

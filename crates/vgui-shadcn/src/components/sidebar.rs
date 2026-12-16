@@ -1,12 +1,13 @@
-use vgui::for_each;
 use vgui::prelude::*;
+use vgui_base::components::navigation::{
+    sidebar as base_sidebar, sidebar_item as base_sidebar_item, SidebarItemProps, SidebarProps,
+};
 
 #[vgui_component]
-pub fn sidebar(
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
-    view! {
-        <div style={css! {
+pub fn sidebar(children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
+    base_sidebar(SidebarProps {
+        children,
+        style: css! {
             width: 240px;
             height: 100%;
             background: var(--sidebar);
@@ -19,10 +20,8 @@ pub fn sidebar(
             padding: 12px;
             gap: 4px;
             overflow: hidden;
-        }}>
-            {for_each(children, |c, _| c)}
-        </div>
-    }
+        },
+    })
 }
 
 #[vgui_component]
@@ -32,29 +31,32 @@ pub fn sidebar_item(
     active: bool,
     on_click: Box<dyn Fn(&mut gpui::App) + 'static>,
 ) -> impl gpui::IntoElement {
-    let bg = if active {
-        css! { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
-    } else {
-        css! { background: var(--sidebar); color: var(--sidebar-foreground); }
-    };
-    view! {
-        <button
-            style={bg}
-            hover={css! { background: var(--sidebar-accent); }}
-            on:click={click(move |cx| on_click(cx))}
-        >
-            <div style={css! {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                gap: 8px;
-                padding: 8px 12px;
-                border-radius: var(--radius);
-                width: 100%;
-            }}>
-                <span>{icon}</span>
-                <span>{label}</span>
-            </div>
-        </button>
-    }
+    base_sidebar_item(SidebarItemProps {
+        label,
+        icon,
+        active,
+        active_style: css! {
+            background: var(--sidebar-accent);
+            color: var(--sidebar-accent-foreground);
+            cursor: pointer;
+            text-align: center;
+        },
+        inactive_style: css! {
+            background: var(--sidebar);
+            color: var(--sidebar-foreground);
+            cursor: pointer;
+            text-align: center;
+        },
+        hover_style: css! { background: var(--sidebar-accent); },
+        inner_style: css! {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            width: 100%;
+        },
+        on_click: Some(on_click),
+    })
 }

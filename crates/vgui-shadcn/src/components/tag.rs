@@ -1,6 +1,8 @@
 use vgui::prelude::*;
+use vgui_base::components::tag::{tag as base_tag, TagProps};
 
 use crate::icons;
+use crate::style_util::css_of;
 
 variants! {
     Tag {
@@ -37,26 +39,18 @@ pub fn tag(
     on_close: Box<dyn Fn(&mut gpui::App) + 'static>,
 ) -> impl gpui::IntoElement {
     let variants = TagVariants::default().variant(variant);
-    view! {
-        <span style={variants}>
-            <span>{label}</span>
-            {if closable {
-                view! {
-                    <button
-                        style={css! {
-                            border-width: 0px;
-                            cursor: pointer;
-                            padding: 0px;
-                            line-height: 1;
-                        }}
-                        on:click={click(move |cx| on_close(cx))}
-                    >
-                        {icons::X}
-                    </button>
-                }.into_any_element()
-            } else {
-                gpui::div().into_any_element()
-            }}
-        </span>
-    }
+    base_tag(TagProps {
+        label,
+        closable,
+        on_close,
+        close_icon: icons::X.into_any_element(),
+        root: css_of(variants),
+        close: css! {
+            border-width: 0px;
+            cursor: pointer;
+            padding: 0px;
+            line-height: 1;
+            text-align: center;
+        },
+    })
 }

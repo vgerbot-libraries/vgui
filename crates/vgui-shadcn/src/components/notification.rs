@@ -1,5 +1,10 @@
-use vgui::for_each;
+use std::rc::Rc;
+
 use vgui::prelude::*;
+use vgui_base::components::toast::{
+    toast_viewport as base_toast_viewport, ToastEntry, ToastStyles, ToastViewportProps,
+};
+use vgui_base::state_style::chain;
 
 /// Visual severity of a [`Toast`].
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -43,27 +48,31 @@ impl Toast {
 fn toast_card_style(variant: ToastVariant) -> vgui::Css {
     if variant == ToastVariant::Destructive {
         css! {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 12px;
-            border-radius: var(--radius);
+            background: var(--card);
+            color: var(--destructive);
             border-width: 1px;
             border-style: solid;
             border-color: var(--destructive);
-            background: var(--popover);
+            border-radius: var(--radius);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0px;
         }
     } else {
         css! {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 12px;
-            border-radius: var(--radius);
+            background: var(--popover);
+            color: var(--popover-foreground);
             border-width: 1px;
             border-style: solid;
             border-color: var(--border);
-            background: var(--popover);
+            border-radius: var(--radius);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0px;
         }
     }
 }
@@ -76,10 +85,19 @@ pub fn toast_viewport(
     toasts: Vec<Toast>,
     on_dismiss: Box<dyn Fn(u64, &mut gpui::App) + 'static>,
 ) -> impl gpui::IntoElement {
-    let on_dismiss = std::rc::Rc::new(on_dismiss);
-    portal(
-        view! {
-            <div style={css! {
+    base_toast_viewport(ToastViewportProps {
+        toasts: toasts
+            .into_iter()
+            .map(|toast| ToastEntry {
+                id: toast.id,
+                title: toast.title,
+                description: toast.description,
+                destructive: toast.variant == ToastVariant::Destructive,
+            })
+            .collect(),
+        on_dismiss: Rc::new(on_dismiss),
+        styles: ToastStyles {
+            viewport: css! {
                 position: absolute;
                 top: 16px;
                 right: 16px;
@@ -87,58 +105,47 @@ pub fn toast_viewport(
                 flex-direction: column;
                 gap: 8px;
                 width: 320px;
-            }}>
-                {for_each(toasts.into_iter(), move |toast: Toast, _| {
-                    let on_dismiss = on_dismiss.clone();
-                    let id = toast.id;
-                    let title_color = if toast.variant == ToastVariant::Destructive {
-                        css! { color: var(--destructive); }
-                    } else {
-                        css! { color: var(--popover-foreground); }
-                    };
-                    let description = toast.description.clone();
-                    view! {
-                        <div style={toast_card_style(toast.variant)}>
-                            <div style={css! {
-                                display: flex;
-                                flex-direction: row;
-                                justify-content: space-between;
-                                align-items: center;
-                                gap: 8px;
-                            }}>
-                                <span style={css! { font-size: 14px; font-weight: 600; }}>
-                                    <span style={title_color}>{toast.title}</span>
-                                </span>
-                                <button
-                                    style={css! {
-                                        border-width: 0px;
-                                        cursor: pointer;
-                                        padding: 0px;
-                                        line-height: 1;
-                                        color: var(--muted-foreground);
-                                    }}
-                                    on:click={click(move |cx| on_dismiss(id, cx))}
-                                >
-                                    {crate::icons::X}
-                                </button>
-                            </div>
-                            {if let Some(text) = description {
-                                view! {
-                                    <span style={css! {
-                                        font-size: 13px;
-                                        color: var(--muted-foreground);
-                                    }}>
-                                        {text}
-                                    </span>
-                                }.into_any_element()
-                            } else {
-                                gpui::div().into_any_element()
-                            }}
-                        </div>
-                    }
-                })}
-            </div>
+            },
+            card: Rc::new(|destructive| {
+                toast_card_style(if destructive {
+                    ToastVariant::Destructive
+                } else {
+                    ToastVariant::Default
+                })
+            }),
+            header: Rc::new(|| {
+                css! {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 8px;
+                }
+            }),
+            title: Rc::new(|destructive| {
+                let color = if destructive {
+                    css! { color: var(--destructive); }
+                } else {
+                    css! { color: var(--popover-foreground); }
+                };
+                chain([css! { font-size: 14px; font-weight: 600; }, color])
+            }),
+            close: Rc::new(|| {
+                css! {
+                    border-width: 0px;
+                    cursor: pointer;
+                    padding: 0px;
+                    line-height: 1;
+                    color: var(--muted-foreground);
+                }
+            }),
+            description: Rc::new(|| {
+                css! {
+                    font-size: 13px;
+                    color: var(--muted-foreground);
+                }
+            }),
+            close_icon: Rc::new(|| crate::icons::X.into_any_element()),
         },
-        200,
-    )
+    })
 }

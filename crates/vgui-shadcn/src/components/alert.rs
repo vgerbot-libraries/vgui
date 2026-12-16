@@ -1,5 +1,10 @@
-use vgui::for_each;
 use vgui::prelude::*;
+use vgui_base::components::surface::{
+    alert as base_alert, alert_description as base_alert_description,
+    alert_title as base_alert_title, AlertProps, AlertTextProps,
+};
+
+use crate::style_util::css_of;
 
 variants! {
     Alert {
@@ -28,36 +33,26 @@ variants! {
 }
 
 #[vgui_component]
-pub fn alert(
-    variant: AlertVariant,
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
+pub fn alert(variant: AlertVariant, children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
     let variants = AlertVariants::default().variant(variant);
-    view! {
-        <div style={variants}>
-            {for_each(children, |c, _| c)}
-        </div>
-    }
+    base_alert(AlertProps {
+        style: css_of(variants),
+        children,
+    })
 }
 
 #[vgui_component]
-pub fn alert_title(
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
-    view! {
-        <span style={css! { font-size: 14px; font-weight: 600; }}>
-            {for_each(children, |c, _| c)}
-        </span>
-    }
+pub fn alert_title(children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
+    base_alert_title(AlertTextProps {
+        style: css! { font-size: 14px; font-weight: 600; },
+        children,
+    })
 }
 
 #[vgui_component]
-pub fn alert_description(
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
-    view! {
-        <span style={css! { font-size: 13px; color: var(--muted-foreground); }}>
-            {for_each(children, |c, _| c)}
-        </span>
-    }
+pub fn alert_description(children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
+    base_alert_description(AlertTextProps {
+        style: css! { font-size: 13px; color: var(--muted-foreground); },
+        children,
+    })
 }

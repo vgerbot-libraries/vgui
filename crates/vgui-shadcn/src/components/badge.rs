@@ -1,5 +1,7 @@
-use vgui::for_each;
 use vgui::prelude::*;
+use vgui_base::components::surface::{badge as base_badge, BadgeProps};
+
+use crate::style_util::css_of;
 
 variants! {
     Badge {
@@ -28,14 +30,10 @@ variants! {
 }
 
 #[vgui_component]
-pub fn badge(
-    variant: BadgeVariant,
-    children: Vec<gpui::AnyElement>,
-) -> impl gpui::IntoElement {
+pub fn badge(variant: BadgeVariant, children: Vec<gpui::AnyElement>) -> impl gpui::IntoElement {
     let variants = BadgeVariants::default().variant(variant);
-    view! {
-        <span style={variants}>
-            {for_each(children, |c, _| c)}
-        </span>
-    }
+    base_badge(BadgeProps {
+        style: css_of(variants),
+        children,
+    })
 }

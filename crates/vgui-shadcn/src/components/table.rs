@@ -8,98 +8,22 @@
 //! column widths, so arbitrary content stays aligned.
 
 use gpui::{
-    px, App, ClickEvent, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
-    Styled, Window,
+    px, App, ClickEvent, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, Window,
 };
 use vgui::{create_store, next_auto_id, Store};
 
-/// One column definition.
-#[derive(Clone)]
-pub struct TableColumn {
-    /// Header title.
-    pub title: String,
-    /// Fixed column width in px.
-    pub width: f32,
-    /// Whether clicking the header sorts by this column.
-    pub sortable: bool,
-}
-
-impl TableColumn {
-    /// A non-sortable column.
-    pub fn new(title: impl Into<String>, width: f32) -> Self {
-        Self {
-            title: title.into(),
-            width,
-            sortable: false,
-        }
-    }
-
-    /// Allow header-click sorting on this column.
-    pub fn sortable(mut self) -> Self {
-        self.sortable = true;
-        self
-    }
-}
-
-/// Reactive table state observable by the host.
-#[derive(Clone, Default)]
-pub struct TableState {
-    /// Column currently sorted, if any.
-    pub sort_col: Option<usize>,
-    /// Sort direction (`true` = ascending).
-    pub sort_asc: bool,
-    /// Selected row indices (in the original input order).
-    pub selected: Vec<usize>,
-}
-
-impl TableState {
-    fn is_selected(&self, row: usize) -> bool {
-        self.selected.contains(&row)
-    }
-
-    fn toggle(&mut self, row: usize) {
-        if let Some(slot) = self.selected.iter().position(|r| *r == row) {
-            self.selected.remove(slot);
-        } else {
-            self.selected.push(row);
-        }
-    }
-}
-
-/// A data-grid configuration.
-pub struct DataTable {
-    columns: Vec<TableColumn>,
-    rows: Vec<Vec<String>>,
-}
-
-impl DataTable {
-    /// Start a table with the given columns and row data.
-    ///
-    /// Each row must have at least as many cells as there are columns.
-    pub fn new(columns: Vec<TableColumn>, rows: Vec<Vec<String>>) -> Self {
-        Self { columns, rows }
-    }
-}
+pub use vgui_base::components::table::{DataTable, TableColumn, TableState};
 
 /// Render the table, returning the element and the backing reactive
 /// [`Store`] for reading sort/selection state.
 pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
-    let DataTable { columns, rows } = data;
+    let (columns, rows) = data.into_parts();
     let (store, set_store): (Store<TableState>, vgui::SetStore<TableState>) =
         create_store(TableState::default());
     let snap = store.get();
 
-    // Compute the displayed order from the current sort state.
-    let mut order: Vec<usize> = (0..rows.len()).collect();
-    if let Some(col) = snap.sort_col {
-        let asc = snap.sort_asc;
-        order.sort_by(|&a, &b| {
-            let va = rows.get(a).and_then(|r| r.get(col)).map(String::as_str).unwrap_or("");
-            let vb = rows.get(b).and_then(|r| r.get(col)).map(String::as_str).unwrap_or("");
-            let cmp = va.cmp(vb);
-            if asc { cmp } else { cmp.reverse() }
-        });
-    }
+    let order = snap.ordered_indices(&rows);
 
     // ── Header ──────────────────────────────────────────────────────────
     let mut header_cells = gpui::div().flex().flex_row();
@@ -107,7 +31,13 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
         let set_store = set_store.clone();
         let sortable = col.sortable;
         let indicator = match snap.sort_col {
-            Some(sc) if sc == ci => if snap.sort_asc { " \u{25B2}" } else { " \u{25BC}" },
+            Some(sc) if sc == ci => {
+                if snap.sort_asc {
+                    " \u{25B2}"
+                } else {
+                    " \u{25BC}"
+                }
+            }
             _ => "",
         };
         let title = format!("{}{}", col.title, indicator);
@@ -119,26 +49,11 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
         }
         .apply(gpui::div().w(px(col.width)).h(px(32.)));
         let cell = if sortable {
-            cell.id(("table-head", next_auto_id())).cursor_pointer().on_click(
-                move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
-                    set_store.update(cx, |s| {
-                        match s.sort_col {
-                            Some(current) if current == ci => {
-                                if s.sort_asc {
-                                    s.sort_asc = false;
-                                } else {
-                                    s.sort_col = None;
-                                    s.sort_asc = true;
-                                }
-                            }
-                            _ => {
-                                s.sort_col = Some(ci);
-                                s.sort_asc = true;
-                            }
-                        }
-                    });
-                },
-            )
+            cell.id(("table-head", next_auto_id()))
+                .cursor_pointer()
+                .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
+                    set_store.update(cx, |s| s.toggle_sort(ci));
+                })
         } else {
             cell.id(("table-head-static", next_auto_id()))
         };
@@ -183,7 +98,11 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
             }
         };
         let row = row_bg
-            .apply(gpui::div().w(px(columns.iter().map(|c| c.width).sum::<f32>())).h(px(30.)))
+            .apply(
+                gpui::div()
+                    .w(px(columns.iter().map(|c| c.width).sum::<f32>()))
+                    .h(px(30.)),
+            )
             .id(("table-row", next_auto_id()))
             .cursor_pointer()
             .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {

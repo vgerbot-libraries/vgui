@@ -9,40 +9,10 @@ use std::rc::Rc;
 
 use gpui::App;
 use vgui::prelude::*;
-use vgui::{click, create_signal, create_store};
+use vgui::{click, input_cb};
+use vgui_base::components::questionnaire::QuestionnaireController;
 
-/// One question in a [`Questionnaire`].
-#[derive(Clone)]
-pub struct Question {
-    /// Short prompt shown above the input.
-    pub prompt: String,
-    /// Optional validity predicate over the current answer.
-    pub accept: Option<Rc<dyn Fn(&str) -> bool>>,
-}
-
-impl Question {
-    /// A question with a prompt; any non-empty answer is accepted.
-    pub fn new(prompt: impl Into<String>) -> Self {
-        Self {
-            prompt: prompt.into(),
-            accept: None,
-        }
-    }
-
-    /// Require the answer to satisfy `predicate`.
-    pub fn accept_when(mut self, predicate: impl Fn(&str) -> bool + 'static) -> Self {
-        self.accept = Some(Rc::new(predicate));
-        self
-    }
-
-    fn valid(&self, answer: &str) -> bool {
-        match &self.accept {
-            Some(predicate) => predicate(answer),
-            None => !answer.trim().is_empty(),
-        }
-    }
-}
-
+pub use vgui_base::components::questionnaire::{Advance, Question, QuestionnaireState};
 
 /// Render an interactive questionnaire.
 ///
@@ -51,56 +21,29 @@ pub fn questionnaire(
     questions: Vec<Question>,
     on_finish: Rc<dyn Fn(&Vec<String>, &mut App)>,
 ) -> gpui::AnyElement {
-    let total = questions.len();
-    let (answers, set_answers) = create_store(vec![String::new(); total.max(1)]);
-    let (done, set_done) = create_signal(false);
-    let (index, set_index) = create_signal(0usize);
+    let controller = QuestionnaireController::new(questions, on_finish);
+    let snapshot = controller.snapshot();
+    let total = controller.questions().len();
 
-    let is_done = done.get() || total == 0;
-    let current_idx = index.get();
-
-    let back = {
-        let index = index.clone();
-        let set_index = set_index.clone();
-        click(move |cx| {
-            let i = index.get();
-            if i > 0 {
-                set_index.set(cx, i - 1);
-            }
-        })
-    };
-    let next = {
-        let index = index.clone();
-        let set_index = set_index.clone();
-        let set_done = set_done.clone();
-        let answers = answers.clone();
-        let questions = questions.clone();
-        let on_finish = on_finish.clone();
-        click(move |cx| {
-            let i = index.get();
-            if i >= questions.len() || !questions[i].valid(&answers.get()[i]) {
-                return;
-            }
-            if i + 1 < questions.len() {
-                set_index.set(cx, i + 1);
-            } else {
-                set_done.set(cx, true);
-                let snapshot = answers.get();
-                on_finish(&snapshot, cx);
-            }
-        })
-    };
-
+    let is_done = snapshot.is_done(total);
+    let current_idx = snapshot.index();
     let current_idx_clamped = current_idx.min(total.saturating_sub(1));
-    let question_prompt = questions.get(current_idx_clamped).map(|q| q.prompt.clone());
-    let current_answer = answers.get().get(current_idx).cloned().unwrap_or_default();
-    let is_last = total == 0 || current_idx + 1 >= total;
-    let progress = format!("Step {} / {}", current_idx + 1, total.max(1));
+    let question_prompt = controller
+        .questions()
+        .get(current_idx_clamped)
+        .map(|question| question.prompt.clone());
+    let current_answer = snapshot.current_answer().to_string();
+    let is_last = snapshot.is_last(total);
+    let progress = snapshot.progress(total);
     let prompt = question_prompt.unwrap_or_default();
+    let answer_count = snapshot.answers().len();
 
+    let back_controller = controller.clone();
+    let back = click(move |cx| back_controller.back(cx));
+    let next_controller = controller.clone();
+    let next = click(move |cx| next_controller.next(cx));
+    let input_controller = controller.clone();
 
-    let input_set_answers = set_answers.clone();
-    let snapshot = answers.get();
     let form = vgui::view! {
         <div style={vgui::css!{
             display: flex; flex-direction: column; gap: 10px; padding: 12px;
@@ -120,11 +63,8 @@ pub fn questionnaire(
                     border-radius: var(--radius); background: var(--background);
                     color: var(--foreground);
                 }}
-                on:input={vgui::input_cb(move |raw, cx| {
-                    let qi = index.get();
-                    input_set_answers.update(cx, |buf| {
-                        if qi < buf.len() { buf[qi] = raw.to_string(); }
-                    });
+                on:input={input_cb(move |raw, cx| {
+                    input_controller.input(raw, cx);
                 })}
             />
             <div style={vgui::css!{ display: flex; flex-direction: row; gap: 8px; margin-top: 4px; }}>
@@ -148,7 +88,6 @@ pub fn questionnaire(
             </div>
         </div>
     };
-    let count = snapshot.len();
     let done_view = vgui::view! {
         <div style={vgui::css!{
             display: flex; flex-direction: column; gap: 8px; padding: 12px;
@@ -157,7 +96,7 @@ pub fn questionnaire(
                 {"All done"}
             </span>
             <span style={vgui::css!{ color: var(--muted-foreground); font-size: 12px; }}>
-                {format!("{} answers submitted", count)}
+                {format!("{} answers submitted", answer_count)}
             </span>
         </div>
     };
