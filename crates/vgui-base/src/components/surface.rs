@@ -7,6 +7,7 @@
 use gpui::{
     accesskit::{Orientation, Role},
     AnyElement, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
+    StyledImage,
 };
 use vgui::{next_auto_id, Css};
 
@@ -109,13 +110,39 @@ fn alert_text(props: AlertTextProps) -> AnyElement {
 /// Props for an avatar.
 pub struct AvatarProps {
     pub style: Css,
+    pub image_style: Css,
+    pub image_src: Option<String>,
     pub initials: String,
 }
 
-/// Render avatar initials inside the avatar structure.
+/// Render an image avatar, falling back to initials after an image error.
 pub fn avatar(props: AvatarProps) -> AnyElement {
-    let AvatarProps { style, initials } = props;
-    style.apply(gpui::div().child(initials)).into_any_element()
+    let AvatarProps {
+        style,
+        image_style,
+        image_src,
+        initials,
+    } = props;
+    let (failed_src, set_failed_src) = vgui::create_signal::<Option<String>>(None);
+    let show_image = image_src
+        .as_ref()
+        .is_some_and(|src| failed_src.get().as_ref() != Some(src));
+    let content = if show_image {
+        let src = image_src.expect("show_image implies a source");
+        let error_src = src.clone();
+        let on_error = move |cx: &mut gpui::App| {
+            set_failed_src.set(cx, Some(error_src.clone()));
+        };
+        image_style
+            .apply(
+                vgui::__img_with_events(src.clone(), |_| {}, on_error)
+                    .object_fit(gpui::ObjectFit::Cover),
+            )
+            .into_any_element()
+    } else {
+        gpui::div().child(initials).into_any_element()
+    };
+    style.apply(gpui::div().child(content)).into_any_element()
 }
 
 /// Props for a keyboard key surface.

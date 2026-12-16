@@ -126,6 +126,7 @@ pub fn number_input(props: NumberInputProps) -> AnyElement {
         let commit = commit.clone();
         button(ButtonProps {
             disabled: false,
+            accessibility_label: None,
             selected: false,
             styles: ButtonStyles {
                 base: increment,
@@ -144,6 +145,7 @@ pub fn number_input(props: NumberInputProps) -> AnyElement {
         let commit = commit.clone();
         button(ButtonProps {
             disabled: false,
+            accessibility_label: None,
             selected: false,
             styles: ButtonStyles {
                 base: decrement,

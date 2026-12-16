@@ -11,7 +11,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    point, px, App, ClickEvent, hsla, InteractiveElement, IntoElement, Modifiers, MouseButton,
+    hsla, point, px, App, ClickEvent, InteractiveElement, IntoElement, Modifiers, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, StatefulInteractiveElement,
     Styled, TestAppContext, VisualTestContext, Window,
 };
@@ -103,7 +103,11 @@ fn h_resizable_drags_divider() {
     // Marker is clipped before dragging.
     click(&mut cx, 125., 14.);
     draw(&mut cx);
-    assert_eq!(hit.get(), 0, "marker outside the 100px pane is not clickable");
+    assert_eq!(
+        hit.get(),
+        0,
+        "marker outside the 100px pane is not clickable"
+    );
 
     // Grab the divider strip (~x100) and drag +60px.
     drag(&mut cx, 103., 20., 163., 20.);
@@ -211,5 +215,96 @@ fn canvas_and_chat_widgets_draw() {
         })
     });
     draw(&mut cx);
+    draw(&mut cx);
+}
+
+#[test]
+fn first_tier_components_draw() {
+    apply_theme(false);
+    let mut app = TestAppContext::single();
+    let (_view, mut cx) = app.add_window_view(|window, cx| {
+        vgui::VguiRoot::new(cx, window.window_handle(), || {
+            let checkbox = Checkbox {
+                checked: false,
+                indeterminate: false,
+                disabled: false,
+                accessibility_label: Some("Checkbox".to_string()),
+                on_change: Box::new(|_: bool, _: &mut gpui::App| {}),
+                children: vec!["Checkbox".to_string().into_any_element()],
+            };
+            let radios = radio_group(
+                Some("one".to_string()),
+                vec![RadioOption {
+                    value: "one".to_string(),
+                    label: "One".to_string(),
+                    disabled: false,
+                }],
+                false,
+                gpui::accesskit::Orientation::Vertical,
+                Box::new(|_: String, _: &mut gpui::App| {}),
+            );
+            let accordion = Accordion {
+                items: vec![AccordionItem {
+                    title: "Details".to_string().into_any_element(),
+                    content: "Content".to_string().into_any_element(),
+                    disabled: false,
+                }],
+                open: vec![0],
+                multiple: false,
+                disabled: false,
+                on_open_change: Box::new(|_: Vec<usize>, _: &mut gpui::App| {}),
+            };
+            let alert = AlertDialog {
+                open: false,
+                on_close: Box::new(|_: &mut gpui::App| {}),
+                children: vec!["Alert".to_string().into_any_element()],
+            };
+            let link = Link {
+                href: None::<String>,
+                disabled: false,
+                on_activate: Some(Box::new(|_| {})),
+                children: vec!["Link".to_string().into_any_element()],
+            };
+            let avatars = AvatarGroup {
+                avatars: vec![AvatarData {
+                    initials: "JD".to_string(),
+                    src: None::<String>,
+                }],
+                size: 28.0,
+                limit: 2,
+                ellipsis: true,
+            };
+            let empty = Empty {
+                children: vec![EmptyTitle {
+                    children: vec!["Empty".to_string().into_any_element()],
+                }
+                .into_any_element()],
+            };
+            let copy = clipboard("value", None, None);
+            let circle = ProgressCircle {
+                value: 4.0,
+                max: 10.0,
+                size: 28.0,
+            };
+            vgui::view! {
+                <div style={vgui::css! {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    padding: 16px;
+                }}>
+                    {checkbox}
+                    {radios}
+                    {accordion}
+                    {alert}
+                    {link}
+                    {avatars}
+                    {empty}
+                    {copy}
+                    {circle}
+                </div>
+            }
+        })
+    });
     draw(&mut cx);
 }

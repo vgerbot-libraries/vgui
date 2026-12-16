@@ -5,6 +5,8 @@
 //! style layer. Components contain structural styling only; all presentation
 //! arrives through `vgui::Css` slots on their props.
 
+pub mod accordion;
+pub mod alert_dialog;
 pub mod animation;
 pub mod attachment;
 pub mod breadcrumb;
@@ -14,6 +16,8 @@ pub mod button_group;
 pub mod calendar;
 pub mod carousel;
 pub mod chart;
+pub mod checkbox;
+pub mod clipboard;
 pub mod code_editor;
 pub mod combobox;
 pub mod command_palette;
@@ -29,6 +33,7 @@ pub mod group_box;
 pub mod hover_card;
 pub mod input;
 pub mod inspector;
+pub mod link;
 pub mod markdown;
 pub mod menu;
 pub mod nav_stack;
@@ -41,6 +46,7 @@ pub mod picker;
 pub mod plot;
 pub mod progress;
 pub mod questionnaire;
+pub mod radio;
 pub mod rating;
 pub mod resizable;
 pub mod select;
@@ -54,6 +60,7 @@ pub mod tag;
 pub mod time_field;
 pub mod toast;
 pub mod toggle;
+pub mod toggle_group;
 pub mod toolbar;
 pub mod touch_selection;
 pub mod tree;

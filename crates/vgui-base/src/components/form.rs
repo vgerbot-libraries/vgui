@@ -177,6 +177,7 @@ pub fn form_submit_button(props: FormSubmitProps) -> AnyElement {
     let controller = use_context(&FORM_CONTROLLER);
     button(ButtonProps {
         disabled: false,
+        accessibility_label: None,
         selected: false,
         styles: ButtonStyles {
             base: style,

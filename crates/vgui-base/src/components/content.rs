@@ -3,7 +3,7 @@
 //! Text and action containers own element hierarchy only. All typography,
 //! colors, spacing and layout values arrive through style slots.
 
-use gpui::{AnyElement, IntoElement, ParentElement};
+use gpui::{AnyElement, IntoElement, ParentElement, Styled};
 use vgui::{for_each, Css};
 
 fn empty_css() -> Css {
@@ -46,6 +46,20 @@ pub fn empty_state(props: EmptyStateProps) -> AnyElement {
     styles
         .root
         .apply(gpui::div().child(title).child(description))
+        .into_any_element()
+}
+
+/// Props for a composable empty-state region.
+pub struct EmptyPartProps {
+    pub style: Css,
+    pub children: Vec<AnyElement>,
+}
+
+/// Render a styled flex-column empty-state part.
+pub fn empty_part(props: EmptyPartProps) -> AnyElement {
+    props
+        .style
+        .apply(gpui::div().flex().flex_col().children(props.children))
         .into_any_element()
 }
 

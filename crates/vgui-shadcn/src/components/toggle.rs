@@ -11,6 +11,7 @@ pub fn toggle(
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
     base_toggle(ToggleProps {
+        disabled: false,
         pressed,
         styles: StateStyles {
             base: css! {

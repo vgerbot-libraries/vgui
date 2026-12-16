@@ -22,6 +22,24 @@ pub fn portal(content: impl gpui::IntoElement, priority: usize) -> gpui::AnyElem
     deferred(content).priority(priority).into_any_element()
 }
 
+/// Semantic and dismissal behavior for a modal dialog.
+#[derive(Clone, Copy)]
+pub struct DialogOptions {
+    pub role: gpui::accesskit::Role,
+    pub close_on_escape: bool,
+    pub close_on_backdrop: bool,
+}
+
+impl Default for DialogOptions {
+    fn default() -> Self {
+        Self {
+            role: gpui::accesskit::Role::Dialog,
+            close_on_escape: true,
+            close_on_backdrop: true,
+        }
+    }
+}
+
 /// Render a modal dialog overlay with focus trap and focus restore.
 ///
 /// When `open` is false, returns a hidden element with no layout impact.
@@ -40,6 +58,16 @@ pub fn dialog(
     open: bool,
     on_close: impl Fn(&mut gpui::App) + 'static,
     content: impl gpui::IntoElement,
+) -> gpui::AnyElement {
+    dialog_with_options(open, on_close, content, DialogOptions::default())
+}
+
+/// Render a modal dialog with explicit role and dismissal behavior.
+pub fn dialog_with_options(
+    open: bool,
+    on_close: impl Fn(&mut gpui::App) + 'static,
+    content: impl gpui::IntoElement,
+    options: DialogOptions,
 ) -> gpui::AnyElement {
     let state = crate::reactive::get_or_create_slot(|cx| {
         Arc::new(DialogFocusState {
@@ -90,55 +118,57 @@ pub fn dialog(
     let content_handle = state.content_handle.clone();
 
     deferred(
-        anchored()
-            .position(Point::default())
-            .child(
-                gpui::div()
-                    .id("vgui-dialog-backdrop")
-                    .size_full()
-                    .bg(gpui::hsla(0., 0., 0., 0.5))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .occlude()
-                    .on_key_down({
-                        let on_close = on_close.clone();
-                        let content_handle = content_handle.clone();
-                        move |event: &KeyDownEvent, window: &mut Window, cx: &mut gpui::App| {
-                            if event.keystroke.key == "escape" {
+        anchored().position(Point::default()).child(
+            gpui::div()
+                .id("vgui-dialog-backdrop")
+                .size_full()
+                .bg(gpui::hsla(0., 0., 0., 0.5))
+                .flex()
+                .items_center()
+                .justify_center()
+                .occlude()
+                .on_key_down({
+                    let on_close = on_close.clone();
+                    let content_handle = content_handle.clone();
+                    move |event: &KeyDownEvent, window: &mut Window, cx: &mut gpui::App| {
+                        if event.keystroke.key == "escape" {
+                            if options.close_on_escape {
                                 on_close(cx);
-                            } else if event.keystroke.key == "tab" {
-                                // Focus trap: cycle within dialog content. Call
-                                // focus_next/prev; if it escaped the content
-                                // handle, refocus the content and wrap around.
-                                if event.keystroke.modifiers.shift {
-                                    window.focus_prev(cx);
-                                    if !content_handle.contains_focused(window, cx) {
-                                        content_handle.focus(window, cx);
-                                        window.focus_prev(cx);
-                                    }
-                                } else {
-                                    window.focus_next(cx);
-                                    if !content_handle.contains_focused(window, cx) {
-                                        content_handle.focus(window, cx);
-                                        window.focus_next(cx);
-                                    }
-                                }
-                                cx.stop_propagation();
                             }
+                        } else if event.keystroke.key == "tab" {
+                            // Focus trap: cycle within dialog content. Call
+                            // focus_next/prev; if it escaped the content
+                            // handle, refocus the content and wrap around.
+                            if event.keystroke.modifiers.shift {
+                                window.focus_prev(cx);
+                                if !content_handle.contains_focused(window, cx) {
+                                    content_handle.focus(window, cx);
+                                    window.focus_prev(cx);
+                                }
+                            } else {
+                                window.focus_next(cx);
+                                if !content_handle.contains_focused(window, cx) {
+                                    content_handle.focus(window, cx);
+                                    window.focus_next(cx);
+                                }
+                            }
+                            cx.stop_propagation();
                         }
-                    })
-                    .child(
-                        gpui::div()
-                            .id("vgui-dialog-content")
-                            .track_focus(&content_handle)
-                            .on_mouse_down_out({
-                                let on_close = on_close.clone();
-                                move |_, _, cx| on_close(cx)
-                            })
-                            .child(content),
-                    ),
-            ),
+                    }
+                })
+                .child({
+                    let mut dialog_content = gpui::div()
+                        .id("vgui-dialog-content")
+                        .role(options.role)
+                        .track_focus(&content_handle);
+                    if options.close_on_backdrop {
+                        let on_close = on_close.clone();
+                        dialog_content =
+                            dialog_content.on_mouse_down_out({ move |_, _, cx| on_close(cx) });
+                    }
+                    dialog_content.child(content)
+                }),
+        ),
     )
     .priority(100)
     .into_any_element()
@@ -150,10 +180,7 @@ pub fn dialog(
 /// past the window edge, it snaps inside with an 8px margin. Paints on a
 /// deferred layer at priority 50 (below `dialog`'s 100). No built-in dismissal
 /// — add `on:mouse_down_out` to the content for click-outside behavior.
-pub fn floating(
-    position: Point<Pixels>,
-    content: impl gpui::IntoElement,
-) -> gpui::AnyElement {
+pub fn floating(position: Point<Pixels>, content: impl gpui::IntoElement) -> gpui::AnyElement {
     deferred(
         anchored()
             .position(position)
@@ -168,10 +195,7 @@ pub fn floating(
 ///
 /// Uses the bound element's previous-frame bounds. If the ref is not yet
 /// bound (first frame), falls back to the origin.
-pub fn floating_at(
-    anchor: &crate::NodeRef,
-    content: impl gpui::IntoElement,
-) -> gpui::AnyElement {
+pub fn floating_at(anchor: &crate::NodeRef, content: impl gpui::IntoElement) -> gpui::AnyElement {
     let position = if anchor.is_bound() {
         let bounds = anchor.bounds();
         Point {
@@ -188,8 +212,8 @@ pub fn floating_at(
 mod tests {
     use super::*;
     use gpui::{
-        div, px, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, Keystroke,
-        Modifiers, ParentElement, StatefulInteractiveElement, Styled, TestAppContext,
+        div, px, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, Keystroke, Modifiers,
+        ParentElement, StatefulInteractiveElement, Styled, TestAppContext,
     };
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
@@ -238,7 +262,10 @@ mod tests {
 
         cx.update(|window, cx| {
             outside.focus(window, cx);
-            assert!(outside.is_focused(window), "precondition: background focused");
+            assert!(
+                outside.is_focused(window),
+                "precondition: background focused"
+            );
             open.set(true);
         });
         // Two passes plus a deferred-callback pump so the open transition's
@@ -276,5 +303,56 @@ mod tests {
                 "closing must restore focus to the previously focused element"
             );
         });
+    }
+
+    #[test]
+    fn alert_dialog_disables_backdrop_close_but_allows_escape() {
+        let mut app = TestAppContext::single();
+        let closed = Rc::new(Cell::new(0u32));
+        let outside_clicks = Rc::new(Cell::new(0u32));
+        let (c_close, c_outside) = (closed.clone(), outside_clicks.clone());
+        let (_view, mut cx) = app.add_window_view(|window, cx| {
+            crate::VguiRoot::new(cx, window.window_handle(), move || {
+                let (c_close, c_outside) = (c_close.clone(), c_outside.clone());
+                div()
+                    .size_full()
+                    .id("alert-test-root")
+                    .on_click(move |_, _, _| c_outside.set(c_outside.get() + 1))
+                    .child(dialog_with_options(
+                        true,
+                        move |_| c_close.set(c_close.get() + 1),
+                        div().id("alert-body").w(px(100.)).h(px(60.)),
+                        DialogOptions {
+                            role: gpui::accesskit::Role::AlertDialog,
+                            close_on_escape: true,
+                            close_on_backdrop: false,
+                        },
+                    ))
+                    .into_any_element()
+            })
+        });
+
+        cx.update(|window, cx| {
+            let _ = window.draw(cx);
+        });
+        cx.simulate_event(gpui::MouseDownEvent {
+            position: gpui::point(px(5.), px(5.)),
+            modifiers: Modifiers::default(),
+            button: gpui::MouseButton::Left,
+            click_count: 1,
+            first_mouse: false,
+        });
+        assert_eq!(closed.get(), 0, "backdrop press must not close alert");
+
+        cx.simulate_event(KeyDownEvent {
+            keystroke: Keystroke {
+                modifiers: Modifiers::default(),
+                key: "escape".into(),
+                key_char: None,
+            },
+            is_held: false,
+            prefer_character_input: false,
+        });
+        assert_eq!(closed.get(), 1, "Escape closes exactly once");
     }
 }

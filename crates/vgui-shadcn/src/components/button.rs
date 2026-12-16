@@ -79,6 +79,7 @@ pub fn button(
     };
     base_button(vgui_base::components::button::ButtonProps {
         disabled: false,
+        accessibility_label: None,
         selected: false,
         styles,
         on_click: Some(on_click),

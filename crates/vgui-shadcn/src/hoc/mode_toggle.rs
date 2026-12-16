@@ -16,6 +16,7 @@ pub fn mode_toggle(
         .variant(ButtonVariant::Ghost)
         .size(ButtonSize::Icon);
     base_toggle(ToggleProps {
+        disabled: false,
         pressed: dark,
         styles: StateStyles {
             base: css_of(variants),

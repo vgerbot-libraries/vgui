@@ -91,6 +91,7 @@ pub fn toast_viewport(props: ToastViewportProps) -> AnyElement {
         let title_element = title(toast.destructive).apply(gpui::div().child(toast.title));
         let dismiss = button(ButtonProps {
             disabled: false,
+            accessibility_label: None,
             selected: false,
             styles: ButtonStyles {
                 base: close(),

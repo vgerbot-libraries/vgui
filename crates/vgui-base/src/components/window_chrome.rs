@@ -132,18 +132,36 @@ fn caption_button(
 }
 
 pub struct StatusBar {
-    items: Vec<AnyElement>,
+    left: Vec<AnyElement>,
+    center: Vec<AnyElement>,
+    right: Vec<AnyElement>,
 }
 
 impl StatusBar {
     /// Create an empty status bar.
     pub fn new() -> Self {
-        Self { items: Vec::new() }
+        Self {
+            left: Vec::new(),
+            center: Vec::new(),
+            right: Vec::new(),
+        }
     }
 
-    /// Append one status item.
+    /// Append one item to the center region.
     pub fn item(mut self, item: AnyElement) -> Self {
-        self.items.push(item);
+        self.center.push(item);
+        self
+    }
+
+    /// Append one item to the leading region.
+    pub fn left(mut self, item: AnyElement) -> Self {
+        self.left.push(item);
+        self
+    }
+
+    /// Append one item to the trailing region.
+    pub fn right(mut self, item: AnyElement) -> Self {
+        self.right.push(item);
         self
     }
 }
@@ -154,14 +172,49 @@ impl Default for StatusBar {
     }
 }
 
+fn status_region(
+    items: Vec<AnyElement>,
+    center: bool,
+    justify: gpui::JustifyContent,
+) -> AnyElement {
+    let mut region = div().flex().flex_row().items_center().gap_2();
+    if center {
+        region = region.flex_1();
+    } else {
+        region = region.overflow_hidden();
+    }
+    region.style().justify_content = Some(justify);
+    for item in items {
+        region = region.child(item);
+    }
+    region.into_any_element()
+}
+
 /// Render the bottom status bar.
 pub fn status_bar(bar: StatusBar, style: Css) -> AnyElement {
     let mut row = div().flex().flex_row().items_center().w_full();
     row = style.apply(row);
-    for item in bar.items {
-        row = row.child(item);
-    }
-    row.into_any_element()
+    let has_left = !bar.left.is_empty();
+    let has_right = !bar.right.is_empty();
+    let justify = if has_left && has_right {
+        gpui::JustifyContent::Center
+    } else if has_left {
+        gpui::JustifyContent::FlexEnd
+    } else {
+        gpui::JustifyContent::FlexStart
+    };
+    row.child(status_region(
+        bar.left,
+        false,
+        gpui::JustifyContent::FlexStart,
+    ))
+    .child(status_region(bar.center, true, justify))
+    .child(status_region(
+        bar.right,
+        false,
+        gpui::JustifyContent::FlexStart,
+    ))
+    .into_any_element()
 }
 
 /// Render one labelled status segment.

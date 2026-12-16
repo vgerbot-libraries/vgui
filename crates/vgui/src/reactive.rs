@@ -29,6 +29,7 @@ thread_local! {
     /// Current window handle, set during render for imperative window
     /// control via `with_window`. `None` outside a render scope.
     static WINDOW_HANDLE: RefCell<Option<gpui::AnyWindowHandle>> = const { RefCell::new(None) };
+    static ROOT_ASYNC: RefCell<Option<gpui::AsyncApp>> = const { RefCell::new(None) };
 }
 
 /// Fallback counter for auto-generated element ids when no reactive scope is
@@ -77,6 +78,7 @@ pub(crate) fn enter_scope(scope: Rc<RefCell<Scope>>, cx: &mut gpui::Context<Vgui
     // Reset the per-render element id counter. Each render starts from 0 so
     // that the same logical element gets a stable id across re-renders.
     ELEMENT_ID_COUNTER.with(|c| *c.borrow_mut() = Some(0));
+    ROOT_ASYNC.with(|a| *a.borrow_mut() = Some(cx.to_async()));
 }
 
 pub(crate) fn exit_scope() {
@@ -150,7 +152,8 @@ pub fn exit_child_scope() {
         if scope.initialized && scope.index != scope.slots.len() {
             panic!(
                 "vgui hook order changed in child scope: used {} slots, stored {}",
-                scope.index, scope.slots.len()
+                scope.index,
+                scope.slots.len()
             );
         }
         scope.initialized = true;
@@ -247,7 +250,6 @@ fn current() -> Current {
     })
 }
 
-
 /// Run a closure with the current VguiRoot context. Panics if not inside a
 /// VguiRoot render (same precondition as `create_signal`).
 pub(crate) fn with_root_cx<R>(f: impl FnOnce(&mut gpui::Context<VguiRoot>) -> R) -> R {
@@ -311,11 +313,7 @@ impl<T: Clone + PartialEq + 'static> WriteSignal<T> {
         });
     }
 
-    pub fn update<C: AppContext, R>(
-        &self,
-        cx: &mut C,
-        f: impl FnOnce(&mut T) -> R,
-    ) -> R {
+    pub fn update<C: AppContext, R>(&self, cx: &mut C, f: impl FnOnce(&mut T) -> R) -> R {
         let cache = self.cache.clone();
         self.entity.update(cx, |cell, cx| {
             let old = cell.0.clone();
@@ -510,11 +508,7 @@ impl<T: Clone + 'static> SetStore<T> {
     /// Mutate the state in place through a closure. Always notifies after
     /// the closure returns, even if the mutation was a no-op — downstream
     /// [`Store::select`] signals filter out unchanged slices.
-    pub fn update<C: AppContext, R>(
-        &self,
-        cx: &mut C,
-        f: impl FnOnce(&mut T) -> R,
-    ) -> R {
+    pub fn update<C: AppContext, R>(&self, cx: &mut C, f: impl FnOnce(&mut T) -> R) -> R {
         let cache = self.cache.clone();
         self.entity.update(cx, |cell, cx| {
             let r = f(&mut cell.0);
@@ -598,10 +592,7 @@ pub fn create_store<T: Clone + 'static>(initial: T) -> (Store<T>, SetStore<T>) {
             entity: entity.clone(),
             cache: cache.clone(),
         },
-        SetStore {
-            entity,
-            cache,
-        },
+        SetStore { entity, cache },
     )
 }
 
@@ -668,7 +659,9 @@ pub(crate) fn get_or_create_slot<T: Clone + 'static>(
     let value = factory(cx);
     {
         let mut scope = cur.scope.borrow_mut();
-        scope.slots.push(Slot::Widget(std::sync::Arc::new(value.clone())));
+        scope
+            .slots
+            .push(Slot::Widget(std::sync::Arc::new(value.clone())));
         scope.index += 1;
     }
     value
@@ -700,7 +693,9 @@ pub(crate) fn try_get_or_create_slot<T: Clone + 'static>(
     let cx = unsafe { &mut *cur.cx };
     let value = factory(cx);
     let mut scope = cur.scope.borrow_mut();
-    scope.slots.push(Slot::Widget(std::sync::Arc::new(value.clone())));
+    scope
+        .slots
+        .push(Slot::Widget(std::sync::Arc::new(value.clone())));
     scope.index += 1;
     Some(value)
 }
@@ -848,7 +843,9 @@ pub fn on_cleanup(f: impl Fn() + 'static) {
     }
     {
         let mut scope = cur.scope.borrow_mut();
-        scope.slots.push(Slot::Cleanup(Arc::new(()) as Arc<dyn Any>));
+        scope
+            .slots
+            .push(Slot::Cleanup(Arc::new(()) as Arc<dyn Any>));
         scope.cleanups.push(Rc::new(f));
         scope.index += 1;
     }
@@ -999,6 +996,42 @@ pub fn index_list_or<T, E: gpui::IntoElement, F: gpui::IntoElement>(
     }
 }
 
+/// Handle returned by [`set_timeout`]. Dropping it cancels the timeout.
+pub struct TimeoutHandle {
+    task: Option<gpui::Task<()>>,
+}
+
+impl TimeoutHandle {
+    /// Cancel the timeout. Idempotent.
+    pub fn clear(&mut self) {
+        self.task = None;
+    }
+}
+
+/// Run `callback` once after `duration` on the foreground executor.
+///
+/// Must be called inside a `VguiRoot` render scope. Dropping the returned
+/// handle cancels the pending callback.
+pub fn set_timeout(
+    callback: impl FnOnce(&mut gpui::AsyncApp) + 'static,
+    duration: Duration,
+) -> TimeoutHandle {
+    let async_cx = if let Some(cur) = try_current() {
+        unsafe { &mut *cur.cx }.to_async()
+    } else {
+        ROOT_ASYNC.with(|a| {
+            a.borrow()
+                .clone()
+                .expect("set_timeout requires a mounted VguiRoot")
+        })
+    };
+    let task = async_cx.spawn(async move |cx| {
+        cx.background_executor().timer(duration).await;
+        callback(cx);
+    });
+    TimeoutHandle { task: Some(task) }
+}
+
 // ---------------------------------------------------------------------------
 // setInterval / useInterval — timer primitives.
 //
@@ -1064,11 +1097,9 @@ fn set_interval_async(
     callback: Rc<dyn Fn(&mut gpui::AsyncApp)>,
     duration: Duration,
 ) -> IntervalHandle {
-    let task = async_cx.spawn(async move |cx| {
-        loop {
-            cx.background_executor().timer(duration).await;
-            callback(cx);
-        }
+    let task = async_cx.spawn(async move |cx| loop {
+        cx.background_executor().timer(duration).await;
+        callback(cx);
     });
     IntervalHandle { task: Some(task) }
 }
@@ -1091,10 +1122,7 @@ fn set_interval_async(
 /// ```
 ///
 /// Must be called inside a `VguiRoot` render scope.
-pub fn use_interval(
-    callback: impl Fn(&mut gpui::AsyncApp) + 'static,
-    delay_ms: ReadSignal<u64>,
-) {
+pub fn use_interval(callback: impl Fn(&mut gpui::AsyncApp) + 'static, delay_ms: ReadSignal<u64>) {
     let handle: Rc<RefCell<Option<IntervalHandle>>> = Rc::new(RefCell::new(None));
     let async_cx = with_root_cx(|cx| cx.to_async());
     let callback: Rc<dyn Fn(&mut gpui::AsyncApp)> = Rc::new(callback);
@@ -1151,18 +1179,14 @@ pub fn use_interval(
 ///     }
 /// });
 /// ```
-pub fn use_key_down(
-    handler: impl Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App) + 'static,
-) {
+pub fn use_key_down(handler: impl Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App) + 'static) {
     __register_key_down_handler(handler);
 }
 
 /// Global `keyup` hook — fires on every key release regardless of focus.
 ///
 /// See [`use_key_down`] for semantics.
-pub fn use_key_up(
-    handler: impl Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App) + 'static,
-) {
+pub fn use_key_up(handler: impl Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App) + 'static) {
     __register_key_up_handler(handler);
 }
 
@@ -1178,7 +1202,10 @@ pub fn __test_exit_render_scope() {
 
 #[cfg(test)]
 mod tests {
-    use super::{__test_enter_render_scope as test_enter_render_scope, __test_exit_render_scope as test_exit_render_scope, next_auto_id, should_notify};
+    use super::{
+        __test_enter_render_scope as test_enter_render_scope,
+        __test_exit_render_scope as test_exit_render_scope, next_auto_id, should_notify,
+    };
 
     #[test]
     fn equal_values_do_not_notify() {

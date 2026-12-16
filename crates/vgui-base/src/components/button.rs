@@ -6,7 +6,7 @@
 //! default control renders with zero presentation styles.
 
 use gpui::{
-    accesskit::Role, AnyElement, App, InteractiveElement, IntoElement, ParentElement,
+    accesskit::Role, AnyElement, App, InteractiveElement, IntoElement, ParentElement, SharedString,
     StatefulInteractiveElement,
 };
 use vgui::{click, next_auto_id};
@@ -28,6 +28,7 @@ pub struct ButtonProps {
     /// `styles.selected` slot).
     pub selected: bool,
     pub styles: ButtonStyles,
+    pub accessibility_label: Option<SharedString>,
     pub on_click: Option<ButtonClickHandler>,
     pub children: Vec<AnyElement>,
 }
@@ -66,6 +67,7 @@ pub fn button(props: ButtonProps) -> AnyElement {
         styles,
         on_click,
         children,
+        accessibility_label,
     } = props;
 
     let resolved = styles.resolve_for(selected, disabled);
@@ -75,6 +77,9 @@ pub fn button(props: ButtonProps) -> AnyElement {
         .role(Role::Button)
         .tab_index(0)
         .children(children);
+    if let Some(label) = accessibility_label {
+        element = element.aria_label(label);
+    }
     if disabled {
         element = element.tab_stop(false);
     }
@@ -104,6 +109,7 @@ mod tests {
     fn props(clicked: Rc<Cell<u32>>, disabled: bool) -> ButtonProps {
         ButtonProps {
             disabled,
+            accessibility_label: None,
             selected: false,
             styles: ButtonStyles::default(),
             on_click: Some(Box::new(move |_| clicked.set(clicked.get() + 1))),
@@ -163,6 +169,7 @@ mod tests {
                 button(ButtonProps {
                     disabled: false,
                     selected: false,
+                    accessibility_label: None,
                     styles: ButtonStyles::default(),
                     on_click: None,
                     children: Vec::new(),

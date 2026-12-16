@@ -23,6 +23,7 @@ pub const CHEVRON_DOWN: &str = "▾";
 pub const CHEVRON_LEFT: &str = "‹";
 pub const CHEVRON_UP: &str = "▴";
 pub const CHECK: &str = "✓";
+pub const COPY: &str = "⧉";
 pub const DOT: &str = "•";
 pub const USER: &str = "👤";
 pub const SETTINGS: &str = "⚙";

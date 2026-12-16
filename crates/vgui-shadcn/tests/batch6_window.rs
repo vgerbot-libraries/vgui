@@ -12,12 +12,12 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    point, px, App, IntoElement, InteractiveElement, Modifiers, MouseButton, MouseDownEvent,
+    point, px, App, InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent,
     MouseUpEvent, ParentElement, StatefulInteractiveElement, Styled, TestAppContext,
     VisualTestContext,
 };
-use vgui_shadcn::prelude::*;
 use vgui::{i18n, set_locale, translate};
+use vgui_shadcn::prelude::*;
 fn draw(cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         let _ = window.draw(cx);
@@ -42,27 +42,24 @@ fn click(cx: &mut VisualTestContext, x: f32, y: f32) {
 
 fn name_form(value: &str, submitted: Rc<Cell<u8>>) -> gpui::Div {
     let value = value.to_string();
-    form(
-        Rc::new(move |_cx: &mut App| submitted.set(1)),
-        move || {
-            let input = gpui::div()
-                .w(px(160.))
-                .h(px(28.))
-                .child(vgui::view! { <input value={value.clone()} /> })
-                .into_any_element();
-            vgui::view! {
-                <div style={vgui::css!{ display:flex; flex-direction:column; gap:8px; }}>
-                    {form_field(
-                        "Name",
-                        input,
-                        value.clone(),
-                        required("Name is required"),
-                    )}
-                    {form_submit_button("Submit")}
-                </div>
-            }
-        },
-    )
+    form(Rc::new(move |_cx: &mut App| submitted.set(1)), move || {
+        let input = gpui::div()
+            .w(px(160.))
+            .h(px(28.))
+            .child(vgui::view! { <input value={value.clone()} /> })
+            .into_any_element();
+        vgui::view! {
+            <div style={vgui::css!{ display:flex; flex-direction:column; gap:8px; }}>
+                {form_field(
+                    "Name",
+                    input,
+                    value.clone(),
+                    required("Name is required"),
+                )}
+                {form_submit_button("Submit")}
+            </div>
+        }
+    })
 }
 
 #[test]
@@ -125,24 +122,21 @@ fn imperative_validate_form_reports_validity() {
         let result = result.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
-                let form = form(
-                    Rc::new(|_cx: &mut App| {}),
-                    || {
-                        let field = |v: &str| {
-                            let input = gpui::div()
-                                .w(px(160.))
-                                .h(px(28.))
-                                .child(vgui::view! { <input value={v.to_string()} /> })
-                                .into_any_element();
-                            form_field("Email", input, v.to_string(), email("bad email"))
-                        };
-                        vgui::view! {
-                            <div style={vgui::css!{ display:flex; flex-direction:column; }}>
-                                {field("not-an-email")}
-                            </div>
-                        }
-                    },
-                );
+                let form = form(Rc::new(|_cx: &mut App| {}), || {
+                    let field = |v: &str| {
+                        let input = gpui::div()
+                            .w(px(160.))
+                            .h(px(28.))
+                            .child(vgui::view! { <input value={v.to_string()} /> })
+                            .into_any_element();
+                        form_field("Email", input, v.to_string(), email("bad email"))
+                    };
+                    vgui::view! {
+                        <div style={vgui::css!{ display:flex; flex-direction:column; }}>
+                            {field("not-an-email")}
+                        </div>
+                    }
+                });
                 let probe_result = result.clone();
                 let probe = gpui::div()
                     .id(("probe", vgui::next_auto_id()))
@@ -163,7 +157,11 @@ fn imperative_validate_form_reports_validity() {
     draw(&mut cx);
     click(&mut cx, 10., 14.);
     draw(&mut cx);
-    assert_eq!(result.get(), 0, "malformed email fails imperative validation");
+    assert_eq!(
+        result.get(),
+        0,
+        "malformed email fails imperative validation"
+    );
 }
 
 #[test]
@@ -202,7 +200,11 @@ fn locale_switch_translates_through_pointer_event() {
     assert_eq!(translate("greeting"), "Hello");
 
     click(&mut cx, 10., 30.);
-    assert_eq!(seen.take(), "Bonjour", "set_locale changes subsequent translation");
+    assert_eq!(
+        seen.take(),
+        "Bonjour",
+        "set_locale changes subsequent translation"
+    );
 
     // Restore global locale so other tests start from the default.
     cx.update(|_window, cx| set_locale(cx, "en"));
@@ -241,5 +243,22 @@ fn shimmer_and_window_chrome_draw() {
     });
     draw(&mut cx);
     // Two frames exercise the interval-driven shimmer repaint without panic.
+    draw(&mut cx);
+}
+
+#[test]
+fn status_bar_draws_left_center_and_right_regions() {
+    apply_theme(false);
+    let mut app = TestAppContext::single();
+    let (_view, mut cx) = app.add_window_view(|window, cx| {
+        vgui::VguiRoot::new(cx, window.window_handle(), || {
+            status_bar(
+                StatusBar::new()
+                    .left(status_item("Left"))
+                    .item(status_item("Center"))
+                    .right(status_item("Right")),
+            )
+        })
+    });
     draw(&mut cx);
 }

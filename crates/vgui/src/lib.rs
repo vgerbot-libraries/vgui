@@ -6,100 +6,112 @@
 extern crate self as vgui;
 
 pub use vgui_css::css;
-pub use vgui_css::variants;
 pub use vgui_css::theme;
+pub use vgui_css::variants;
 pub use vgui_tailwind::tw;
-pub use vgui_view::view;
 pub use vgui_view::vgui_component;
+pub use vgui_view::view;
 
+pub mod a11y;
 mod animation;
 mod aria;
-mod child;
+pub mod breakpoint;
 mod canvas;
+mod child;
 mod clipboard;
-mod event;
 mod context;
 mod control;
-mod input_text;
-mod input_widgets;
-mod img;
-mod overlay;
-mod virtual_list;
-mod i18n;
-pub mod a11y;
-pub mod speech;
+mod event;
 mod form;
 mod grid_areas;
 mod history;
+mod i18n;
+mod img;
+mod input_text;
+mod input_widgets;
 mod label;
-pub mod router;
-pub mod breakpoint;
+mod overlay;
 pub mod prelude;
 mod reactive;
 mod ref_handle;
 mod root;
-mod style;
+pub mod router;
+mod shortcuts;
+pub mod speech;
 mod spread;
+mod style;
+pub mod theme;
 mod tw_dynamic;
+mod virtual_list;
 mod web;
 mod window;
-mod shortcuts;
-pub mod theme;
 
 /// In-memory headless window and input simulation for interaction tests.
 #[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
 pub mod headless;
 
+pub use crate::breakpoint::__apply_breakpoint_styles;
+pub use crate::breakpoint::Breakpoint;
+pub use crate::canvas::{canvas_element, color, CanvasTextAlign, Context2D, TextMetrics};
 pub use crate::child::{click, into_child, IntoViewChild};
-pub use crate::virtual_list::{use_scroll_handle, UniformListScrollHandle, ScrollStrategy, VirtualListState};
-pub use crate::canvas::{Context2D, CanvasTextAlign, TextMetrics, canvas_element, color};
-pub use crate::context::{Context, use_context, use_context_or, provide_context, ProviderGuard};
-pub use crate::overlay::{dialog, floating, floating_at, portal};
-pub use crate::history::UndoHistory;
 pub use crate::clipboard::{read_text, write_text};
+pub use crate::context::{__provider_scope_enter, __provider_scope_exit};
+pub use crate::context::{provide_context, use_context, use_context_or, Context, ProviderGuard};
 pub use crate::control::{details, for_each, for_each_or, meter, progress, show, show_when};
-pub use crate::input_text::{
-    input_cb, str_change_cb, text_area, text_input, TextAreaProps, TextKind, TextInput, TextInputProps,
+pub use crate::event::{
+    has_active_drag, KeyboardEvent, PointerEvent, PointerType, ResizeEvent, WheelEvent,
 };
-pub use crate::form::{form_scope, __form_submit, __form_reset};
+pub use crate::form::{__form_reset, __form_submit, form_scope};
+pub use crate::history::UndoHistory;
 pub use crate::i18n::{locale, register_messages, set_locale, translate, use_i18n, DEFAULT_LOCALE};
-pub use crate::input_widgets::{
-    bool_change_cb, checkbox, CheckboxProps, datalist, f64_change_cb, file_input, files_cb, radio,
-    radiogroup, range_input, register_datalist, select, select_with_options, FileProps, RadioProps, RangeProps, SelectProps,
-    str_select_change_cb,
+pub use crate::input_text::{
+    input_cb, str_change_cb, text_area, text_input, TextAreaProps, TextInput, TextInputProps,
+    TextKind,
 };
 pub use crate::input_widgets::{__radiogroup_scope_enter, __radiogroup_scope_exit};
-pub use crate::label::{focus_label_target, __label_scope_enter, label_scope_exit, LabelTarget};
-pub use crate::context::{__provider_scope_enter, __provider_scope_exit};
-pub use crate::reactive::{create_effect, create_memo, create_signal, create_store, enter_child_scope, exit_child_scope, next_auto_id, on_cleanup, index_list, index_list_or, ReadSignal, WriteSignal, Store, SetStore, set_interval, use_interval, use_key_down, use_key_up, IntervalHandle};
-pub use crate::router::{create_router, build_path, match_pattern, RouteMatch, Router};
-pub use crate::breakpoint::Breakpoint;
-pub use crate::breakpoint::__apply_breakpoint_styles;
+pub use crate::input_widgets::{
+    bool_change_cb, checkbox, datalist, f64_change_cb, file_input, files_cb, radio, radiogroup,
+    range_input, register_datalist, select, select_with_options, str_select_change_cb,
+    CheckboxProps, FileProps, RadioProps, RangeProps, SelectProps,
+};
+pub use crate::label::{__label_scope_enter, focus_label_target, label_scope_exit, LabelTarget};
+pub use crate::overlay::{
+    dialog, dialog_with_options, floating, floating_at, portal, DialogOptions,
+};
+pub use crate::reactive::{
+    create_effect, create_memo, create_signal, create_store, enter_child_scope, exit_child_scope,
+    index_list, index_list_or, next_auto_id, on_cleanup, set_interval, set_timeout, use_interval,
+    use_key_down, use_key_up, IntervalHandle, ReadSignal, SetStore, Store, TimeoutHandle,
+    WriteSignal,
+};
 pub use crate::ref_handle::NodeRef;
 pub use crate::root::{mount, VguiRoot};
-pub use crate::event::{KeyboardEvent, PointerEvent, PointerType, ResizeEvent, WheelEvent, has_active_drag};
-pub use gpui::{DragMoveEvent, ExternalPaths, CursorStyle};
+pub use crate::router::{build_path, create_router, match_pattern, RouteMatch, Router};
 pub use crate::shortcuts::{
-    use_shortcuts, Shortcuts, CommandOptions, ContextOptions, KeymapOptions, ShortcutContext,
-    KeyEventType, ShortcutEvent, Interceptor, Shortcut, Keyboard,
+    use_shortcuts, CommandOptions, ContextOptions, Interceptor, KeyEventType, Keyboard,
+    KeymapOptions, Shortcut, ShortcutContext, ShortcutEvent, Shortcuts,
 };
+pub use crate::virtual_list::{
+    use_scroll_handle, ScrollStrategy, UniformListScrollHandle, VirtualListState,
+};
+pub use gpui::{CursorStyle, DragMoveEvent, ExternalPaths};
 // Hidden macro-facing converters wrapping user closures into gpui listeners.
-pub use crate::img::__img_with_events;
-pub use crate::event::{
-    __dom_contextmenu, __dom_dblclick, __dom_hover, __dom_key_down, __dom_key_up, __dom_pointer_down,
-    __dom_pointer_move, __dom_pointer_up, __dom_wheel,
-};
-pub use crate::reactive::__register_resize_handler;
-pub use crate::reactive::{__register_key_down_handler, __register_key_up_handler};
-pub use crate::style::{ApplyStyle, Css, TwStyle};
-pub use crate::spread::Spread;
 pub use crate::animation::{
     apply_animation, apply_animation_expr, apply_transition, interpolate_refinement, Easing,
-    TwAnimation, TwTransition, TransitionProperties,
+    TransitionProperties, TwAnimation, TwTransition,
 };
+pub use crate::event::{
+    __dom_contextmenu, __dom_dblclick, __dom_hover, __dom_key_down, __dom_key_up,
+    __dom_pointer_down, __dom_pointer_move, __dom_pointer_up, __dom_wheel,
+};
+pub use crate::img::__img_with_events;
+pub use crate::reactive::__register_resize_handler;
+pub use crate::reactive::{__register_key_down_handler, __register_key_up_handler};
+pub use crate::spread::Spread;
+pub use crate::style::{ApplyStyle, Css, TwStyle};
 pub use crate::style::{IntoTwStyle, TwClass, TwClassSource};
-pub use crate::tw_dynamic::tw_dynamic;
 pub use crate::theme::{set_theme, with_theme, CssValue, Theme};
+pub use crate::tw_dynamic::tw_dynamic;
 // Hidden helpers called by macro-emitted `var()` code.
 pub use crate::theme::{
     __apply_text_decoration, __apply_text_decoration_style, __resolve_align_content,
@@ -113,10 +125,9 @@ pub use crate::theme::{
 };
 
 pub use crate::window::{
-    open_window, with_window, set_app_menus, on_window_closed, use_window_should_close,
-    AnyWindowHandle, Menu, MenuItem, ResizeEdge, TitlebarOptions,
-    WindowBackgroundAppearance, WindowBounds, WindowDecorations, WindowHandle,
-    WindowKind, WindowOptions,
+    on_window_closed, open_window, set_app_menus, use_window_should_close, with_window,
+    AnyWindowHandle, Menu, MenuItem, ResizeEdge, TitlebarOptions, WindowBackgroundAppearance,
+    WindowBounds, WindowDecorations, WindowHandle, WindowKind, WindowOptions,
 };
 
 /// Web (WASM) platform helper. Call from the `#[wasm_bindgen(start)]`
@@ -130,11 +141,10 @@ pub use crate::web::intercept_keyboard_events;
 pub use crate::reactive::__bind_ref;
 
 // Hidden helpers called by macro-emitted <Switch>/<Index> code.
-pub use crate::reactive::{
-    __switch_dispose_inactive, __switch_enter_branch, __switch_exit_branch,
-    __index_dispose_excess,
-};
 pub use crate::reactive::__try_current;
+pub use crate::reactive::{
+    __index_dispose_excess, __switch_dispose_inactive, __switch_enter_branch, __switch_exit_branch,
+};
 
 // Hidden helpers for grid-template-areas / grid-area resolution.
 pub use crate::grid_areas::{__push_grid_areas, __resolve_grid_area, GridAreasGuard};

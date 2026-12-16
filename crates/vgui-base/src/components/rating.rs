@@ -93,6 +93,7 @@ pub fn rating(props: RatingProps) -> AnyElement {
                     .into_any_element();
                     base_button(ButtonProps {
                         disabled: false,
+                        accessibility_label: None,
                         selected: filled,
                         styles: ButtonStyles {
                             base: button_style,
