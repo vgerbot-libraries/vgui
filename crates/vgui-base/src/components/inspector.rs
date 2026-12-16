@@ -127,6 +127,36 @@ impl InspectorState {
     }
 }
 
+/// Reactive inspector expansion/filter state and update commands.
+#[derive(Clone)]
+pub struct InspectorController {
+    store: vgui::Store<InspectorState>,
+    set_store: vgui::SetStore<InspectorState>,
+}
+
+impl InspectorController {
+    /// Expand all roots and clear the filter in the current render scope.
+    pub fn new(root_count: usize) -> Self {
+        let (store, set_store) = vgui::create_store(InspectorState::with_roots(root_count));
+        Self { store, set_store }
+    }
+
+    /// Current expansion and filter snapshot.
+    pub fn snapshot(&self) -> InspectorState {
+        self.store.get()
+    }
+
+    /// Replace the live filter text.
+    pub fn set_filter(&self, filter: &str, cx: &mut gpui::App) {
+        self.set_store.update(cx, |state| state.set_filter(filter));
+    }
+
+    /// Toggle one tree path.
+    pub fn toggle(&self, path: &str, cx: &mut gpui::App) {
+        self.set_store.update(cx, |state| state.toggle(path));
+    }
+}
+
 /// One visible tree row.
 #[derive(Clone)]
 pub struct InspectorRow<'a> {

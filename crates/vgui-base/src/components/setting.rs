@@ -1,7 +1,7 @@
 //! Settings preferences, row configuration and value updates.
 //!
 //! This module is rendering-free. The style layer maps row configurations to
-//! controls and owns the reactive store returned by its panel renderer.
+//! controls and presents the reactive store returned by [`SettingsController`].
 
 /// Keyed bag of preference values.
 #[derive(Clone, Default)]
@@ -87,6 +87,44 @@ impl Settings {
         } else {
             self.choices.push((id.to_string(), value));
         }
+    }
+}
+
+/// Reactive settings store and update commands.
+#[derive(Clone)]
+pub struct SettingsController {
+    store: vgui::Store<Settings>,
+    set_store: vgui::SetStore<Settings>,
+}
+
+impl SettingsController {
+    /// Create the panel state from its initial preferences.
+    pub fn new(initial: Settings) -> Self {
+        let (store, set_store) = vgui::create_store(initial);
+        Self { store, set_store }
+    }
+
+    /// Current preferences snapshot.
+    pub fn snapshot(&self) -> Settings {
+        self.store.get()
+    }
+
+    /// Backing store returned to host readers.
+    pub fn store(&self) -> vgui::Store<Settings> {
+        self.store.clone()
+    }
+
+    /// Flip a boolean preference.
+    pub fn flip_toggle(&self, id: &str, cx: &mut gpui::App) {
+        self.set_store.update(cx, |settings| {
+            settings.flip_toggle(id);
+        });
+    }
+
+    /// Select one choice option.
+    pub fn set_choice(&self, id: &str, index: usize, cx: &mut gpui::App) {
+        self.set_store
+            .update(cx, |settings| settings.set_choice(id, index));
     }
 }
 

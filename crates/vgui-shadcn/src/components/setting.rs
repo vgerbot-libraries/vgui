@@ -10,7 +10,8 @@ use gpui::{
     App, ClickEvent, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
     Styled, Window,
 };
-use vgui::{create_store, Store};
+use vgui::Store;
+use vgui_base::components::setting::SettingsController;
 
 pub use vgui_base::components::setting::{SettingPanel, SettingPanelParts, SettingRow, Settings};
 
@@ -21,12 +22,12 @@ pub fn settings_panel(panel: SettingPanel) -> (gpui::AnyElement, Store<Settings>
     let title = parts.title;
     let rows = parts.rows;
     let initial = parts.initial;
-    let (store, set_store): (Store<Settings>, vgui::SetStore<Settings>) = create_store(initial);
-    let snapshot = store.get();
+    let controller = SettingsController::new(initial);
+    let snapshot = controller.snapshot();
 
     let rendered: Vec<gpui::AnyElement> = rows
         .into_iter()
-        .map(|row| render_row(row, &set_store, &snapshot))
+        .map(|row| render_row(row, &controller, &snapshot))
         .collect();
 
     let mut body = vgui::css! { display: flex; flex-direction: column; }.apply(gpui::div());
@@ -53,12 +54,12 @@ pub fn settings_panel(panel: SettingPanel) -> (gpui::AnyElement, Store<Settings>
     .child(body)
     .into_any_element();
 
-    (element, store)
+    (element, controller.store())
 }
 
 fn render_row(
     row: SettingRow,
-    set_store: &vgui::SetStore<Settings>,
+    controller: &SettingsController,
     snapshot: &Settings,
 ) -> gpui::AnyElement {
     match row {
@@ -69,7 +70,7 @@ fn render_row(
             default,
         } => {
             let on = snapshot.toggle_or(&id, default);
-            let write_store = set_store.clone();
+            let controller = controller.clone();
             let pill_style = if on {
                 vgui::css! {
                     width: 34px; height: 20px; border-width: 0px; border-radius: 999px;
@@ -97,9 +98,7 @@ fn render_row(
                         .h(gpui::px(20.))
                         .cursor_pointer()
                         .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
-                            write_store.update(cx, |settings| {
-                                settings.flip_toggle(&id);
-                            });
+                            controller.flip_toggle(&id, cx);
                         }),
                 )
                 .child(knob)
@@ -143,7 +142,7 @@ fn render_row(
                 .iter()
                 .enumerate()
                 .map(|(i, opt)| {
-                    let write_store = set_store.clone();
+                    let controller = controller.clone();
                     let choice_id = id.clone();
                     let selected = i == current;
                     let btn_style = if selected {
@@ -167,7 +166,7 @@ fn render_row(
                                 .id(("setting-choice", vgui::next_auto_id()))
                                 .cursor_pointer()
                                 .on_click(move |_: &gpui::ClickEvent, _w, cx: &mut gpui::App| {
-                                    write_store.update(cx, |s| s.set_choice(&choice_id, i));
+                                    controller.set_choice(&choice_id, i, cx);
                                 }),
                         )
                         .child(opt.clone())

@@ -5,8 +5,8 @@
 //! box. Expand/collapse and filtering are reactive.
 
 use vgui::prelude::*;
-use vgui::{click, create_store, for_each, input_cb};
-use vgui_base::components::inspector::{flatten_visible, InspectorRow, InspectorState};
+use vgui::{click, for_each, input_cb};
+use vgui_base::components::inspector::{flatten_visible, InspectorController, InspectorRow};
 
 pub use vgui_base::components::inspector::{InspectNode, Inspector, InspectorParts};
 
@@ -15,16 +15,16 @@ pub fn inspector(inspector: Inspector) -> gpui::AnyElement {
     let parts = inspector.into_parts();
     let title = parts.title;
     let roots = parts.roots;
-    let (state, set_state) = create_store(InspectorState::with_roots(roots.len()));
+    let controller = InspectorController::new(roots.len());
 
-    let snap = state.get();
+    let snap = controller.snapshot();
     let filter = snap.filter().to_string();
     let rows: Vec<gpui::AnyElement> = flatten_visible(&roots, &snap)
         .into_iter()
-        .map(|row| render_row(row, &set_state))
+        .map(|row| render_row(row, &controller))
         .collect();
 
-    let list_set = set_state.clone();
+    let list_controller = controller.clone();
     vgui::view! {
         <div style={vgui::css!{
             display: flex; flex-direction: column;
@@ -46,7 +46,7 @@ pub fn inspector(inspector: Inspector) -> gpui::AnyElement {
                     color: var(--foreground);
                 }}
                 on:input={input_cb(move |raw, cx| {
-                    list_set.update(cx, |state| state.set_filter(raw));
+                    list_controller.set_filter(raw, cx);
                 })}
             />
             <div style={vgui::css!{ display: flex; flex-direction: column; padding-bottom: 6px; }}>
@@ -60,10 +60,7 @@ pub fn inspector(inspector: Inspector) -> gpui::AnyElement {
     .into_any_element()
 }
 
-fn render_row(
-    row: InspectorRow<'_>,
-    set_state: &vgui::SetStore<InspectorState>,
-) -> gpui::AnyElement {
+fn render_row(row: InspectorRow<'_>, controller: &InspectorController) -> gpui::AnyElement {
     let InspectorRow {
         node,
         path,
@@ -82,7 +79,7 @@ fn render_row(
         " ".to_string()
     };
 
-    let toggle_set = set_state.clone();
+    let toggle_controller = controller.clone();
     let toggle_path = path;
     let label = node.name.clone();
     let kind = node.kind.clone();
@@ -105,7 +102,7 @@ fn render_row(
             }}
                 on:click={click(move |cx| {
                     let path = toggle_path.clone();
-                    toggle_set.update(cx, |state| state.toggle(&path));
+                    toggle_controller.toggle(&path, cx);
                 })}
             >{chevron}</span>
             <span style={vgui::css!{ color: var(--foreground); }}>{label}</span>

@@ -109,6 +109,47 @@ impl TableState {
     }
 }
 
+/// Reactive table state and sort/selection commands.
+#[derive(Clone)]
+pub struct TableController {
+    store: vgui::Store<TableState>,
+    set_store: vgui::SetStore<TableState>,
+}
+
+impl TableController {
+    /// Create an empty sort/selection state in the current render scope.
+    pub fn new() -> Self {
+        let (store, set_store) = vgui::create_store(TableState::default());
+        Self { store, set_store }
+    }
+
+    /// Current sort and selection snapshot.
+    pub fn snapshot(&self) -> TableState {
+        self.store.get()
+    }
+
+    /// Backing store returned to host readers.
+    pub fn store(&self) -> vgui::Store<TableState> {
+        self.store.clone()
+    }
+
+    /// Advance sorting for a header column.
+    pub fn toggle_sort(&self, column: usize, cx: &mut gpui::App) {
+        self.set_store.update(cx, |state| state.toggle_sort(column));
+    }
+
+    /// Toggle selection for an original input row.
+    pub fn toggle_row(&self, row: usize, cx: &mut gpui::App) {
+        self.set_store.update(cx, |state| state.toggle(row));
+    }
+}
+
+impl Default for TableController {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// A data-grid configuration.
 pub struct DataTable {
     columns: Vec<TableColumn>,

@@ -11,7 +11,8 @@ use gpui::{
     px, App, ClickEvent, InteractiveElement, IntoElement, ParentElement,
     StatefulInteractiveElement, Styled, Window,
 };
-use vgui::{create_store, next_auto_id, Store};
+use vgui::{next_auto_id, Store};
+use vgui_base::components::table::TableController;
 
 pub use vgui_base::components::table::{DataTable, TableColumn, TableState};
 
@@ -19,16 +20,15 @@ pub use vgui_base::components::table::{DataTable, TableColumn, TableState};
 /// [`Store`] for reading sort/selection state.
 pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
     let (columns, rows) = data.into_parts();
-    let (store, set_store): (Store<TableState>, vgui::SetStore<TableState>) =
-        create_store(TableState::default());
-    let snap = store.get();
+    let controller = TableController::new();
+    let snap = controller.snapshot();
 
     let order = snap.ordered_indices(&rows);
 
     // ── Header ──────────────────────────────────────────────────────────
     let mut header_cells = gpui::div().flex().flex_row();
     for (ci, col) in columns.iter().enumerate() {
-        let set_store = set_store.clone();
+        let controller = controller.clone();
         let sortable = col.sortable;
         let indicator = match snap.sort_col {
             Some(sc) if sc == ci => {
@@ -52,7 +52,7 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
             cell.id(("table-head", next_auto_id()))
                 .cursor_pointer()
                 .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
-                    set_store.update(cx, |s| s.toggle_sort(ci));
+                    controller.toggle_sort(ci, cx);
                 })
         } else {
             cell.id(("table-head-static", next_auto_id()))
@@ -68,7 +68,7 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
     // ── Body (fold rows with .child so every row keeps hit testing) ─────
     let mut body = vgui::css! { display: flex; flex-direction: column; }.apply(gpui::div());
     for row_idx in order {
-        let set_store = set_store.clone();
+        let controller = controller.clone();
         let selected = snap.is_selected(row_idx);
         let mut cells = gpui::div().flex().flex_row();
         for (ci, col) in columns.iter().enumerate() {
@@ -106,7 +106,7 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
             .id(("table-row", next_auto_id()))
             .cursor_pointer()
             .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
-                set_store.update(cx, |s| s.toggle(row_idx));
+                controller.toggle_row(row_idx, cx);
             })
             .child(cells);
         body = body.child(row);
@@ -122,5 +122,5 @@ pub fn table(data: DataTable) -> (gpui::AnyElement, Store<TableState>) {
     .child(body)
     .into_any_element();
 
-    (element, store)
+    (element, controller.store())
 }
