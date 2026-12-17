@@ -1,7 +1,7 @@
 use std::ops::Range;
 use std::time::Duration;
 use gpui::{
-    canvas, fill, px, size, AnyElement, App, AppContext, Bounds, ClipboardItem, Context,
+    canvas, fill, px, size, App, AppContext, Bounds, ClipboardItem, Context,
     ElementInputHandler, Entity, EntityInputHandler, Focusable, HighlightStyle,
     InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, ParentElement, Point, Render, SharedString, StatefulInteractiveElement, Styled,
@@ -403,32 +403,15 @@ impl TextInput {
     }
 
     fn picker_move_highlight(&mut self, delta: i32, cx: &mut Context<Self>) {
-        let dim = days_in_month(self.picker_year, self.picker_month) as i32;
-        let cur = self.picker_highlight_day.unwrap_or(1) as i32;
-        let mut new_day = cur + delta;
-        // Handle month boundary crossing
-        while new_day < 1 {
-            // Go to previous month
-            if self.picker_month == 1 {
-                self.picker_month = 12;
-                self.picker_year -= 1;
-            } else {
-                self.picker_month -= 1;
-            }
-            new_day += days_in_month(self.picker_year, self.picker_month) as i32;
-        }
-        let cur_dim = days_in_month(self.picker_year, self.picker_month) as i32;
-        while new_day > cur_dim {
-            // Go to next month
-            new_day -= cur_dim;
-            if self.picker_month == 12 {
-                self.picker_month = 1;
-                self.picker_year += 1;
-            } else {
-                self.picker_month += 1;
-            }
-        }
-        self.picker_highlight_day = Some(new_day as u32);
+        let (year, month, day) = shift_picker_highlight(
+            self.picker_year,
+            self.picker_month,
+            self.picker_highlight_day.unwrap_or(1),
+            delta,
+        );
+        self.picker_year = year;
+        self.picker_month = month;
+        self.picker_highlight_day = Some(day);
         cx.notify();
     }
 
@@ -1445,7 +1428,7 @@ impl Render for TextInput {
             self.fire_on_change(cx);
         }
 
-        let mut text_style = window.text_style();
+        let text_style = window.text_style();
         let font_size = text_style.font_size.to_pixels(window.rem_size());
         let line_height = text_style
             .line_height
@@ -2339,6 +2322,35 @@ fn weekday_of_first(year: i32, month: u32) -> u32 {
     ((h + 6) % 7) as u32
 }
 
+fn shift_picker_highlight(year: i32, month: u32, day: u32, delta: i32) -> (i32, u32, u32) {
+    let mut year = year;
+    let mut month = month;
+    let mut new_day = day as i32 + delta;
+    while new_day < 1 {
+        if month == 1 {
+            month = 12;
+            year -= 1;
+        } else {
+            month -= 1;
+        }
+        new_day += days_in_month(year, month) as i32;
+    }
+    loop {
+        let month_days = days_in_month(year, month) as i32;
+        if new_day <= month_days {
+            break;
+        }
+        new_day -= month_days;
+        if month == 12 {
+            month = 1;
+            year += 1;
+        } else {
+            month += 1;
+        }
+    }
+    (year, month, new_day as u32)
+}
+
 /// Number of days in a given month.
 fn days_in_month(year: i32, month: u32) -> u32 {
     match month {
@@ -2391,6 +2403,15 @@ mod validate_tests {
         assert_eq!(prev_word_boundary("", 14), 0);
         assert_eq!(prev_word_boundary("abc", 99), 0);
         assert_eq!(prev_word_boundary("build dashboard", 15), 6);
+    }
+
+
+    #[test]
+    fn picker_highlight_crosses_month_and_leap_year_boundaries() {
+        assert_eq!(shift_picker_highlight(2024, 1, 31, 1), (2024, 2, 1));
+        assert_eq!(shift_picker_highlight(2024, 3, 1, -1), (2024, 2, 29));
+        assert_eq!(shift_picker_highlight(2024, 1, 31, 32), (2024, 3, 3));
+        assert_eq!(shift_picker_highlight(2024, 1, 1, -32), (2023, 11, 30));
     }
 
     #[test]

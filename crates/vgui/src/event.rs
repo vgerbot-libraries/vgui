@@ -177,7 +177,7 @@ fn web_key_with_char(ks: &Keystroke, key_char: Option<&String>) -> String {
     web_key_named(ks)
 }
 
-/// Map a gpui `Keystroke` to the web `key` value.
+#[cfg(test)]
 fn web_key(ks: &Keystroke) -> String {
     web_key_with_char(ks, ks.key_char.as_ref())
 }

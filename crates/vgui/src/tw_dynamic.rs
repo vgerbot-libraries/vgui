@@ -6,10 +6,10 @@
 //! `IntoTwStyle` impls for `&str`/`String` to support runtime/composed classes.
 
 use gpui::{
-    point, px, relative, rems, AbsoluteLength, Background, BoxShadow, Corners, CursorStyle,
-    DefiniteLength, Display, Fill, FlexDirection, FlexWrap, FontStyle, FontWeight, Hsla, Length,
-    Overflow, Pixels, Position, Rgba, SharedString, StyleRefinement, TextAlign, TextOverflow,
-    WhiteSpace, black, hsla, rgb, rgba, white,
+    point, px, relative, rems, AbsoluteLength, BoxShadow, CursorStyle, DefiniteLength, Display,
+    Fill, FlexDirection, FlexWrap, FontStyle, FontWeight, Hsla, Length, Overflow, Position,
+    SharedString, StyleRefinement, TextAlign, TextOverflow, WhiteSpace, black, hsla, rgb, rgba,
+    white,
 };
 use vgui_tailwind_core::{
     border_radius_value, border_width_value, color_rgb, font_size_value, parse_class, spacing_value,
@@ -1793,6 +1793,3 @@ fn shadow_data(s: &str) -> Option<Vec<BoxShadow>> {
     })
 }
 
-// Suppress unused-import warnings for items used only in specific match arms.
-#[allow(unused_imports)]
-use gpui::{Background as _, Rgba as _};

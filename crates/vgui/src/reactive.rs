@@ -1,4 +1,3 @@
-use std::any::Any;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -327,10 +326,6 @@ impl<T: Clone + PartialEq + 'static> WriteSignal<T> {
     }
 }
 
-pub(crate) fn should_notify<T: PartialEq>(old: &T, new: &T) -> bool {
-    old != new
-}
-
 fn with_tracking<R>(f: impl FnOnce() -> R) -> (R, Vec<EntityId>) {
     TRACKING.with(|t| *t.borrow_mut() = Some(Vec::new()));
     let result = f();
@@ -347,7 +342,6 @@ pub(crate) struct TypedCell<T> {
 struct MemoRuntime<T: Clone + PartialEq + 'static> {
     cell: TypedCell<T>,
     compute: Arc<dyn Fn() -> T>,
-    deps: Vec<EntityId>,
 }
 
 pub fn create_signal<T: Clone + PartialEq + 'static>(
@@ -757,7 +751,6 @@ pub fn create_memo<T: Clone + PartialEq + 'static>(f: impl Fn() -> T + 'static) 
     let runtime = Rc::new(MemoRuntime {
         cell: typed.clone(),
         compute: compute.clone(),
-        deps: deps.clone(),
     });
     let sub = cx.observe(&entity, |this, observed, cx| {
         this.notify_dep(observed.entity_id(), cx);
@@ -794,7 +787,7 @@ pub fn create_effect(f: impl Fn() + 'static) {
         let index = scope.index;
         if index < scope.slots.len() {
             match &scope.slots[index] {
-                Slot::Effect(_) => {}
+                Slot::Effect => {}
                 _ => panic!("vgui signal slot {index} changed type"),
             }
             scope.index += 1;
@@ -806,7 +799,7 @@ pub fn create_effect(f: impl Fn() + 'static) {
     let ((), deps) = with_tracking(|| run());
     {
         let mut scope = cur.scope.borrow_mut();
-        scope.slots.push(Slot::Effect(Arc::new(()) as Arc<dyn Any>));
+        scope.slots.push(Slot::Effect);
         scope.effects.push(crate::root::EffectSlot {
             run: run.clone(),
             deps,
@@ -834,7 +827,7 @@ pub fn on_cleanup(f: impl Fn() + 'static) {
         let index = scope.index;
         if index < scope.slots.len() {
             match &scope.slots[index] {
-                Slot::Cleanup(_) => {}
+                Slot::Cleanup => {}
                 _ => panic!("vgui slot {index} changed type"),
             }
             scope.index += 1;
@@ -843,9 +836,7 @@ pub fn on_cleanup(f: impl Fn() + 'static) {
     }
     {
         let mut scope = cur.scope.borrow_mut();
-        scope
-            .slots
-            .push(Slot::Cleanup(Arc::new(()) as Arc<dyn Any>));
+        scope.slots.push(Slot::Cleanup);
         scope.cleanups.push(Rc::new(f));
         scope.index += 1;
     }
@@ -1204,14 +1195,8 @@ pub fn __test_exit_render_scope() {
 mod tests {
     use super::{
         __test_enter_render_scope as test_enter_render_scope,
-        __test_exit_render_scope as test_exit_render_scope, next_auto_id, should_notify,
+        __test_exit_render_scope as test_exit_render_scope, next_auto_id,
     };
-
-    #[test]
-    fn equal_values_do_not_notify() {
-        assert!(!should_notify(&1, &1));
-        assert!(should_notify(&1, &2));
-    }
 
     #[test]
     fn next_auto_id_is_sequential_within_a_render() {

@@ -272,7 +272,7 @@ mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
 
-    use gpui::{px, Modifiers, Styled};
+    use gpui::{px, Modifiers};
 
     use super::*;
     use crate::test_support::run_headless;

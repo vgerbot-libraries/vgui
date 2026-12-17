@@ -1,6 +1,6 @@
 //! Compile/smoke test for button tab, img alt, textarea rows, and meter.
 
-use gpui::{App, Element, IntoElement};
+use gpui::{App, IntoElement};
 use vgui::prelude::*;
 use vgui::view;
 

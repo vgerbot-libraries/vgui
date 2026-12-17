@@ -164,7 +164,7 @@ pub fn dialog_with_options(
                     if options.close_on_backdrop {
                         let on_close = on_close.clone();
                         dialog_content =
-                            dialog_content.on_mouse_down_out({ move |_, _, cx| on_close(cx) });
+                            dialog_content.on_mouse_down_out(move |_, _, cx| on_close(cx));
                     }
                     dialog_content.child(content)
                 }),
@@ -311,7 +311,7 @@ mod tests {
         let closed = Rc::new(Cell::new(0u32));
         let outside_clicks = Rc::new(Cell::new(0u32));
         let (c_close, c_outside) = (closed.clone(), outside_clicks.clone());
-        let (_view, mut cx) = app.add_window_view(|window, cx| {
+        let (_view, cx) = app.add_window_view(|window, cx| {
             crate::VguiRoot::new(cx, window.window_handle(), move || {
                 let (c_close, c_outside) = (c_close.clone(), c_outside.clone());
                 div()

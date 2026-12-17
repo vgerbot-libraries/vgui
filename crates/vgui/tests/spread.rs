@@ -14,12 +14,6 @@ use vgui::{view, Spread};
 /// behavior, copied from `tests/events.rs`.
 struct RenderScope;
 
-impl RenderScope {
-    fn new() -> Self {
-        vgui::__test_enter_render_scope();
-        RenderScope
-    }
-}
 
 impl Drop for RenderScope {
     fn drop(&mut self) {
@@ -29,20 +23,22 @@ impl Drop for RenderScope {
 
 // ── Test component: Greeting ─────────────────────────────────────────
 
-/// A simple component with a single `name` field.
+/// A simple component with a name and punctuation field.
 pub struct Greeting {
     pub name: String,
+    pub punctuation: String,
 }
 
 impl gpui::IntoElement for Greeting {
     type Element = gpui::AnyElement;
     fn into_element(self) -> Self::Element {
         let name = self.name;
+        let punctuation = self.punctuation;
         view! {
             <div>
                 {"Hello, "}
                 {name}
-                {"!"}
+                {punctuation}
             </div>
         }
         .into_any_element()
@@ -101,7 +97,7 @@ impl Spread<gpui::Div> for DivExtras {
 #[test]
 fn component_spread_builds() {
     let _scope = RenderScope;
-    let props = Greeting { name: "world".to_string() };
+    let props = Greeting { name: "world".to_string(), punctuation: "!".to_string() };
     let el = view! {
         <Greeting {..props} />
     };
@@ -111,11 +107,11 @@ fn component_spread_builds() {
 #[test]
 fn component_spread_with_override_builds() {
     let _scope = RenderScope;
-    let props = Greeting { name: "world".to_string() };
+    let props = Greeting { name: "world".to_string(), punctuation: "?".to_string() };
     // Explicit `name` field overrides the spread — Rust struct update
     // semantics: named fields win over `..base`.
     let el = view! {
-        <Greeting {..props} name={"override".to_string()} />
+        <Greeting name={"override".to_string()} {..props} />
     };
     let _any = el.into_any_element();
 }

@@ -81,7 +81,6 @@ pub(crate) fn parse_element_or_fragment(
                 tag,
                 attrs,
                 children: Vec::new(),
-                self_closing: true,
             }));
         }
         if is_punct(&tokens[*i], '>') {
@@ -92,7 +91,6 @@ pub(crate) fn parse_element_or_fragment(
                     tag,
                     attrs,
                     children: Vec::new(),
-                    self_closing: true,
                 }));
             }
             *i += 1;
@@ -157,7 +155,6 @@ pub(crate) fn parse_element_or_fragment(
         tag,
         attrs,
         children,
-        self_closing: false,
     }))
 }
 

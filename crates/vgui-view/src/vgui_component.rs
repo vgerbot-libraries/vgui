@@ -118,6 +118,7 @@ pub fn vgui_component_impl(
         let mut new_sig = item.sig.clone();
         new_sig.ident = render_fn_ident.clone();
         quote! {
+            #[allow(non_snake_case)]
             #new_sig
             #block
         }

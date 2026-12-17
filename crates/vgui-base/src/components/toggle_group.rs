@@ -114,7 +114,7 @@ mod interaction_tests {
     use std::cell::RefCell;
     use std::rc::Rc;
 
-    use gpui::{div, IntoElement, ParentElement, Styled};
+    use gpui::{div, IntoElement, Styled};
 
     use super::{next_toggle_states, toggle_group, ToggleGroupProps};
     use crate::components::toggle::{toggle, ToggleProps};

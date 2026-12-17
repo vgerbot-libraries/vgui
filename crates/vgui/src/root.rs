@@ -50,8 +50,8 @@ pub(crate) struct EffectSlot {
 pub(crate) enum Slot {
     Signal(std::sync::Arc<dyn std::any::Any>),
     Memo(std::sync::Arc<dyn std::any::Any>),
-    Effect(std::sync::Arc<dyn std::any::Any>),
-    Cleanup(std::sync::Arc<dyn std::any::Any>),
+    Effect,
+    Cleanup,
     Widget(std::sync::Arc<dyn std::any::Any>),
 }
 

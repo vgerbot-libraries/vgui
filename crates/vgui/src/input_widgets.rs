@@ -1,5 +1,5 @@
 use gpui::{
-    canvas, deferred, fill, px, quad, size, AnyElement, App, AppContext, BorderStyle, Bounds,
+    canvas, deferred, fill, px, quad, size, App, AppContext, BorderStyle, Bounds,
     Context, Entity, FocusHandle, Focusable, InteractiveElement, IntoElement, KeyDownEvent,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, PathPromptOptions,
     Point, Render, SharedString, Stateful, StatefulInteractiveElement, Styled, Window, hsla,
@@ -137,6 +137,7 @@ pub fn checkbox(props: CheckboxProps) -> Stateful<gpui::Div> {
     }
     el
         .border_1()
+        .bg(box_color)
         .border_color(border_color)
         .flex()
         .items_center()

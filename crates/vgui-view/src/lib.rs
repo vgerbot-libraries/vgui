@@ -48,7 +48,6 @@ pub(crate) struct Element {
     pub(crate) tag: Ident,
     pub(crate) attrs: Vec<Attr>,
     pub(crate) children: Vec<Node>,
-    pub(crate) self_closing: bool,
 }
 #[derive(Clone)]
 pub(crate) struct Attr {

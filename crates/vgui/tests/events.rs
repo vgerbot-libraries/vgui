@@ -21,13 +21,6 @@ fn element_id<E: Element>(el: &E) -> Option<ElementId> {
 /// behavior, copied from `tests/element_id.rs`.
 struct RenderScope;
 
-impl RenderScope {
-    fn new() -> Self {
-        vgui::__test_enter_render_scope();
-        RenderScope
-    }
-}
-
 impl Drop for RenderScope {
     fn drop(&mut self) {
         vgui::__test_exit_render_scope();

@@ -20,8 +20,8 @@ use crate::event::KeyboardEvent;
 use crate::reactive::{get_or_create_slot, use_key_down, use_key_up};
 
 pub use shortcuts::{
-    CommandOptions, ContextGuard, ContextOptions, Interceptor, InterceptorGuard, KeyEventType,
-    KeymapOptions, MacroMatcher, MacroRegistry, Matcher, ModifierKind, Shortcut, ShortcutContext,
+    CommandOptions, ContextGuard, ContextOptions, Interceptor, KeyEventType, KeymapOptions,
+    Shortcut, ShortcutContext,
     ShortcutEvent, ShortcutKeyboardEvent, Keyboard,
 };
 

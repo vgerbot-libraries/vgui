@@ -11,8 +11,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{
-    point, px, InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
-    ParentElement, Styled, TestAppContext, VisualTestContext,
+    point, px, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, ParentElement,
+    Styled, TestAppContext, VisualTestContext,
 };
 use vgui_shadcn::prelude::*;
 

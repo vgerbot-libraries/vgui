@@ -442,6 +442,18 @@ fn variants_base_and_dimension() {
     );
     // default selects the first option (red)
     assert_eq!(probe.0.background, Some(gpui::rgb(0xff0000).into()));
+
+    let green = ApplyStyle::apply_to(
+        TestBtnVariants::default().color(TestBtnColor::Green),
+        Probe(StyleRefinement::default()),
+    );
+    assert_eq!(green.0.background, Some(gpui::rgb(0x00ff00).into()));
+
+    let blue = ApplyStyle::apply_to(
+        TestBtnVariants::default().color(TestBtnColor::Blue),
+        Probe(StyleRefinement::default()),
+    );
+    assert_eq!(blue.0.background, Some(gpui::rgb(0x0000ff).into()));
 }
 
 #[test]
@@ -457,6 +469,18 @@ fn variants_composition() {
         probe.0.corner_radii.top_left,
         Some(gpui::AbsoluteLength::from(px(4.)))
     );
+
+    let large = ApplyStyle::apply_to(
+        TestBtn2Variants::default().size(TestBtn2Size::Lg),
+        Probe(StyleRefinement::default()),
+    );
+    assert_eq!(large.0.padding.top, Some(DefiniteLength::from(px(12.))));
+
+    let blue = ApplyStyle::apply_to(
+        TestBtn2Variants::default().color(TestBtn2Color::Blue),
+        Probe(StyleRefinement::default()),
+    );
+    assert_eq!(blue.0.background, Some(gpui::rgb(0x0000ff).into()));
 }
 
 #[test]
@@ -481,6 +505,12 @@ fn variants_no_base() {
     assert_eq!(probe.0.background, Some(gpui::rgb(0xff0000).into()));
     // no base => padding untouched
     assert_eq!(probe.0.padding.top, None);
+
+    let green = ApplyStyle::apply_to(
+        TestBtn3Variants::default().color(TestBtn3Color::Green),
+        Probe(StyleRefinement::default()),
+    );
+    assert_eq!(green.0.background, Some(gpui::rgb(0x00ff00).into()));
 }
 
 #[test]
