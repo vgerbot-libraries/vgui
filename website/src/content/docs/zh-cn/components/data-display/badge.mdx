@@ -1,0 +1,29 @@
+---
+title: Badge
+description: 使用四种紧凑的视觉变体标记内容。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`badge` 模块导出生成式组件 `Badge`、`BadgeVariant` 和 `badge()` 函数。
+
+<LiveRustExample example="badge" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="四种 Badge 变体" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Badge { variant, children }` | 必填：`variant: BadgeVariant` 和 `children: Vec<AnyElement>`。 |
+| `BadgeVariant::Default` | 主色标签。 |
+| `BadgeVariant::Secondary` | 次级填充标签。 |
+| `BadgeVariant::Outline` | 使用背景色的描边标签。 |
+| `BadgeVariant::Destructive` | 危险操作色标签。 |
+| `badge(variant, children)` | `Badge` 的函数形式。 |
+
+生成的结构体没有 `Default`，两个字段都必须提供。子元素可以是任意元素，而不仅是文本。
+
+## 行为与限制
+
+Badge 是静态行内标签，没有点击回调、关闭按钮、计数、图标插槽或语义状态角色。请同时通过文字和颜色表达状态，不要只依赖颜色。
+
+[返回数据展示分类](../)

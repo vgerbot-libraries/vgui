@@ -1,0 +1,23 @@
+---
+title: time_field
+description: 在分段输入框中输入小时、分钟和可选秒数。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`time_field` 模块导出 `time_field(with_seconds, on_change)`。
+
+<LiveRustExample example="time_field" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="分段时间输入" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `with_seconds: bool` | 为 true 时显示额外的秒输入段。 |
+| `on_change` | `Rc<dyn Fn(u32, u32, u32, &mut App)>`，接收 `(hour, minute, second)`。 |
+
+## 行为与限制
+
+字段初始为空；所有可见段都能解析时触发回调。发出的时、分、秒会被夹取到有效范围，但输入文本不会因此重新格式化。隐藏秒段时，回调的秒数为零。没有初始受控值、AM/PM 模式、时区支持、验证信息或日期关联。
+
+[返回操作与表单控件](../)

@@ -1,0 +1,26 @@
+---
+title: Shimmer
+description: Display an animated canvas placeholder for loading content.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `shimmer` module provides the ordinary function `shimmer(width, height, period_ms)`, which returns `AnyElement`.
+
+<LiveRustExample example="shimmer" previewTitle="Animated shimmer placeholders" />
+
+## API
+
+| Argument | Type and behavior |
+| --- | --- |
+| `width` | `f32` surface width in logical pixels. |
+| `height` | `f32` surface height in logical pixels. |
+| `period_ms` | `u64` duration of one highlight sweep in milliseconds. The animation interval is clamped to at least 1 ms. |
+
+## Behavior and limitations
+
+The component paints a muted rounded base and a moving translucent highlight on a canvas. It owns an interval-driven repaint and requires a normal `VguiRoot` render scope.
+
+The highlight is not clipped to the rounded corners, and there is no text, content skeleton composition API, pause control, or accessibility semantics. Use `Skeleton` for a static placeholder.
+
+[Back to Overlays and Feedback](../)

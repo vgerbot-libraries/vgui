@@ -1,0 +1,24 @@
+---
+title: code_editor
+description: Display read-only source with lexical highlighting and line numbers.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `code_editor` module exports `code_editor(source, Language)` together with its lexer types.
+
+<LiveRustExample example="code_editor" previewTitle="Read-only highlighted Rust source" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `source` | `impl Into<String>` containing the text to display. |
+| `Language` | `Rust`, `JavaScript`, or `Python`. |
+| `tokenize`, `Highlighter`, `Token`, `TokenKind` | Lower-level lexical analysis exports. |
+
+## Behavior and limitations
+
+This is a read-only, single-pass lexical highlighter with line numbers. It is not editable and provides no LSP, completion, diagnostics, semantic analysis, selection model, or minimap. Block comments can carry across lines. Trailing empty source lines are not rendered as extra rows, and the view does not add its own scrolling container.
+
+[Back to Actions and Form Controls](../)

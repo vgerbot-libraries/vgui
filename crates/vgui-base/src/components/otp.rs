@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use gpui::{AnyElement, App, IntoElement, ParentElement};
-use vgui::{create_store, for_each, input_cb, Css};
+use vgui::{create_store, input_cb, Css};
 
 /// Receives the assembled code whenever all cells are non-empty.
 pub type OtpCompleteHandler = Rc<dyn Fn(String, &mut App)>;
@@ -82,7 +82,8 @@ pub fn otp_input(props: OtpProps) -> AnyElement {
     let OtpStyles { row, cell } = styles;
     let (digits, set_digits) = create_store(vec![String::new(); length]);
 
-    let cells = for_each(0..length, move |i: usize, _pos| {
+    let mut cells = Vec::with_capacity(length);
+    for i in 0..length {
         let set_digits = set_digits.clone();
         let digits_read = digits.clone();
         let on_complete = on_complete.clone();
@@ -90,7 +91,7 @@ pub fn otp_input(props: OtpProps) -> AnyElement {
         let value = digits_read.get().get(i).cloned().unwrap_or_default();
         let cell_style = cell(i);
 
-        vgui::view! {
+        cells.push(vgui::view! {
             <input
                 type="text"
                 value={value}
@@ -102,13 +103,10 @@ pub fn otp_input(props: OtpProps) -> AnyElement {
                     }
                 })}
             />
-        }
-    });
-
-    vgui::view! {
-        <div style={row}>{cells}</div>
+        });
     }
-    .into_any_element()
+
+    row.apply(gpui::div().children(cells)).into_any_element()
 }
 
 #[cfg(test)]

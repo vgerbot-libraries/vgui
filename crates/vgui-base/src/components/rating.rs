@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use gpui::{AnyElement, App, IntoElement, ParentElement};
-use vgui::{for_each, Css};
+use vgui::Css;
 
 use super::button::{button as base_button, ButtonProps, ButtonStyles};
 
@@ -76,49 +76,49 @@ pub fn rating(props: RatingProps) -> AnyElement {
         glyph,
     } = styles;
 
-    vgui::view! {
-        <div style={root}>
-            {for_each(0..count, move |i: usize, _| {
-                let filled = i < rounded;
-                let glyph_text = if filled { "\u{2605}" } else { "\u{2606}" };
-                let glyph_style = glyph(filled);
-                let on_change = on_change.clone();
-                if interactive {
-                    let target = i + 1;
-                    let button_style = button();
-                    let hover_style = button_hover();
-                    let glyph = vgui::view! {
-                        <span style={glyph_style}>{glyph_text}</span>
-                    }
-                    .into_any_element();
-                    base_button(ButtonProps {
-                        disabled: false,
-                        accessibility_label: None,
-                        selected: filled,
-                        styles: ButtonStyles {
-                            base: button_style,
-                            hover: Some(hover_style),
-                            ..ButtonStyles::default()
-                        },
-                        on_click: Some(Box::new(move |cx| {
-                            if let Some(cb) = on_change.as_ref() {
-                                cb(target, cx);
-                            }
-                        })),
-                        children: vec![glyph],
-                    })
-                } else {
-                    let read_only_style = read_only();
-                    vgui::view! {
-                        <span style={read_only_style}>
-                            <span style={glyph_style}>{glyph_text}</span>
-                        </span>
-                    }.into_any_element()
+    let stars = (0..count)
+        .map(move |i| {
+            let filled = i < rounded;
+            let glyph_text = if filled { "\u{2605}" } else { "\u{2606}" };
+            let glyph_style = glyph(filled);
+            let on_change = on_change.clone();
+            if interactive {
+                let target = i + 1;
+                let button_style = button();
+                let hover_style = button_hover();
+                let glyph = vgui::view! {
+                    <span style={glyph_style}>{glyph_text}</span>
                 }
-            })}
-        </div>
-    }
-    .into_any_element()
+                .into_any_element();
+                base_button(ButtonProps {
+                    disabled: false,
+                    accessibility_label: None,
+                    selected: filled,
+                    styles: ButtonStyles {
+                        base: button_style,
+                        hover: Some(hover_style),
+                        ..ButtonStyles::default()
+                    },
+                    on_click: Some(Box::new(move |cx| {
+                        if let Some(cb) = on_change.as_ref() {
+                            cb(target, cx);
+                        }
+                    })),
+                    children: vec![glyph],
+                })
+            } else {
+                let read_only_style = read_only();
+                vgui::view! {
+                    <span style={read_only_style}>
+                        <span style={glyph_style}>{glyph_text}</span>
+                    </span>
+                }
+                .into_any_element()
+            }
+        })
+        .collect::<Vec<_>>();
+
+    root.apply(gpui::div().children(stars)).into_any_element()
 }
 
 #[cfg(test)]

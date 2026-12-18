@@ -1,0 +1,30 @@
+---
+title: Alert Dialog
+description: Compose a controlled confirmation dialog that ignores backdrop clicks.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `alert_dialog` module exports `AlertDialog`, its title and description helpers, and explicit action and cancel buttons.
+
+<LiveRustExample example="alert_dialog" previewTitle="Controlled confirmation dialog" />
+
+## API
+
+All generated struct fields must be supplied because there is no `Default` implementation.
+
+| API | Arguments and behavior |
+| --- | --- |
+| `AlertDialog { open, on_close, children }` | `open: bool` controls visibility; `on_close: Box<dyn Fn(&mut App)>` requests closure; `children: Vec<AnyElement>` is placed in the dialog surface. |
+| `AlertDialogTitle { children }` | Renders the heading content. |
+| `AlertDialogDescription { children }` | Renders muted supporting text. |
+| `AlertDialogAction { on_click, children }` | Renders a default-variant button and requires `on_click: Box<dyn Fn(&mut App)>` plus `children`. |
+| `AlertDialogCancel { on_click, children }` | Renders an outline-variant button with the same required fields. |
+
+## Behavior and limitations
+
+The dialog is controlled: `on_close`, Cancel, and Action only run application callbacks, and the owner must set `open` to `false`. Action and Cancel do not close the dialog automatically. Escape requests `on_close`; pressing the backdrop does not. Keep the component mounted across open changes so the underlying dialog can manage focus entry, Tab/Shift+Tab trapping, restoration, and occlusion of background input.
+
+The title and description helpers are styled spans and do not establish ARIA labeling by themselves. There are no preset destructive-action semantics or automatic close-on-action behavior.
+
+[Back to Overlays and Feedback](../)

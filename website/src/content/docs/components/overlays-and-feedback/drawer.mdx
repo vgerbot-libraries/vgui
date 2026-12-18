@@ -1,0 +1,30 @@
+---
+title: Drawer
+description: Show controlled modal content in a fixed-width sidebar-colored panel.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `drawer` module exports the `Drawer` component, which builds on the framework modal dialog.
+
+<LiveRustExample example="drawer" previewTitle="Controlled modal drawer" />
+
+## API
+
+`Drawer` is a generated PascalCase component without `Default`; all fields are required.
+
+| Field | Type and behavior |
+| --- | --- |
+| `open` | `bool` controlling whether the modal drawer is mounted. |
+| `on_close` | `Box<dyn Fn(&mut App)>` called when Escape or the backdrop requests dismissal. |
+| `children` | `Vec<AnyElement>` rendered inside the 280 px-wide panel. |
+
+Compose titles, body text, buttons, and other controls directly in `children`. A close button must update the owner's `open` state itself.
+
+## Behavior and limitations
+
+Escape and outside mouse-down invoke `on_close`; focus entry, trapping, restoration, and background-input occlusion are inherited from the modal dialog. The panel is 280 px wide, full height, and uses sidebar colors and padding.
+
+There is no side-selection API, slide transition, swipe gesture, responsive width, header/footer helper, or automatic close button. The controlled `open` value remains the source of truth.
+
+[Back to Overlays and Feedback](../)

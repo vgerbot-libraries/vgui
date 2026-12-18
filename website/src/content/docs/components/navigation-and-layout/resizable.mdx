@@ -1,0 +1,23 @@
+---
+title: Resizable
+description: Drag a divider between two panes inside an explicit fixed-pixel region.
+---
+
+`resizable` exports `h_resizable` and `v_resizable`; the catalog demo uses the horizontal function `horizontal_split()`.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="h_resizable" previewTitle="Drag-resizable horizontal split panes" />
+
+## API
+
+| Function | Signature |
+| --- | --- |
+| `h_resizable` | `(left: AnyElement, right: AnyElement, initial_left: f32, total_width: f32) -> AnyElement` |
+| `v_resizable` | `(top: AnyElement, bottom: AnyElement, initial_top: f32, total_height: f32) -> AnyElement` |
+
+## Behavior and limitations
+
+The first pane starts at the supplied size and the second fills the remainder. Dragging the 6 px divider updates an internal signal; movement is clamped with a 48 px minimum pane size, and overflow is hidden in both panes. `total_width` and `total_height` are fixed pixels, not measured from a responsive parent. There is no persistent controlled size, keyboard resize, collapse button, or automatic orientation switching.
+
+[Back to Navigation & Layout](../)

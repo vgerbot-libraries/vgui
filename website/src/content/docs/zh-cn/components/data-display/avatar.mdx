@@ -1,0 +1,27 @@
+---
+title: Avatar
+description: 用首字母或图片展示人物，也可以组成重叠的头像组。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`avatar` 模块提供生成式组件 `Avatar`、`AvatarGroup`，以及 `AvatarData` 和 `avatar()` 函数。
+
+<LiveRustExample example="avatar" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带溢出指示的头像组" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Avatar { initials, size, src }` | 所有字段均必填：`initials: String`、`size: f32`、`src: Option<String>`。没有图片时使用 `src: None::<String>`。 |
+| `AvatarData { initials, src }` | 头像组条目，包含 `String` 首字母和 `Option<String>` 图片来源。 |
+| `AvatarGroup { avatars, size, limit, ellipsis }` | 所有字段均必填：`Vec<AvatarData>`、头像直径（像素）、显示上限，以及是否追加省略号头像。 |
+| `avatar(initials, size, src)` | `Avatar` 的函数形式。 |
+
+生成的结构体没有 `Default`，必须提供列出的全部字段。
+
+## 行为与限制
+
+图片以圆形区域裁切；图片加载失败时仍可显示首字母。后续头像与前一个头像重叠 `0.3 * size` 像素。当 `ellipsis` 为 true 且条目数超过 `limit` 时，头像组显示前 `limit` 个条目，再追加一个省略号头像；否则超出 `limit` 的条目会直接省略。组件没有状态指示点、交互式资料菜单或无障碍组标签。
+
+[返回数据展示分类](../)

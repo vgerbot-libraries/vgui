@@ -1,0 +1,26 @@
+---
+title: Diff
+description: 以统一或分栏布局查看行变更和完整的合并冲突块。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`diff` 模块导出 `diff_viewer()`、`DiffEditor`、`conflict_viewer()`，以及行差异和冲突解析类型。
+
+<LiveRustExample example="diff" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="差异模式切换与冲突查看器" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `diff_viewer(old, new)` | 接收 `old: &str` 和 `new: &str`，返回统一布局的只读差异 `AnyElement`。 |
+| `DiffEditor::render(old, new)` | 接收两个 `String`，返回 `(AnyElement, ReadSignal<bool>)`；信号为 true 时表示分栏模式。必须在稳定的渲染作用域中调用。 |
+| `conflict_viewer(text)` | 渲染 `&str` 中完整的冲突区域，将两侧内容并排显示。 |
+| `diff_lines(old, new)` | 返回对齐的 `DiffLine`，以 `DiffKind::Equal`、`Delete` 或 `Insert` 标记，并保留原始行号。 |
+| `parse_conflicts(text)` | 返回由标记分隔的区域解析得到的 `Conflict`。 |
+
+## 行为与限制
+
+`DiffEditor` 初始为统一布局，点击头部开关可切换统一/分栏展示。返回的信号反映内部模式，没有外部 `mode` 属性。查看器不能编辑源码、解决冲突或提供语法高亮。行比较使用 LCS 动态规划，内存复杂度为 O(旧行数 × 新行数)。冲突解析要求 `<<<<<<<`、`=======` 和 `>>>>>>>` 标记完整；未终止的区域会被忽略。
+
+[返回数据展示分类](../)

@@ -1,0 +1,26 @@
+---
+title: Breadcrumb
+description: 显示可换行的导航路径，前面的条目可选绑定点击操作。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`breadcrumb` 导出生成的 `Breadcrumb` 组件和 `BreadcrumbItem` 类型别名。
+
+<LiveRustExample example="breadcrumb" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="Home 可点击的面包屑导航" />
+
+## API
+
+`Breadcrumb` 没有生成的 `Default`；必须提供 `items` 字段。
+
+| 属性或类型 | 签名与行为 |
+| --- | --- |
+| `items: Vec<BreadcrumbItem>` | `BreadcrumbItem` 是 `(String, Option<Box<dyn Fn(&mut App)>>)`。 |
+| 条目标签 | 二元组的第一项是显示文本。 |
+| 条目回调 | `Some` 会把前面的条目渲染为按钮；`None` 则保留为纯文本。 |
+
+## 行为与限制
+
+最后一项始终是不可交互的当前页文本。没有回调的前面条目同样是纯文本，而不是禁用链接。分隔符自动插入，空间不足时路径会换行。组件不执行路由，也不维护导航历史。
+
+[返回导航与布局](../)

@@ -1,0 +1,24 @@
+---
+title: Menu Bar
+description: 显示一排带标题的下拉菜单，并协调同一时间的展开状态。
+---
+
+`menu_bar` 导出 `menu_bar` 和 `MenuEntry`；菜单项复用 `MenuItemData`。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="menu_bar" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="水平应用菜单栏中的文件菜单" />
+
+## API
+
+| 构造函数或函数 | 签名与行为 |
+| --- | --- |
+| `MenuEntry::new(title, items)` | 接收 `impl Into<String>` 和 `Vec<MenuItemData>`；结构体也有公开的 `title`、`items` 字段。 |
+| `menu_bar(menus: Vec<MenuEntry>) -> AnyElement` | 创建水平菜单栏及其下拉面板。 |
+| `MenuItemData` | `(String, Rc<dyn Fn(&mut App)>)`。 |
+
+## 行为与限制
+
+最多只能打开一个顶层菜单。点击菜单标题可切换打开状态；选择项目会执行命令并关闭菜单。点击外部会关闭已打开面板。不支持悬停切换、键盘助记符、方向键导航、分隔线、图标、可选中项或嵌套子菜单。
+
+[返回导航与布局](../)

@@ -1,0 +1,30 @@
+---
+title: Dialog
+description: Build a controlled modal dialog with Escape, backdrop dismissal, and focus handling.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `dialog` module exports `DialogComponent`, `DialogTitle`, and `DialogDescription`. The wrapper is called `DialogComponent` because its source function is `dialog_component`.
+
+<LiveRustExample example="dialog" previewTitle="Controlled modal dialog" />
+
+## API
+
+The generated component structs have no `Default`; provide every field in a struct expression.
+
+| API | Arguments and behavior |
+| --- | --- |
+| `DialogComponent { open, on_close, children }` | `open: bool` controls visibility; `on_close: Box<dyn Fn(&mut App)>` requests closure; `children: Vec<AnyElement>` supplies the dialog body and actions. |
+| `DialogTitle { children }` | Renders emphasized heading content. |
+| `DialogDescription { children }` | Renders muted supporting content. |
+
+Use ordinary `Button` components for footer actions. Their click callbacks receive only `&mut App`; update the signal or store that drives `open` from each callback.
+
+## Behavior and limitations
+
+The owner must change `open` after `on_close` or an action callback. While open, the full-screen backdrop occludes background mouse input. Escape and a mouse-down outside the content request closure. Focus moves into the dialog on open, Tab and Shift+Tab cycle within it, and focus is restored after closing.
+
+`DialogTitle` and `DialogDescription` do not automatically establish complete ARIA labeling. There is no built-in footer, close icon, asynchronous submit state, or preset action layout.
+
+[Back to Overlays and Feedback](../)

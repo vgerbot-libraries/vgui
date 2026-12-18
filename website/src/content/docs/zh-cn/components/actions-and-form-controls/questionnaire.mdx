@@ -1,0 +1,25 @@
+---
+title: questionnaire
+description: 通过带验证的多问题流程收集答案。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`questionnaire` 模块导出 `questionnaire(questions, on_finish)`、`Question`、`QuestionnaireState` 和 `Advance`。
+
+<LiveRustExample example="questionnaire" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="两问验证流程" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Question::new(prompt)` | 创建问题，默认拒绝空白答案。 |
+| `.accept_when(predicate)` | 使用 `Fn(&str) -> bool` 替换验证逻辑。 |
+| `questionnaire(questions, on_finish)` | 每次渲染一个问题；完成回调按问题顺序接收 `&Vec<String>` 和 `&mut App`。 |
+| `QuestionnaireState` / `Advance` | 导出的纯状态和导航结果辅助类型，不是受控组件属性。 |
+
+## 行为与限制
+
+Back 在第一问处停止。Next 先验证当前答案，通过后前进，在最后一问通过后完成。无效输入不会禁用 Next，激活后只是停留在当前页。空问题列表会立即进入完成状态，但不会调用 `on_finish`。没有每问自定义控件、进度持久化、跳题逻辑或取消回调。
+
+[返回操作与表单控件](../)

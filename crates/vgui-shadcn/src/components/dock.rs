@@ -29,7 +29,7 @@ use gpui::{
     div, px, AnyElement, App, FontWeight, InteractiveElement, IntoElement, MouseButton,
     ParentElement, StatefulInteractiveElement, Styled, Window,
 };
-use vgui::{__var_color, next_auto_id};
+use vgui::{__var_color, next_auto_id, NodeRef};
 use vgui_base::components::dock::{split_geometry, DockSplit, DockTabs, HANDLE, TAB_H};
 
 pub use vgui_base::components::dock::{
@@ -42,7 +42,9 @@ pub struct Dock;
 /// Render a [`DockArea`] to an interactive element.
 pub fn dock(area: DockArea) -> AnyElement {
     let area = area.into_parts();
-    render_node(&area.root, 0., 0., area.width, area.height, true)
+    let root_ref = NodeRef::new();
+    let root = render_node(&area.root, 0., 0., area.width, area.height, true, &root_ref);
+    vgui::view! { <div ref={root_ref}>{root}</div> }.into_any_element()
 }
 
 fn render_node(
@@ -52,6 +54,7 @@ fn render_node(
     width: f32,
     height: f32,
     root: bool,
+    root_ref: &NodeRef,
 ) -> AnyElement {
     match node.as_ref() {
         DockNode::Leaf { panels, active } => render_leaf(panels, *active, width, height),
@@ -68,12 +71,15 @@ fn render_node(
 
             let extent = if *horizontal { width } else { height };
             let origin = if *horizontal { origin_x } else { origin_y };
-            let geo = split_geometry(origin, extent, split.ratio());
+            let geo = split_geometry(0., extent, split.ratio());
 
             let on_down = split.clone();
             let on_move = split.clone();
             let on_up = split.clone();
             let horiz = *horizontal;
+            let node_origin = origin;
+            let down_ref = root_ref.clone();
+            let move_ref = root_ref.clone();
 
             let mut split_el = div()
                 .id(("dock-split", next_auto_id()))
@@ -84,11 +90,24 @@ fn render_node(
                 .on_mouse_down(
                     MouseButton::Left,
                     move |ev, _w: &mut Window, cx: &mut App| {
-                        on_down.mouse_down(ev, horiz, geo, cx);
+                        let position = if horiz {
+                            f32::from(ev.position.x - down_ref.bounds().origin.x) - node_origin
+                        } else {
+                            f32::from(ev.position.y - down_ref.bounds().origin.y) - node_origin
+                        };
+                        on_down.mouse_down_at(position, geo, cx);
                     },
                 )
                 .on_mouse_move(move |ev, _w: &mut Window, cx: &mut App| {
-                    on_move.mouse_move(ev, horiz, extent, cx);
+                    if ev.pressed_button != Some(MouseButton::Left) {
+                        return;
+                    }
+                    let position = if horiz {
+                        f32::from(ev.position.x - move_ref.bounds().origin.x) - node_origin
+                    } else {
+                        f32::from(ev.position.y - move_ref.bounds().origin.y) - node_origin
+                    };
+                    on_move.mouse_move_at(position, extent, cx);
                 })
                 .on_mouse_up(
                     MouseButton::Left,
@@ -112,7 +131,9 @@ fn render_node(
             } else {
                 (width, geo.first)
             };
-            split_el = split_el.child(render_node(a, origin_x, origin_y, a_w, a_h, false));
+            split_el = split_el.child(render_node(
+                a, origin_x, origin_y, a_w, a_h, false, root_ref,
+            ));
 
             // Visual divider (pointer logic lives on the split root).
             let mut handle_el = div().flex_shrink_0();
@@ -128,11 +149,11 @@ fn render_node(
             split_el = split_el.child(handle_el);
 
             let (b_x, b_y, b_w, b_h) = if *horizontal {
-                (geo.second_origin, origin_y, geo.second, height)
+                (origin_x + geo.second_origin, origin_y, geo.second, height)
             } else {
-                (origin_x, geo.second_origin, width, geo.second)
+                (origin_x, origin_y + geo.second_origin, width, geo.second)
             };
-            split_el = split_el.child(render_node(b, b_x, b_y, b_w, b_h, false));
+            split_el = split_el.child(render_node(b, b_x, b_y, b_w, b_h, false, root_ref));
 
             split_el.into_any_element()
         }

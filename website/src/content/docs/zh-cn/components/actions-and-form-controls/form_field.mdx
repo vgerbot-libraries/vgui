@@ -1,0 +1,26 @@
+---
+title: form_field
+description: 验证受控字段，仅在全部验证通过后提交表单。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`form_field` 模块导出 `form`、`form_field`、`form_submit_button`、内置验证器和 `FormController`。
+
+<LiveRustExample example="form_field" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="必填与最小长度验证" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `form(on_submit, content)` | `on_submit: Rc<dyn Fn(&mut App)>`；`content: impl Fn() -> Div + 'static`。 |
+| `form_field(label, control, value, validate)` | 标签字符串、`AnyElement` 控件、当前 `String` 值，以及 `Rc<dyn Fn(&str) -> Option<String>>`。 |
+| `form_submit_button(label)` | 为外层表单提供提交控件。 |
+| `required`、`min_len`、`max_len`、`email`、`pattern` | 返回 `Validator` 的内置验证器工厂。 |
+| `validate_form(cx)` | 命令式验证当前活动表单，并返回是否全部通过。 |
+
+## 行为与限制
+
+`value` 必须是当前受控文本，验证器检查的是这份快照。无效字段显示错误并阻止提交按钮和 Enter 提交；有效时才调用 `on_submit`。错误文本区域始终保留空间。`content` 必须返回 `Div`。表单本身不拥有输入值、不序列化数据、不提供成功提示，也不集成原生 HTML 提交。
+
+[返回操作与表单控件](../)

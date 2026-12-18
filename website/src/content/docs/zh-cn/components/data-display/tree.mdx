@@ -1,0 +1,25 @@
+---
+title: Tree
+description: 展示层级节点，支持展开分支和受控选择。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`tree` 模块导出 `tree()` 和 `TreeNodeData`。
+
+<LiveRustExample example="tree" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带选中节点读数的可展开文件树" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `TreeNodeData::leaf(id, label)` | 通过 `u64` ID 和标签创建无子节点的叶节点。 |
+| `TreeNodeData::branch(id, label, children)` | 通过 ID、标签和 `Vec<TreeNodeData>` 创建分支。 |
+| `TreeNodeData` 字段 | 公共字段 `id: u64`、`label: String` 和 `children: Vec<TreeNodeData>`。 |
+| `tree(nodes, selected, on_select)` | 接收节点森林、当前选中 ID 和 `Rc<dyn Fn(u64, &mut App)>`，返回 `AnyElement`。 |
+
+## 行为与限制
+
+分支初始为折叠状态。点击箭头可切换展开，并阻止事件继续传播；点击整行时通过 `on_select` 报告节点 ID。选择状态由调用方控制；使用树中不存在的 ID 表示未选择。展开状态由渲染后的树内部维护。没有键盘导航、复选框/多选、拖放、编辑、异步加载，也不会仅因展开而触发选择回调。
+
+[返回数据展示分类](../)

@@ -1,0 +1,29 @@
+---
+title: Tag
+description: Label content with a colored tag and an optional close control.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `tag` module provides `Tag`, `TagVariant`, and `tag()`.
+
+<LiveRustExample example="tag" previewTitle="Removable and nonclosable tags" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Tag { variant, label, closable, on_close }` | All fields required: `TagVariant`, `String`, `bool`, and `Box<dyn Fn(&mut App)>`. |
+| `TagVariant::Default` | Primary-filled tag. |
+| `TagVariant::Secondary` | Secondary-filled tag. |
+| `TagVariant::Outline` | Bordered tag. |
+| `TagVariant::Destructive` | Destructive-colored tag. |
+| `tag(variant, label, closable, on_close)` | Function equivalent. |
+
+The generated struct has no `Default`; supply every field, including `on_close` for a nonclosable tag.
+
+## Behavior and limitations
+
+When `closable` is true, the X control invokes `on_close(&mut App)`. The callback receives no tag ID or label, and the component does not remove itself: the app owns the list and must update its state. When `closable` is false, no close control is rendered but the required callback remains unused. There is no built-in input field, tag creation, maximum length, or asynchronous removal state.
+
+[Back to Data Display](../)

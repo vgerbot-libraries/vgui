@@ -1,0 +1,26 @@
+---
+title: Chart
+description: 在画布上绘制固定尺寸的柱状图、折线图和饼图。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`chart` 模块导出 `bar_chart()`、`line_chart()`、`pie_chart()` 和 `PieSlice`。
+
+<LiveRustExample example="chart" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="柱状图、折线图和饼图" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `bar_chart(values, width, height)` | 接收 `values: Vec<f64>`，随后是以 `f32` 像素表示的画布宽高。 |
+| `line_chart(values, width, height)` | 签名相同；连接各数值并添加半透明区域填充。请使用非空数据。 |
+| `pie_chart(slices, size)` | 在 `size × size` 的方形画布上按比例绘制扇区。 |
+| `PieSlice::new(value, color)` | 通过 `f64` 权重和 `gpui::Hsla` 颜色创建扇区。 |
+| `PieSlice` 字段 | 公共字段 `value: f64` 和 `color: Hsla`。 |
+
+## 行为与限制
+
+图表使用固定像素画布、坐标轴、网格线和归一化序列缩放，不提供分类标签、图例、提示框、选择、动画或响应式尺寸调整。饼图权重必须有限且非负才会产生角度；负数或非有限权重会被跳过。与其他图表不同，空折线数据可能在缩放计算时 panic，因此至少传入一个值。
+
+[返回数据展示分类](../)

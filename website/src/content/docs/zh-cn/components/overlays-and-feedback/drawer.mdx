@@ -1,0 +1,30 @@
+---
+title: Drawer（抽屉）
+description: 在固定宽度的侧边栏色面板中显示受控模态内容。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`drawer` 模块导出 `Drawer` 组件，它构建于框架模态对话框之上。
+
+<LiveRustExample example="drawer" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控模态抽屉" />
+
+## API
+
+`Drawer` 是生成的 PascalCase 组件，没有 `Default`，所有字段均为必填。
+
+| 字段 | 类型与行为 |
+| --- | --- |
+| `open` | `bool`，控制是否挂载模态抽屉。 |
+| `on_close` | `Box<dyn Fn(&mut App)>`，Escape 或背景请求关闭时调用。 |
+| `children` | `Vec<AnyElement>`，渲染在 280 px 宽的面板内。 |
+
+可直接在 `children` 中组合标题、正文、按钮和其他控件。关闭按钮需要自行更新所属的 `open` 状态。
+
+## 行为与限制
+
+Escape 和外部鼠标按下会调用 `on_close`；焦点进入、循环、恢复以及背景输入遮挡均继承自模态对话框。面板宽 280 px、高度铺满，并使用 sidebar 颜色和内边距。
+
+没有侧边方向选项、滑入动画、滑动手势、响应式宽度、头部/底部辅助组件或自动关闭按钮。受控的 `open` 值始终是唯一状态来源。
+
+[返回浮层与反馈分类](../)

@@ -1,0 +1,27 @@
+---
+title: input
+description: 使用 TextField 编辑单行受控文本。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`input` 模块导出 `TextField` 组件和 `text_field(...)` 函数。
+
+<LiveRustExample example="text_field" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控文本输入框" />
+
+## API
+
+| 字段 | 说明 |
+| --- | --- |
+| `value: String` | 当前受控文本，必填。 |
+| `placeholder: String` | 为空时显示的提示，必填。 |
+| `on_input: Box<dyn Fn(String, &mut App)>` | 接收每次编辑后的新值。 |
+| `class: Option<String>` | 外层容器的附加类，不是内部输入元素的类。 |
+
+结构体表达式必须提供全部字段；不需要附加类时使用 `None::<String>`。
+
+## 行为与限制
+
+这是仅支持文本的单行输入。更新是受控的：保存 `on_input` 收到的值并将其渲染回来。没有数字模式、密码掩码、多行文本域、禁用/只读属性、标签、验证状态或原生表单 name 集成。
+
+[返回操作与表单控件](../)

@@ -1,0 +1,25 @@
+---
+title: dropdown_button
+description: Open an action menu from a themed button.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `dropdown_button` module exports `dropdown_button(label, items, variant, size)`.
+
+<LiveRustExample example="dropdown_button" previewTitle="Dropdown action button" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `label: String` | Trigger text; a chevron is added automatically. |
+| `items: Vec<MenuItemData>` | Each item is `(String, Rc<dyn Fn(&mut App)>)`. |
+| `variant: ButtonVariant` | Any button variant. |
+| `size: ButtonSize` | Any button size. |
+
+## Behavior and limitations
+
+Clicking an item runs its callback and dismisses the menu. The wrapper supplies only a label and chevron trigger. Item definitions have no disabled state, icons, separators, check marks, submenus, or custom content, and the button itself has no loading or disabled prop.
+
+[Back to Actions and Form Controls](../)

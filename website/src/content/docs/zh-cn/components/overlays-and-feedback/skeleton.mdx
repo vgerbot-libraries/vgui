@@ -1,0 +1,27 @@
+---
+title: Skeleton（骨架屏）
+description: 渲染具有明确尺寸的静态弱化占位符。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`skeleton` 模块导出生成的 `Skeleton` 组件。
+
+<LiveRustExample example="skeleton" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="静态骨架布局" />
+
+## API
+
+`Skeleton` 没有 `Default`，两个字段均为必填。
+
+| 字段 | 类型与行为 |
+| --- | --- |
+| `width` | `f32`，宽度，单位为逻辑像素。 |
+| `height` | `f32`，高度，单位为逻辑像素。 |
+
+表面使用 muted 主题色和全局主题圆角。可组合多个骨架来表示内容布局。
+
+## 行为与限制
+
+Skeleton 是静态圆角矩形，没有动画、文字、子元素或响应式尺寸属性。需要动画加载指示时，请使用 `shimmer(width, height, period_ms)`。
+
+[返回浮层与反馈分类](../)

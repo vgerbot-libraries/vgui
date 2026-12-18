@@ -1,0 +1,26 @@
+---
+title: Pagination
+description: 在受控页码范围内导航，保留首尾页并以省略号折叠中间页。
+---
+
+`pagination` 提供生成的 `Pagination` 组件。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="pagination" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="当前第 5 页、共 20 页的受控分页" />
+
+## API
+
+`Pagination` 没有生成的 `Default`；必须提供全部三个字段。
+
+| 属性 | 签名与行为 |
+| --- | --- |
+| `page: usize` | 当前页。基础实现会把有效值钳制为至少 1。 |
+| `page_count: usize` | 总页数，同样钳制为至少 1。 |
+| `on_change: Box<dyn Fn(usize, &mut App)>` | 接收数字页码或上一页/下一页目标；应用应据此更新 `page` 状态。 |
+
+## 行为与限制
+
+较大的页码范围最多显示七个数字项。首尾页始终保留，当前页附近显示连续窗口，省略的区间使用不可交互的省略号。第 5 页、共 20 页时显示 `1 … 4 5 6 … 20`。到达相应边界时，上一页和下一页不会触发回调。超过 `page_count` 的大页码不会向下规范化；应用应保证受控值有效。组件不负责数据加载或页面内容。
+
+[返回导航与布局](../)

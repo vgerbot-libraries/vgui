@@ -1,0 +1,27 @@
+---
+title: Plot
+description: Draw labeled Cartesian scatter series with automatic or explicit domains.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `plot` module exports `Plot`, `PlotSeries`, and `plot()`.
+
+<LiveRustExample example="plot" previewTitle="Labeled scatter plot with explicit domain" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Plot::new(width, height)` | Starts a plot with a fixed canvas size in `f32` pixels. |
+| `.series(series)` | Adds a `PlotSeries`; chain to display multiple series. |
+| `.x_label(text)` / `.y_label(text)` | Sets an axis title. |
+| `.domain(x, y)` | Pins the visible window as `((xmin, xmax), (ymin, ymax))`, with `f32` endpoints. |
+| `PlotSeries::new(label, points)` | Creates a named series from `Vec<(f32, f32)>` samples. |
+| `plot(configuration)` | Paints the configured plot and returns `AnyElement`. |
+
+## Behavior and limitations
+
+The plot draws points, axes, tick marks, and a light grid. Data auto-scales unless an explicit domain is supplied. The series label is retained in the data model but is not drawn as a legend, and axis labels are not interactive. There is no line/bar mode, zoom, pan, tooltip, selection, streaming data, or responsive measurement; canvas dimensions remain fixed.
+
+[Back to Data Display](../)

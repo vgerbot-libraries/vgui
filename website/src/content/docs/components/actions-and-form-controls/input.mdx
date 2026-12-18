@@ -1,0 +1,27 @@
+---
+title: input
+description: Edit a single line of controlled text with TextField.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `input` module exports the `TextField` component and `text_field(...)` function.
+
+<LiveRustExample example="text_field" previewTitle="Controlled text field" />
+
+## API
+
+| Field | Description |
+| --- | --- |
+| `value: String` | Current controlled text; required. |
+| `placeholder: String` | Text shown while empty; required. |
+| `on_input: Box<dyn Fn(String, &mut App)>` | Receives each edited value. |
+| `class: Option<String>` | Extra class for the outer container, not the inner input. |
+
+All fields must be supplied in a struct expression; use `None::<String>` for no extra class.
+
+## Behavior and limitations
+
+This is a text-only, single-line input. Updates are controlled: store the value passed to `on_input` and render it back. There is no numeric mode, password masking, textarea, disabled or read-only prop, label, validation state, or native form-name integration.
+
+[Back to Actions and Form Controls](../)

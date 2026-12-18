@@ -1,0 +1,23 @@
+---
+title: otp_input
+description: Enter a fixed-length character code across segmented cells.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `otp_input` module exports `otp_input(length, on_complete)`.
+
+<LiveRustExample example="otp_input" previewTitle="Four-cell code entry" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `length: usize` | Number of cells; zero is normalized to one. |
+| `on_complete` | `Rc<dyn Fn(String, &mut App)>` called whenever every cell is nonempty. |
+
+## Behavior and limitations
+
+Cells accept arbitrary characters and retain the final character typed into a cell. Paste distributes characters from the active index through remaining cells. Completion fires whenever the assembled code is whole, including repeated edits; clearing a cell makes the code incomplete again. There is no controlled initial value, digit-only restriction, automatic advance after every key, dedicated paste callback, or error state.
+
+[Back to Actions and Form Controls](../)

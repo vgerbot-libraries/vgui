@@ -1,0 +1,26 @@
+---
+title: Description List
+description: Present read-only term and detail pairs with an optional title.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `description_list` module provides `DescriptionList`, `DescriptionItem`, and the `description_list()` function.
+
+<LiveRustExample example="package_details" previewTitle="Package description list" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `DescriptionList { title, items }` | Required `title: Option<String>` and `items: Vec<DescriptionItem>`. |
+| `DescriptionItem` | Type alias for `(String, AnyElement)`: the term and its detail. |
+| `description_list(title, items)` | Function equivalent. |
+
+The generated struct has no `Default`; supply both fields. Use `title: None::<String>` when inference needs an explicit optional type.
+
+## Behavior and limitations
+
+The optional title appears above the rows. Terms occupy a fixed 160 px column and details take the remaining width. Every row has a bottom border, including the last. Details are arbitrary elements, but the list itself is read-only and has no editing, selection, sorting, or copy controls.
+
+[Back to Data Display](../)

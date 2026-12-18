@@ -1,0 +1,26 @@
+---
+title: Description List
+description: 以只读的术语和详情键值对展示信息，并可选择添加标题。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`description_list` 模块提供 `DescriptionList`、`DescriptionItem` 和 `description_list()` 函数。
+
+<LiveRustExample example="package_details" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="软件包描述列表" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `DescriptionList { title, items }` | 必填 `title: Option<String>` 和 `items: Vec<DescriptionItem>`。 |
+| `DescriptionItem` | `(String, AnyElement)` 的类型别名，分别表示术语和详情。 |
+| `description_list(title, items)` | 对应的函数形式。 |
+
+生成的结构体没有 `Default`，两个字段都必须提供。需要显式推断可选类型时，可使用 `title: None::<String>`。
+
+## 行为与限制
+
+可选标题显示在行上方。术语列固定为 160 px，详情占据剩余宽度；每一行都有底边框，包括最后一行。详情可以是任意元素，但列表本身是只读的，不提供编辑、选择、排序或复制控件。
+
+[返回数据展示分类](../)

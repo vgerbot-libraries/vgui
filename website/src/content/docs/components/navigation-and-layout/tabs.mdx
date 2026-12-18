@@ -1,0 +1,26 @@
+---
+title: Tabs
+description: Build a tab list and controlled triggers while rendering panels in application code.
+---
+
+`tabs` provides `Tabs`, `TabsList`, and `TabsTrigger`; there is no `TabsContent`.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="tabs" previewTitle="Account and password tabs with a controlled panel" />
+
+## API
+
+All generated components require their listed fields and have no generated `Default`.
+
+| Component | Fields |
+| --- | --- |
+| `Tabs` | `children: Vec<AnyElement>`; lays out the list and application-supplied panel vertically. |
+| `TabsList` | `children: Vec<AnyElement>`; horizontal trigger row. |
+| `TabsTrigger` | `active: bool`, `on_click: Box<dyn Fn(&mut App)>`, `children: Vec<AnyElement>`. |
+
+## Behavior and limitations
+
+Each trigger is independently controlled. Store the selected value in application state, set `active`, and conditionally render the desired panel. There is no value-based registry, automatic selection, `TabsContent`, or arrow-key navigation. Mounting and preserving panel state are also controlled by application code.
+
+[Back to Navigation & Layout](../)

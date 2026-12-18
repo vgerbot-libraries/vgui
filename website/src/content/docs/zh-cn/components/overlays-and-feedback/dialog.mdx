@@ -1,0 +1,30 @@
+---
+title: Dialog（对话框）
+description: 构建支持 Escape、背景关闭和焦点处理的受控模态对话框。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`dialog` 模块导出 `DialogComponent`、`DialogTitle` 和 `DialogDescription`。由于源函数名为 `dialog_component`，包装组件称为 `DialogComponent`。
+
+<LiveRustExample example="dialog" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控模态对话框" />
+
+## API
+
+生成的组件结构体没有 `Default`，使用结构体表达式时必须提供全部字段。
+
+| API | 参数与行为 |
+| --- | --- |
+| `DialogComponent { open, on_close, children }` | `open: bool` 控制可见性；`on_close: Box<dyn Fn(&mut App)>` 请求关闭；`children: Vec<AnyElement>` 提供正文和操作。 |
+| `DialogTitle { children }` | 渲染强调标题。 |
+| `DialogDescription { children }` | 渲染弱化的辅助内容。 |
+
+底部操作使用普通 `Button`。点击回调只接收 `&mut App`；请在每个回调中更新驱动 `open` 的信号或 store。
+
+## 行为与限制
+
+`on_close` 或操作回调执行后，所属状态必须修改 `open`。打开时，全屏背景层会遮挡背景鼠标输入；Escape 和内容区域外的鼠标按下会请求关闭。打开时焦点进入对话框，Tab 和 Shift+Tab 在其中循环，关闭后恢复先前焦点。
+
+`DialogTitle` 和 `DialogDescription` 不会自动建立完整的 ARIA 标签关联。没有内置底部栏、关闭图标、异步提交状态或预设操作布局。
+
+[返回浮层与反馈分类](../)

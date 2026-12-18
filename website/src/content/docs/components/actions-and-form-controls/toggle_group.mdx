@@ -1,0 +1,27 @@
+---
+title: toggle_group
+description: Coordinate a horizontal or vertical row of controlled toggle buttons.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `toggle_group` module exports `toggle_group(...)` and `next_toggle_states`.
+
+<LiveRustExample example="toggle_group" previewTitle="Single-select and multi-select toggle groups" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `pressed: Vec<bool>` | Controlled state per child; its length must be at least `children.len()`. |
+| `single: bool` | Enables single-selection coordination when true. |
+| `disabled: bool` | Disables the entire group when true. |
+| `vertical: bool` | Chooses vertical rather than connected horizontal layout. |
+| `on_change: Box<dyn Fn(Vec<bool>, &mut App)>` | Reports the complete next state vector. |
+| `children: Vec<AnyElement>` | Toggle contents in index order. |
+
+## Behavior and limitations
+
+Single mode permits deselecting the active item; it does not force one always-selected value. Multiple mode toggles one index independently. The disabled flag applies to every child, with no per-item disabled API. The group has no separate value type or required unique identifiers.
+
+[Back to Actions and Form Controls](../)

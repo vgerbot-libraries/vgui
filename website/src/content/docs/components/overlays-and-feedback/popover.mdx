@@ -1,0 +1,30 @@
+---
+title: Popover
+description: Show controlled arbitrary content anchored below a trigger element.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `popover` module exports the generated `Popover` component. Visibility and the anchor are both supplied by the caller.
+
+<LiveRustExample example="popover" previewTitle="Controlled anchored popover" />
+
+## API
+
+`Popover` has no `Default`; supply all three fields.
+
+| Field | Type and behavior |
+| --- | --- |
+| `open` | `bool` controlling whether the floating content is shown. |
+| `anchor` | `NodeRef` attached to the trigger with `ref={anchor.clone()}`. |
+| `children` | `Vec<AnyElement>` rendered in the padded popover surface. |
+
+There are no additional props or builder methods for placement, width, or dismissal.
+
+## Behavior and limitations
+
+The same `NodeRef` must be bound to the trigger. Placement is below that anchor using its previous-frame bounds, with an 8 px window inset when snapping is needed; before anchor bounds are available, the fallback is the window origin.
+
+`Popover` has no built-in outside-click dismissal, Escape handling, focus trap, or trigger click behavior. The example toggles `open` from its own button; applications must implement any other dismissal logic they need.
+
+[Back to Overlays and Feedback](../)

@@ -1,6 +1,6 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
@@ -10,15 +10,34 @@ use vgui_shadcn::prelude::*;
 
 fn horizontal_split() -> impl gpui::IntoElement {
     apply_theme(false);
+    let pane_style = || {
+        css! {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+            color: var(--muted-foreground);
+            background: var(--muted);
+            font-size: 14px;
+        }
+    };
     let split = h_resizable(
-        view! { <div>{"Navigator"}</div> }.into_any_element(),
-        view! { <div>{"Main content"}</div> }.into_any_element(),
+        view! {
+            <div style={pane_style()}>{"Navigator"}</div>
+        }
+        .into_any_element(),
+        view! {
+            <div style={pane_style()}>{"Main content"}</div>
+        }
+        .into_any_element(),
         120.0,
         320.0,
     );
 
     view! {
-        <div style={css! { height: 320px; }}>
+        <div style={css! { width: 320px; height: 240px; }}>
             {split}
         </div>
     }

@@ -1,0 +1,33 @@
+---
+title: select
+description: Choose one value from a searchable, optionally grouped and clearable list.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `select` module exports `select(props)`, `ShadcnSelectProps`, item and group builders, and `SelectSize`.
+
+<LiveRustExample example="language_select" previewTitle="Searchable and clearable language select" />
+
+## API
+
+`ShadcnSelectProps::new(items, value, on_change)` accepts items convertible into `SelectItems<V>`, a controlled `Option<V>`, and `Rc<dyn Fn(Option<V>, &mut App)>`. Values must implement `Clone + PartialEq + 'static`.
+
+| Builder / type | Behavior |
+| --- | --- |
+| `SelectItem::new(title, value)` | Creates an option. `.disabled(bool)` blocks confirmation; `.display_title(...)` customizes its selected trigger content. |
+| `SelectGroup::new(title, items)` | Creates a titled group. Use `SelectItems::grouped(groups)` or pass groups directly; `SelectItems::flat(items)` wraps flat options. |
+| `.placeholder(...)`, `.title_prefix(...)`, `.icon(...)` | Configure empty trigger text, a selected-title prefix, and a custom icon. |
+| `.searchable(bool)`, `.search_placeholder(...)` | Enable filtering and set its hint. Default matching is a case-insensitive title substring. |
+| `.matcher(...)`, `.render_item(...)`, `.empty(...)` | Override matching, option-row rendering, and empty-filter content. Select retains row events and sizing. |
+| `.clearable(bool)`, `.disabled(bool)` | Allow clearing to `None` or disable the whole control. |
+| `.size(SelectSize::Xs/Sm/Md/Lg)` | Choose trigger size; default `Md`. |
+| `.menu_width(px(...))`, `.menu_max_h(px(...))` | Set popup width and maximum height; width follows the trigger and max height defaults to 320 px. |
+| `.accessibility_label(...)`, `.id(...)`, `.focus_ring(bool)`, `.appearance(bool)` | Configure accessible name, element ID, focus ring, and shadcn appearance. |
+| `.on_dismiss(...)` | Run `Rc<dyn Fn(&mut App)>` when the popup closes. |
+
+## Behavior and limitations
+
+Selection is single and controlled. Confirming an enabled option publishes `Some(value)` before `on_dismiss`; dismissing without confirmation leaves the committed value unchanged. Disabled options may receive keyboard highlight but cannot be confirmed. There is no multi-select mode, asynchronous option loader, or creatable option.
+
+[Back to Actions and Form Controls](../)

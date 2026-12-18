@@ -1,0 +1,25 @@
+---
+title: Virtual List
+description: Render large fixed-extent row or item collections in a bounded wheel-scrolled viewport.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `virtual_list` module exports `v_virtual_list()` and `h_virtual_list()`.
+
+<LiveRustExample example="virtual_list" previewTitle="One thousand rows and items in virtual lists" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `v_virtual_list(count, row_height, viewport_height, make_row)` | Builds a vertical list: item count, assumed row height and viewport height in `f32` pixels, then `Rc<dyn Fn(usize) -> AnyElement>`. |
+| `h_virtual_list(count, item_width, viewport_width, make_item)` | Builds a horizontal list using item width and viewport width, with the same index-to-element callback type. |
+
+Only visible items plus overscan are constructed. The callbacks should be cheap and deterministic for an index.
+
+## Behavior and limitations
+
+The vertical surface is fixed at 320 px wide and the horizontal surface at 120 px high. Wheel events move the internal scroll offset, clamped to the estimated total extent; horizontal lists use horizontal wheel delta. There is no visible scrollbar, drag-to-scroll, keyboard scrolling, external scroll controller, or scroll-position callback. Extents are uniform estimates unless the underlying measurement state updates them, so content whose actual heights or widths differ can make spacers and scroll range inaccurate. Give each viewport a size compatible with the preview and avoid nesting it in another wheel-scrolled region.
+
+[Back to Data Display](../)

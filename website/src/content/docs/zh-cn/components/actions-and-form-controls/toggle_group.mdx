@@ -1,0 +1,27 @@
+---
+title: toggle_group
+description: 协调水平或垂直排列的受控切换按钮组。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`toggle_group` 模块导出 `toggle_group(...)` 和 `next_toggle_states`。
+
+<LiveRustExample example="toggle_group" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="单选与多选切换组" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `pressed: Vec<bool>` | 每个子项的受控状态，长度至少为 `children.len()`。 |
+| `single: bool` | 为 true 时启用单选协调。 |
+| `disabled: bool` | 为 true 时禁用整组。 |
+| `vertical: bool` | 使用垂直布局，而不是相连的水平布局。 |
+| `on_change: Box<dyn Fn(Vec<bool>, &mut App)>` | 报告完整的下一个状态向量。 |
+| `children: Vec<AnyElement>` | 按索引顺序排列的按钮内容。 |
+
+## 行为与限制
+
+单选模式允许取消当前活动项，并不强制始终选中一项。多选模式只独立切换对应索引。禁用标志作用于所有子项，没有逐项禁用 API。组件没有单独的值类型，也不要求稳定唯一标识符。
+
+[返回操作与表单控件](../)

@@ -93,6 +93,7 @@ pub use combobox::*;
 pub use command_palette::*;
 pub use date_picker::*;
 pub use description_list::*;
+pub use dialog::*;
 pub use diff::*;
 pub use dock::*;
 pub use drawer::*;

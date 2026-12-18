@@ -1,0 +1,29 @@
+---
+title: checkbox
+description: 渲染受控的选中、半选和禁用复选框状态。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`checkbox` 模块提供 `Checkbox` 组件和 `checkbox(...)` 函数。
+
+<LiveRustExample example="checkbox" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="复选框状态与回调" />
+
+## API
+
+| 字段 | 说明 |
+| --- | --- |
+| `checked: bool` | 是否显示选中状态。 |
+| `indeterminate: bool` | 是否显示半选状态。 |
+| `disabled: bool` | 阻止指针输入，并从 Tab 焦点顺序中移除。 |
+| `accessibility_label: Option<String>` | 可选无障碍名称；不需要时使用 `None::<String>`。 |
+| `on_change: Box<dyn Fn(bool, &mut App)>` | 请求下一个选中状态。 |
+| `children: Vec<AnyElement>` | 显示在复选框旁的标签内容。 |
+
+结构体表达式必须提供全部六个字段。
+
+## 行为与限制
+
+`checked` 与 `indeterminate` 同时为真时，半选状态优先。激活未选中或半选的复选框会请求 `true`，调用方必须更新属性。禁用控件不会发出变化。组件没有独立的原生隐藏输入或表单 name 集成。
+
+[返回操作与表单控件](../)

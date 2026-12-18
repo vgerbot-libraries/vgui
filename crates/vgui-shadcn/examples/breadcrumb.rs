@@ -1,6 +1,6 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
@@ -10,16 +10,25 @@ use vgui_shadcn::prelude::*;
 
 fn breadcrumb() -> impl gpui::IntoElement {
     apply_theme(false);
-    let home: BreadcrumbItem = ("Home".into(), Some(Box::new(|_cx| {})));
-    let breadcrumb = Breadcrumb {
-        items: vec![
-            home,
-            ("Components".into(), None),
-            ("Navigation".into(), None),
-        ],
-    };
+    let (selected, set_selected) = create_signal("Navigation");
+    let home: BreadcrumbItem = (
+        "Home".to_string(),
+        Some(Box::new(move |cx: &mut App| set_selected.set(cx, "Home"))),
+    );
+    let items = vec![
+        home,
+        ("Components".to_string(), None),
+        ("Navigation".to_string(), None),
+    ];
 
-    view! { <div>{breadcrumb}</div> }
+    view! {
+        <div class="flex flex-col gap-4" style={css! { width: 340px; max-width: 100%; height: 56px; }}>
+            <Breadcrumb items={items} />
+            <span class="text-sm text-muted-foreground">
+                {format!("Selected section: {}", selected.get())}
+            </span>
+        </div>
+    }
 }
 
 fn app() -> impl gpui::IntoElement {

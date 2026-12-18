@@ -1,0 +1,27 @@
+---
+title: Bubble
+description: 展示发送和接收的聊天消息，以及可滚动的消息记录。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`bubble` 模块导出 `Message`、`BubbleSide`、`bubble()` 和 `message_scroller()`。
+
+<LiveRustExample example="bubble" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可滚动的聊天记录" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Message::new(author, text, time, side)` | 通过作者、正文、时间标签和 `BubbleSide` 创建消息。 |
+| `Message` 字段 | 公共字段 `author`、`text`、`time: String` 和 `side: BubbleSide`。 |
+| `BubbleSide::Sent` | 右对齐，使用主色。 |
+| `BubbleSide::Received` | 左对齐，使用柔和的次级颜色。 |
+| `bubble(message)` | 返回一条消息气泡 `AnyElement`。 |
+| `message_scroller(messages)` | 返回用于 `Vec<Message>` 的纵向滚动消息记录。 |
+
+## 行为与限制
+
+每个气泡列的最大宽度为 360 px。`message_scroller` 填满父元素高度并纵向滚动，因此需要像示例一样为其指定有界高度。它从当前滚动位置开始，不会自动滚动到最新消息。组件没有输入框、送达状态、时间解析、持久化或自动加载历史消息功能。
+
+[返回数据展示分类](../)

@@ -1,0 +1,25 @@
+---
+title: button
+description: Trigger actions with themed buttons and the separate icon-button helper.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `button` module provides the `Button` component, `IconButton`, and button variants and sizes.
+
+<LiveRustExample example="click_button" previewTitle="Interactive Button click counter" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Button { variant, size, on_click, children }` | All fields are required. `on_click` is `Box<dyn Fn(&mut App)>`. |
+| `ButtonVariant` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, or `Link`. |
+| `ButtonSize` | `Default`, `Sm`, `Lg`, or `Icon`. |
+| `IconButton(glyph, on_click)` | Convenience button for a `&'static str` glyph; it uses the ghost variant and icon size. |
+
+## Behavior and limitations
+
+The click callback receives only `&mut App`, not pointer or modifier data. The caller owns pressed or counting state. There is no `disabled`, loading, type, form, or link prop; use `Link` for navigation and guard the callback when an action is unavailable.
+
+[Back to Actions and Form Controls](../)

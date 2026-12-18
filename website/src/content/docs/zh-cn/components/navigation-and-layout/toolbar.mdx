@@ -1,0 +1,25 @@
+---
+title: Toolbar
+description: 水平排列常规交互控件，并用视觉分隔线划分命令组。
+---
+
+`toolbar` 提供生成的 `Toolbar` 和 `ToolbarSeparator` 组件。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="toolbar" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="分为两个命令组的工具栏按钮" />
+
+## API
+
+| 组件 | 字段 |
+| --- | --- |
+| `Toolbar` | `children: Vec<AnyElement>`；以 4 px 间距水平排列控件。 |
+| `ToolbarSeparator` | 无字段；在 Rust 结构体表达式位置使用 `ToolbarSeparator {}`。 |
+
+两个生成组件都没有 `Default`。
+
+## 行为与限制
+
+工具栏是静态水平表面，其中的按钮保留各自的回调和行为。`ToolbarSeparator` 是视觉上的垂直分隔线，不是可拖拽或具有 Separator 语义的 `Separator` 组件。没有溢出菜单、焦点漫游、方向键导航或工具栏级命令状态。
+
+[返回导航与布局](../)

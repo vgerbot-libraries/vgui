@@ -1,33 +1,28 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
 use gpui_platform::single_threaded_web;
 use vgui::prelude::*;
-use vgui_shadcn::prelude::{Alert, AlertDescription, AlertTitle, AlertVariant, apply_theme};
+use vgui_shadcn::prelude::*;
 
 fn alert() -> impl gpui::IntoElement {
     apply_theme(false);
-    let alert = Alert {
-        variant: AlertVariant::Destructive,
-        children: vec![
-            AlertTitle {
-                children: vec![view! { <span>{"Save failed"}</span> }.into_any_element()],
-            }
-            .into_any_element(),
-            AlertDescription {
-                children: vec![
-                    view! { <span>{"Check available storage and try again."}</span> }
-                        .into_any_element(),
-                ],
-            }
-            .into_any_element(),
-        ],
-    };
 
-    view! { <div>{alert}</div> }
+    view! {
+        <div class="w-full max-w-xl flex flex-col gap-4">
+            <Alert variant={AlertVariant::Default}>
+                <AlertTitle>{"Heads up"}</AlertTitle>
+                <AlertDescription>{"Your workspace is saved locally."}</AlertDescription>
+            </Alert>
+            <Alert variant={AlertVariant::Destructive}>
+                <AlertTitle>{"Save failed"}</AlertTitle>
+                <AlertDescription>{"Check available storage and try again."}</AlertDescription>
+            </Alert>
+        </div>
+    }
 }
 
 fn app() -> impl gpui::IntoElement {

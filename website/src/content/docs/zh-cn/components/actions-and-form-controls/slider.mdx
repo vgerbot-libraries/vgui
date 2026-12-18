@@ -1,0 +1,25 @@
+---
+title: slider
+description: 沿受控水平轨道选择数字值。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`slider` 模块提供 `Slider` 组件和 `slider(value, min, max, step, on_change)`。
+
+<LiveRustExample example="slider" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控数字滑块" />
+
+## API
+
+| 字段 | 说明 |
+| --- | --- |
+| `value: f64` | 当前受控值。 |
+| `min: f64`、`max: f64` | 轨道边界；反向边界会被重排，值也会被夹取。 |
+| `step: f64` | 键盘和指针调整的步长。 |
+| `on_change: Box<dyn Fn(f64, &mut App)>` | 接收新值；所有字段均为必填。 |
+
+## 行为与限制
+
+滑块始终启用并由外部控制。未暴露标签、数值气泡、刻度、禁用属性、范围模式、垂直方向或自定义格式化。可在周围添加文本，以提供无障碍名称和格式化的当前值。
+
+[返回操作与表单控件](../)

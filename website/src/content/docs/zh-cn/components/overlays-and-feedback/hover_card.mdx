@@ -1,0 +1,26 @@
+---
+title: Hover Card（悬停卡片）
+description: 悬停触发器时显示任意富内容。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`hover_card` 模块提供普通函数 `hover_card(trigger, card)`，而不是受控的 PascalCase 组件。
+
+<LiveRustExample example="hover_card" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="悬停触发的富卡片" />
+
+## API
+
+| 签名 | 行为 |
+| --- | --- |
+| `hover_card(trigger: AnyElement, card: Vec<AnyElement>) -> AnyElement` | 用悬停敏感根节点包装 `trigger`，根节点处于悬停状态时在浮动表面中显示 `card`。 |
+
+卡片表面宽 280 px，可接收任意子元素。没有 builder 方法、受控打开属性或回调。
+
+## 行为与限制
+
+打开状态和锚点 `NodeRef` 都在内部创建。指针进入时打开，离开时关闭，没有内置延迟。定位使用锚点上一帧边界，必要时在窗口内保留 8 px 边距；尚无边界时回退到窗口原点。
+
+实现不提供焦点或键盘打开、Escape/外部关闭，也不保证把指针移入浮动卡片后仍保持悬停状态。它不是受控 popover。
+
+[返回浮层与反馈分类](../)

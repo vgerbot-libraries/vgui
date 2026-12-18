@@ -1,0 +1,23 @@
+---
+title: calendar
+description: Select dates from a navigable Gregorian month grid.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `calendar` module exports `calendar(selected, on_select)`.
+
+<LiveRustExample example="calendar" previewTitle="Controlled calendar selection" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `selected: Option<(i32, u32, u32)>` | Controlled selection as `(year, month, day)`, with month `1..=12`. |
+| `on_select` | `Rc<dyn Fn(i32, u32, u32, &mut App)>` called when a day is clicked. |
+
+## Behavior and limitations
+
+The displayed month initializes from the selected date, or January 2026 when there is no selection, and subsequent month navigation is internal. Changing `selected` externally does not move the visible month. The grid supports previous/next month controls and day selection, with no range, multi-date, time, or year-jump mode.
+
+[Back to Actions and Form Controls](../)

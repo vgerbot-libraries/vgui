@@ -1,0 +1,24 @@
+---
+title: clipboard
+description: 复制固定字符串并显示短暂的成功反馈。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`clipboard` 模块导出 `clipboard(value, label, on_copied)` 和 `CopiedHandler` 回调类型。
+
+<LiveRustExample example="clipboard" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="复制到剪贴板反馈" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `value` | `impl Into<String>`，激活时写入的固定文本。 |
+| `label: Option<String>` | 可见按钮文本；`None` 表示仅显示图标。 |
+| `on_copied: Option<CopiedHandler>` | `Option<Box<dyn Fn(&str, &mut App)>>`，接收已复制的值。 |
+
+## 行为与限制
+
+复制后图标会变为勾选状态并持续两秒。剪贴板可用性、权限和安全上下文要求取决于宿主与浏览器。回调表示组件执行了写入路径；它不是通用的读取剪贴板 API，也不支持自定义反馈时长或错误回调。
+
+[返回操作与表单控件](../)

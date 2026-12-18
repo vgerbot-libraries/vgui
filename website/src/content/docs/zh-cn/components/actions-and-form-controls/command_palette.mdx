@@ -1,0 +1,24 @@
+---
+title: command_palette
+description: 从可搜索的全局命令面板运行已注册命令。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`command_palette` 模块导出 `command_palette(commands)` 和 `CommandItem`。
+
+<LiveRustExample example="command_palette" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可搜索的命令面板" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `CommandItem::new(title, run)` | 创建命令；`run` 为 `impl Fn(&mut App) + 'static`。 |
+| `.keywords(&[...])` | 添加搜索关键字。 |
+| `command_palette(commands: Vec<CommandItem>)` | 挂载面板，应在应用根部附近挂载一次。 |
+
+## 行为与限制
+
+Ctrl/Cmd+K 打开面板；Escape、点击背景或结果外区域可关闭。方向键移动高亮，Enter 运行选中的命令。过滤对标题和关键字执行不区分大小写的子串匹配，最多显示十行。命令没有图标、分组、快捷键、异步结果或多步页面。全局按键处理要求嵌入的应用获得键盘焦点。
+
+[返回操作与表单控件](../)

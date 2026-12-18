@@ -1,0 +1,23 @@
+---
+title: Resizable
+description: 在显式固定像素区域内拖拽分隔条调整两个窗格。
+---
+
+`resizable` 导出 `h_resizable` 和 `v_resizable`；目录示例使用水平分栏函数 `horizontal_split()`。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="h_resizable" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可拖拽调整大小的水平分栏" />
+
+## API
+
+| 函数 | 签名 |
+| --- | --- |
+| `h_resizable` | `(left: AnyElement, right: AnyElement, initial_left: f32, total_width: f32) -> AnyElement` |
+| `v_resizable` | `(top: AnyElement, bottom: AnyElement, initial_top: f32, total_height: f32) -> AnyElement` |
+
+## 行为与限制
+
+第一个窗栏从给定尺寸开始，第二个填充剩余空间。拖拽 6 px 分隔条会更新内部 signal；移动受 48 px 最小窗格尺寸限制，两个窗格都会隐藏溢出内容。`total_width` 和 `total_height` 是固定像素，不是对响应式父容器的测量。没有持久化受控尺寸、键盘调整、折叠按钮或自动方向切换。
+
+[返回导航与布局](../)

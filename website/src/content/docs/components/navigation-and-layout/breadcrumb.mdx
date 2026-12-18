@@ -1,0 +1,26 @@
+---
+title: Breadcrumb
+description: Show a wrapping navigation trail with optional actions on earlier entries.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+`breadcrumb` exports the generated `Breadcrumb` component and the `BreadcrumbItem` type alias.
+
+<LiveRustExample example="breadcrumb" previewTitle="Breadcrumb navigation with an actionable Home entry" />
+
+## API
+
+`Breadcrumb` has no generated `Default`; supply its `items` field.
+
+| Prop or type | Signature / behavior |
+| --- | --- |
+| `items: Vec<BreadcrumbItem>` | `BreadcrumbItem` is `(String, Option<Box<dyn Fn(&mut App)>>)`. |
+| Entry label | The first tuple element is the visible text. |
+| Entry callback | `Some` makes an earlier entry a button; `None` leaves it as plain text. |
+
+## Behavior and limitations
+
+The final item is always rendered as noninteractive current-page text. Earlier entries without callbacks are also plain text, not disabled links. Separators are inserted automatically and the trail wraps when necessary. The component does not perform routing or maintain navigation history.
+
+[Back to Navigation & Layout](../)

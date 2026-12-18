@@ -1,0 +1,24 @@
+---
+title: attachment
+description: Display deterministic file attachments, upload progress, removal controls, and a static dropzone.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `attachment` module exports `Attachment`, `attachment_view`, and `attachment_dropzone`.
+
+<LiveRustExample example="attachment" previewTitle="Attachment progress and removal" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Attachment::new(name, size_bytes)` | Creates file metadata from a name and `u64` byte count. The public fields are `name: String` and `size_bytes: u64`. |
+| `attachment_view(file, progress, on_remove)` | Renders one card. `progress` is `Option<f32>` and `on_remove` is `Rc<dyn Fn(&mut App)>`. |
+| `attachment_dropzone(children)` | Renders a dashed area from `Vec<AnyElement>` children. |
+
+## Behavior and limitations
+
+`Some(progress)` is clamped to `0.0..=1.0` and replaces the displayed file size with a progress bar. `None` presents the card as uploaded. Removal only invokes the callback; the caller owns the file list. The dropzone has no file picker, drag-and-drop transfer, upload request, or host file integration.
+
+[Back to Actions and Form Controls](../)

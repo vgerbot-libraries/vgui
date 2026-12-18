@@ -5,24 +5,12 @@ import { fileURLToPath } from 'node:url';
 
 const websiteRoot = fileURLToPath(new URL('../', import.meta.url));
 const repositoryRoot = resolve(websiteRoot, '..');
+import { componentEntries } from '../src/data/components.ts';
 const cargo = process.platform === 'win32' ? 'cargo.cmd' : 'cargo';
 const examples = [
   { package: 'vgui', example: 'counter' },
   { package: 'vgui-shadcn', example: 'themed_view' },
-  { package: 'vgui-shadcn', example: 'click_button' },
-  { package: 'vgui-shadcn', example: 'profile_form' },
-  { package: 'vgui-shadcn', example: 'language_select' },
-  { package: 'vgui-shadcn', example: 'project_card' },
-  { package: 'vgui-shadcn', example: 'package_details' },
-  { package: 'vgui-shadcn', example: 'team_table' },
-  { package: 'vgui-shadcn', example: 'breadcrumb' },
-  { package: 'vgui-shadcn', example: 'pagination' },
-  { package: 'vgui-shadcn', example: 'tabs' },
-  { package: 'vgui-shadcn', example: 'h_resizable' },
-  { package: 'vgui-shadcn', example: 'dialog' },
-  { package: 'vgui-shadcn', example: 'popover' },
-  { package: 'vgui-shadcn', example: 'alert' },
-  { package: 'vgui-shadcn', example: 'progress' },
+  ...componentEntries.map(({ example }) => ({ package: 'vgui-shadcn', example })),
 ];
 
 function run(command, args) {

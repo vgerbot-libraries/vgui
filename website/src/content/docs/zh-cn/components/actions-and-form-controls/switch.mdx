@@ -1,0 +1,25 @@
+---
+title: switch
+description: 切换单个受控的开启/关闭偏好。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`switch` 模块提供 `Switch` 组件和 `switch(checked, on_change)`。
+
+<LiveRustExample example="switch" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控开关" />
+
+## API
+
+| 字段 | 说明 |
+| --- | --- |
+| `checked: bool` | 当前受控状态，必填。 |
+| `on_change: Box<dyn Fn(bool, &mut App)>` | 接收请求的 `!checked` 值，必填。 |
+
+请使用 `Switch { checked, on_change }` 这样的结构体表达式：`view!` 宏中的 `<Switch>` 会与 vgui 的控制流标签冲突。
+
+## 行为与限制
+
+调用方必须保存请求值并通过 `checked` 传回；组件不会独立保留状态。shadcn 包装器将 `disabled` 固定为 `false`，也不提供标签、说明、尺寸或 name 属性。需要标签时请在旁边渲染文本。
+
+[返回操作与表单控件](../)

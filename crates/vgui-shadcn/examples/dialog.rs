@@ -1,25 +1,45 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
 use gpui_platform::single_threaded_web;
 use vgui::prelude::*;
 use vgui_shadcn::components::dialog::{DialogComponent, DialogDescription, DialogTitle};
-use vgui_shadcn::prelude::apply_theme;
+use vgui_shadcn::prelude::*;
 
 fn dialog() -> impl gpui::IntoElement {
     apply_theme(false);
     let (open, set_open) = create_signal(false);
-    let trigger = {
-        let set_open = set_open.clone();
-        view! {
-            <button on:click={click(move |cx| set_open.set(cx, true))}>
-                {"Delete item"}
-            </button>
-        }
-    };
+
+    let cancel = Button {
+        variant: ButtonVariant::Outline,
+        size: ButtonSize::Default,
+        on_click: Box::new({
+            let set_open = set_open.clone();
+            move |cx| set_open.set(cx, false)
+        }),
+        children: vec!["Cancel".to_string().into_any_element()],
+    }
+    .into_any_element();
+    let delete = Button {
+        variant: ButtonVariant::Destructive,
+        size: ButtonSize::Default,
+        on_click: Box::new({
+            let set_open = set_open.clone();
+            move |cx| set_open.set(cx, false)
+        }),
+        children: vec!["Delete".to_string().into_any_element()],
+    }
+    .into_any_element();
+    let footer = view! {
+        <div class="flex flex-row justify-end gap-2 pt-2">
+            {cancel}
+            {delete}
+        </div>
+    }
+    .into_any_element();
     let dialog = DialogComponent {
         open: open.get(),
         on_close: Box::new({
@@ -28,30 +48,38 @@ fn dialog() -> impl gpui::IntoElement {
         }),
         children: vec![
             DialogTitle {
-                children: vec![view! { <span>{"Delete item?"}</span> }.into_any_element()],
+                children: vec!["Delete item?".to_string().into_any_element()],
             }
             .into_any_element(),
             DialogDescription {
-                children: vec![
-                    view! { <span>{"This action cannot be undone."}</span> }.into_any_element(),
-                ],
+                children: vec!["This action cannot be undone."
+                    .to_string()
+                    .into_any_element()],
             }
             .into_any_element(),
-            view! {
-                <button on:click={click(move |cx| set_open.set(cx, false))}>
-                    {"Cancel"}
-                </button>
-            }
-            .into_any_element(),
+            footer,
         ],
     };
+    let trigger = Button {
+        variant: ButtonVariant::Default,
+        size: ButtonSize::Default,
+        on_click: Box::new(move |cx| set_open.set(cx, true)),
+        children: vec!["Open dialog".to_string().into_any_element()],
+    }
+    .into_any_element();
 
-    view! { <div>{trigger}{dialog}</div> }
+    view! {
+        <div class="w-full h-full flex flex-col items-start gap-3 p-6">
+            <span>{if open.get() { "Dialog open" } else { "Dialog closed" }}</span>
+            {trigger}
+            {dialog}
+        </div>
+    }
 }
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full">
             {dialog()}
         </div>
     }

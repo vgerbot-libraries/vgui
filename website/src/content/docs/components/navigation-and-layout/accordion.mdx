@@ -1,0 +1,28 @@
+---
+title: Accordion
+description: Render controlled expandable sections with single or multiple open panels.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+`accordion` is the module; the generated `Accordion` component receives `items`, `open`, `multiple`, `disabled`, and `on_open_change`.
+
+<LiveRustExample example="accordion" previewTitle="Controlled accordion with a disabled section" />
+
+## API
+
+`Accordion` is generated from a component function, so it has no generated `Default`; supply every listed field.
+
+| Prop or type | Signature / behavior |
+| --- | --- |
+| `items: Vec<AccordionItem>` | Each item has `title: AnyElement`, `content: AnyElement`, and `disabled: bool`; supply all three. |
+| `open: Vec<usize>` | Indices of open items. The application owns this controlled state. |
+| `multiple: bool` | When false, opening another item replaces the current index; an open item can still be closed. |
+| `disabled: bool` | Disables every item. An individual `disabled` flag also disables that item. |
+| `on_open_change: Box<dyn Fn(Vec<usize>, &mut App)>` | Reports the complete next sorted, deduplicated set of open indices. |
+
+## Behavior and limitations
+
+Only open panels are mounted. The trigger has heading level 3 and exposes its expanded state. There is no composed item-component family, animation, or uncontrolled mode. Single-select mode permits all panels to be closed, and `multiple` controls whether several indices may coexist.
+
+[Back to Navigation & Layout](../)

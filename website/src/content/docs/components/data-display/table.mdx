@@ -1,0 +1,27 @@
+---
+title: Data Table
+description: Render fixed-width string columns with lexicographic sorting and multi-row selection.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `table` module exports `DataTable`, `TableColumn`, `TableState`, and `table()`.
+
+<LiveRustExample example="team_table" previewTitle="Sortable and selectable team table" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `DataTable::new(columns, rows)` | Takes `Vec<TableColumn>` and `Vec<Vec<String>>`; each row should contain at least one cell per column. |
+| `TableColumn::new(title, width)` | Creates a non-sortable column with a fixed `f32` pixel width. |
+| `.sortable()` | Enables header-click sorting for that column. |
+| `table(data)` | Returns `(AnyElement, Store<TableState>)`; retain the store to read reactive state. |
+| `TableState` fields | `sort_col: Option<usize>`, `sort_asc: bool`, and `selected: Vec<usize>` in original row order. |
+| `.is_selected(row)` / `.toggle(row)` / `.toggle_sort(column)` / `.ordered_indices(rows)` | State helpers used by the controller and available for custom integrations. |
+
+## Behavior and limitations
+
+Clicking a sortable header cycles ascending, descending, then unsorted; choosing another column starts ascending there. Sorting compares cell strings lexicographically, so numeric and date values are not parsed specially. Clicking a body row toggles multi-selection, and selected indices refer to the original input order even while sorted. Column widths are fixed pixels and cells are strings, not arbitrary elements. There is no pagination, resizing, filtering, inline editing, column hiding, or TanStack/Tabulator integration.
+
+[Back to Data Display](../)

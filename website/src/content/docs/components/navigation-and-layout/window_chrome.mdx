@@ -1,0 +1,29 @@
+---
+title: Window Chrome
+description: Frame custom-decorated content with a title bar, status regions, and window border.
+---
+
+`window_chrome` exports `title_bar`, `status_bar`, `status_item`, `window_border`, `TitleBarOptions`, and `StatusBar`.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="window_chrome" previewTitle="Custom title bar, content, status bar, and border" />
+
+## API
+
+| Constructor or function | Signature / behavior |
+| --- | --- |
+| `TitleBarOptions { title, minimizable, maximizable, closable }` | `title: String` and three `bool` visibility flags; all fields are required. |
+| `TitleBarOptions::new(title)` | Sets all three window controls to visible. |
+| `title_bar(options)` | Creates the 34 px draggable title bar. |
+| `StatusBar::new()` | Creates an empty status bar; `Default` is also available. |
+| `.left(item)`, `.item(item)`, `.right(item)` | Append `AnyElement` content to the leading, center, or trailing region. |
+| `status_item(text)` | Wraps `impl Into<String>` as a status segment. |
+| `status_bar(bar)` | Renders the 26 px status strip. |
+| `window_border(content: AnyElement)` | Frames content with the themed 1 px border and clips overflow. |
+
+## Behavior and limitations
+
+Dragging the title bar invokes the native window-move gesture. Minimize, maximize/restore (implemented as fullscreen toggle), and close call the corresponding window operations. These are native window actions, not in-page events; the preview hides all three controls with `false` flags. There is no menu system, resize-grip API, or automatic application layout beyond the supplied regions.
+
+[Back to Navigation & Layout](../)

@@ -1,0 +1,33 @@
+---
+title: Notification
+description: Render an application-owned toast stack with per-ID dismissal.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `notification` module exports `Toast`, `ToastVariant`, and the generated `ToastViewport` component.
+
+<LiveRustExample example="notification" previewTitle="Default and destructive toast stack" />
+
+## API
+
+`Toast` is a cloneable data struct; use its constructor and builders or supply all public fields directly.
+
+| API | Arguments and behavior |
+| --- | --- |
+| `Toast::new(id: u64, title: impl Into<String>)` | Creates a default toast with no description. |
+| `.description(text)` | Sets optional supporting text. |
+| `.destructive()` | Selects `ToastVariant::Destructive`. |
+| `Toast { id, title, description, variant }` | Public fields are `u64`, `String`, `Option<String>`, and `ToastVariant`. |
+| `ToastViewport { toasts, on_dismiss }` | `toasts: Vec<Toast>` is the current stack; `on_dismiss: Box<dyn Fn(u64, &mut App)>` receives the ID of the toast whose close button was clicked. Both fields are required. |
+| `ToastVariant::Default` / `Destructive` | Selects the popover or destructive visual treatment. |
+
+Because `Toast` does not implement `PartialEq`, keep the list in `create_store(Vec<Toast>)`, as in the example, rather than a signal requiring equality comparison.
+
+## Behavior and limitations
+
+The application owns toast IDs, insertion, ordering, and removal. `ToastViewport` renders a top-right, 320 px-wide portal at priority 200; mount it once near the application root. The close button only invokes `on_dismiss`; it does not remove the entry itself.
+
+There are no timeouts, automatic dismissal, animations, swipe gestures, maximum stack size, action buttons, or live-region semantics.
+
+[Back to Overlays and Feedback](../)

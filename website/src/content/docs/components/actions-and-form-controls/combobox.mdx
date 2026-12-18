@@ -1,0 +1,25 @@
+---
+title: combobox
+description: Combine free-text input with a filtered suggestion list.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `combobox` module exports `combobox(options, initial, placeholder, on_change)`.
+
+<LiveRustExample example="combobox" previewTitle="Free-text filtering combobox" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `options: Vec<String>` | Selectable suggestions. |
+| `initial` | `impl Into<String>` used as the initial internal text; it may be an arbitrary value. |
+| `placeholder` | `impl Into<String>` shown while the field is empty. |
+| `on_change` | `Rc<dyn Fn(String, &mut App)>` invoked for every edit and option pick. |
+
+## Behavior and limitations
+
+Matching is a case-insensitive substring filter and the list shows at most eight results. `initial` seeds internal state only; changing it later does not control the field. Arbitrary text remains valid. There are no arrow/Enter selection bindings, multi-select mode, empty-results popup, async loading, or form integration.
+
+[Back to Actions and Form Controls](../)

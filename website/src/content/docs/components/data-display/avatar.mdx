@@ -1,0 +1,27 @@
+---
+title: Avatar
+description: Show initials or an image for a person, alone or in an overlapping group.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `avatar` module provides the generated `Avatar` and `AvatarGroup` components, `AvatarData`, and the `avatar()` function.
+
+<LiveRustExample example="avatar" previewTitle="Avatar group with overflow indicator" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Avatar { initials, size, src }` | All fields are required: `initials: String`, `size: f32`, and `src: Option<String>`. Use `src: None::<String>` when no image is available. |
+| `AvatarData { initials, src }` | Group entry containing `String` initials and `Option<String>` image source. |
+| `AvatarGroup { avatars, size, limit, ellipsis }` | All fields are required: `Vec<AvatarData>`, avatar diameter in pixels, maximum shown before overflow, and whether to append the ellipsis avatar. |
+| `avatar(initials, size, src)` | Function equivalent of `Avatar`. |
+
+Generated structs have no `Default`; every listed field must be supplied.
+
+## Behavior and limitations
+
+Images fill a circular crop. If an image cannot be loaded, the initials remain available as the fallback. Later group avatars overlap the preceding avatar by `0.3 * size` pixels. When `ellipsis` is true and the number of entries exceeds `limit`, the group shows the first `limit` entries plus an ellipsis avatar; otherwise entries beyond `limit` are simply omitted. There is no status indicator, interactive profile menu, or accessible group label.
+
+[Back to Data Display](../)

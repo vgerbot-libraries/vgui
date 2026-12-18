@@ -4,6 +4,7 @@ description: Install vgui-shadcn, apply its theme, and explore the current compo
 ---
 
 import LiveRustExample from '../../../components/LiveRustExample.astro';
+import { componentCategories } from '../../../data/components';
 
 `vgui-shadcn` provides shadcn-style components for vgui applications. Its crate root exposes `components`, `hoc`, `icons`, `mobile`, `prelude`, and `theme`; the component catalog below reflects the public modules in `components/mod.rs`.
 
@@ -24,7 +25,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 ```
 
-The vgui-shadcn prelude re-exports the crate's component, HOC, and mobile exports, the `icons` module, and `apply_theme`, `light_theme`, and `dark_theme`. Public component modules also remain available under `vgui_shadcn::components`. One current exception to the glob re-exports is `dialog`; import its items from `vgui_shadcn::components::dialog` directly.
+The vgui-shadcn prelude re-exports every component module, together with the crate's HOC and mobile exports, the `icons` module, and `apply_theme`, `light_theme`, and `dark_theme`. Public component modules also remain available under `vgui_shadcn::components`.
 
 ## Apply the theme
 
@@ -46,26 +47,29 @@ Read each component's signature rather than assuming that every module supports 
 
 ## Component catalog
 
-These are module names, not claims of API or behavioral equivalence with an upstream library. Follow the family links for focused examples.
+These are module names, not claims of API or behavioral equivalence with an upstream library. Each category index compares its modules, and every component page has a live example.
 
-### [Actions and form controls](actions-and-form-controls/)
-
-`attachment`, `button`, `button_group`, `calendar`, `code_editor`, `combobox`, `command_palette`, `date_picker`, `dropdown_button`, `form_field`, `input`, `number_input`, `otp_input`, `questionnaire`, `rating`, `select`, `setting`, `slider`, `switch`, `time_field`, `toggle`, `touch_selection`
-
-### [Data display](data-display/)
-
-`avatar`, `badge`, `bubble`, `card`, `carousel`, `chart`, `description_list`, `diff`, `icon`, `inspector`, `kbd`, `markdown`, `plot`, `table`, `tag`, `tree`, `virtual_list`
-
-### [Navigation and layout](navigation-and-layout/)
-
-`breadcrumb`, `collapsible`, `dock`, `group_box`, `menu`, `menu_bar`, `nav_stack`, `pagination`, `resizable`, `separator`, `sidebar`, `tabs`, `toolbar`, `window_chrome`
-
-### [Overlays and feedback](overlays-and-feedback/)
-
-`alert`, `dialog`, `drawer`, `hover_card`, `notification`, `popover`, `progress`, `shimmer`, `skeleton`, `spinner`, `tooltip`
+{componentCategories.map((category) => (
+  <section>
+    <h3>
+      <a href={`./${category.slug}/`}>{category.title.en}</a>
+    </h3>
+    <p>{category.description.en}</p>
+    <ul>
+      {category.components.map((component) => (
+        <li>
+          <a href={`./${category.slug}/${component.slug}/`}>
+            <code>{component.slug}</code>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
 
 ## Current limitations
 
 The crate is shadcn-style, not a complete upstream shadcn port. Accessibility behavior is implemented component by component; the catalog is not a suite-wide accessibility conformance claim, and the live previews do not establish support for every browser or platform.
 
-`GAPS.md` records rendering and framework gaps. Transform-dependent magnification, marquees, rotating spinners, and watermarks are not available; fixed/sticky positioning, background images, and HTML audio also have no direct equivalent. JavaScript-backed Recharts, TanStack Table, Tabulator, and the HOC data table are not ported. Individual components may use simpler layouts or behavior where the source documents an alternative.
+
+`GAPS.md` records rendering and framework gaps. Transform-dependent magnification, marquees, and watermarks are not available; fixed/sticky positioning, background images, and HTML audio also have no direct equivalent. JavaScript-backed Recharts, TanStack Table, Tabulator, and the HOC data table are not ported. Individual components may use simpler layouts or behavior where the source documents an alternative.

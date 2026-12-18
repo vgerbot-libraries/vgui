@@ -1,0 +1,28 @@
+---
+title: Alert（警告提示）
+description: 使用默认或破坏性样式渲染静态上下文消息。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`alert` 模块导出 `Alert` 容器以及 `AlertTitle`、`AlertDescription`。
+
+<LiveRustExample example="alert" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="默认与破坏性警告" />
+
+## API
+
+`Alert`、`AlertTitle` 和 `AlertDescription` 都是生成的 PascalCase 组件，其结构体没有 `Default`；使用结构体表达式时必须提供下面列出的全部字段。
+
+| API | 参数与行为 |
+| --- | --- |
+| `Alert { variant, children }` | `variant: AlertVariant` 选择边框和前景色；`children: Vec<AnyElement>` 包含消息内容。 |
+| `AlertTitle { children }` | 从 `Vec<AnyElement>` 渲染强调标题。 |
+| `AlertDescription { children }` | 从 `Vec<AnyElement>` 渲染弱化的说明文字。 |
+| `AlertVariant::Default` | 使用 card、foreground 和 border 主题色。 |
+| `AlertVariant::Destructive` | 边框和内容使用 destructive 颜色。 |
+
+## 行为与限制
+
+Alert 是静态表面，没有图标、关闭按钮、关闭状态、超时或自动播报。源码未设置 ARIA `alert` 角色或 live region；应用所需的操作和语义需要自行组合。
+
+[返回浮层与反馈分类](../)

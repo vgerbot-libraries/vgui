@@ -1,0 +1,23 @@
+---
+title: otp_input
+description: 在分段单元格中输入固定长度的字符验证码。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`otp_input` 模块导出 `otp_input(length, on_complete)`。
+
+<LiveRustExample example="otp_input" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="四格验证码输入" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `length: usize` | 单元格数量；零会规范化为一。 |
+| `on_complete` | `Rc<dyn Fn(String, &mut App)>`，所有单元格均非空时调用。 |
+
+## 行为与限制
+
+单元格接受任意字符，并保留在该格输入的最后一个字符。粘贴会从活动索引开始，把字符分散到后续单元格。只要完整代码再次填满就会触发完成回调，包括重复编辑；清空任一格会使代码重新变为不完整。没有受控初始值、仅限数字、每次按键自动前进、独立粘贴回调或错误状态。
+
+[返回操作与表单控件](../)

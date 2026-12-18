@@ -1,0 +1,28 @@
+---
+title: Markdown
+description: Parse and render a supported subset of Markdown as styled native elements.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `markdown` module exports `Markdown`, `markdown()`, and the parsed `Block` and `Span` types.
+
+<LiveRustExample example="markdown" previewTitle="Rendered Markdown document subset" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `markdown(src)` | Parses and renders an `impl Into<String>` in one call, returning `AnyElement`. |
+| `Markdown::parse(src)` | Parses a `&str` into a reusable document. |
+| `.blocks()` | Returns the parsed top-level `&[Block]`. |
+| `.len()` / `.is_empty()` | Reports the number of top-level blocks or whether there are none. |
+| `.render()` | Renders the parsed document without reparsing it. |
+
+Supported blocks include `#` through `######` headings, paragraphs with hard line breaks, fenced code, bullet and numbered lists, blockquotes, and `---` thematic breaks. Inline parsing supports `**bold**`, `*italic*` or `_italic_`, `` `code` ``, and `[label](url)`.
+
+## Behavior and limitations
+
+Links are displayed as noninteractive `label <url>` text rather than opened as hyperlinks. Images, tables, HTML, task-list checkboxes, and syntax highlighting are not supported. The language tag on a fenced block is ignored. This is a small CommonMark subset, not a full Markdown or MDX renderer.
+
+[Back to Data Display](../)

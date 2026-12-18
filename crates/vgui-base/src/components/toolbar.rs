@@ -4,7 +4,7 @@
 //! and [`ToolbarSeparatorProps::style`].
 
 use gpui::{AnyElement, IntoElement, ParentElement};
-use vgui::{for_each, Css};
+use vgui::Css;
 
 /// Props for the headless [`toolbar`].
 pub struct ToolbarProps {
@@ -21,7 +21,7 @@ pub struct ToolbarSeparatorProps {
 pub fn toolbar(props: ToolbarProps) -> AnyElement {
     let ToolbarProps { children, style } = props;
     style
-        .apply(gpui::div().child(for_each(children, |child, _| child)))
+        .apply(gpui::div().children(children))
         .into_any_element()
 }
 

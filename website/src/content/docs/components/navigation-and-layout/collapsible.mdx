@@ -1,0 +1,25 @@
+---
+title: Collapsible
+description: Show or hide mounted content from an application-owned open flag.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+`collapsible` provides the generated `Collapsible` and `CollapsibleContent` components.
+
+<LiveRustExample example="collapsible" previewTitle="Externally controlled collapsible details" />
+
+## API
+
+Both generated components require every field below; neither has a generated `Default`.
+
+| Component | Fields |
+| --- | --- |
+| `Collapsible` | `open: bool`, `children: Vec<AnyElement>`. When closed, all root children are omitted. |
+| `CollapsibleContent` | `open: bool`, `children: Vec<AnyElement>`. Mounts its children only while open. |
+
+## Behavior and limitations
+
+These are controlled layout primitives, not a disclosure widget with a built-in trigger or `on_open_change` callback. Place a controlling button outside `Collapsible` and update the same signal used for both `open` props. The root has the Details role and an expanded accessibility state. There is no animation or internal open state.
+
+[Back to Navigation & Layout](../)

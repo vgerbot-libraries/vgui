@@ -1,0 +1,29 @@
+---
+title: Empty
+description: Compose an empty-state message with media, title, description, and actions.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `empty` module exports six layout primitives: `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, and `EmptyContent`.
+
+<LiveRustExample example="empty" previewTitle="Composed empty project state" />
+
+## API
+
+| Component | Required field |
+| --- | --- |
+| `Empty` | `children: Vec<AnyElement>` for the complete empty state. |
+| `EmptyHeader` | `children: Vec<AnyElement>` for media, title, and description. |
+| `EmptyMedia` | `children: Vec<AnyElement>` for an icon, illustration, or other media. |
+| `EmptyTitle` | `children: Vec<AnyElement>` for the heading content. |
+| `EmptyDescription` | `children: Vec<AnyElement>` for explanatory content. |
+| `EmptyContent` | `children: Vec<AnyElement>` for actions or additional content. |
+
+Each also has a snake_case function equivalent taking the same child vector. Generated structs have no `Default`.
+
+## Behavior and limitations
+
+These are composition containers, not a preset empty-state widget. No media, heading, copy, or action is supplied automatically, and there is no loading/error variant or visibility logic. The centered layout and spacing are visual only; callers control the content and any button callbacks.
+
+[Back to Data Display](../)

@@ -1,6 +1,6 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
@@ -12,18 +12,11 @@ fn project_card() -> impl gpui::IntoElement {
     apply_theme(false);
 
     Card {
-        children: vec![
-            CardHeader {
-                title: "vgui-shadcn".to_string(),
-                description: "Styled components for vgui".to_string(),
-            }
-            .into_any_element(),
-            Badge {
-                variant: BadgeVariant::Secondary,
-                children: vec!["Rust".to_string().into_any_element()],
-            }
-            .into_any_element(),
-        ],
+        children: vec![CardHeader {
+            title: "vgui-shadcn".to_string(),
+            description: "Styled components for vgui".to_string(),
+        }
+        .into_any_element()],
     }
 }
 

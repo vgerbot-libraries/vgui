@@ -1,0 +1,29 @@
+---
+title: Badge
+description: Label content with one of four compact visual variants.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `badge` module exports the generated `Badge` component, `BadgeVariant`, and `badge()` function.
+
+<LiveRustExample example="badge" previewTitle="All four badge variants" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Badge { variant, children }` | Required: `variant: BadgeVariant` and `children: Vec<AnyElement>`. |
+| `BadgeVariant::Default` | Primary-colored label. |
+| `BadgeVariant::Secondary` | Secondary-filled label. |
+| `BadgeVariant::Outline` | Bordered label using the background color. |
+| `BadgeVariant::Destructive` | Destructive-colored label. |
+| `badge(variant, children)` | Function equivalent of `Badge`. |
+
+The generated struct has no `Default`; both fields must be supplied. Children can be arbitrary elements rather than only text.
+
+## Behavior and limitations
+
+A badge is a static inline label. It has no click callback, close button, count, icon slot, or semantic status role. Choose color and wording that convey the state without relying on color alone.
+
+[Back to Data Display](../)

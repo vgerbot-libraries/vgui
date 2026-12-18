@@ -1,0 +1,26 @@
+---
+title: Shimmer（微光加载）
+description: 显示用于加载内容的动画画布占位符。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`shimmer` 模块提供普通函数 `shimmer(width, height, period_ms)`，返回 `AnyElement`。
+
+<LiveRustExample example="shimmer" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="微光加载占位符" />
+
+## API
+
+| 参数 | 类型与行为 |
+| --- | --- |
+| `width` | `f32`，表面宽度，单位为逻辑像素。 |
+| `height` | `f32`，表面高度，单位为逻辑像素。 |
+| `period_ms` | `u64`，一次高光扫过的持续毫秒数；动画间隔最小为 1 ms。 |
+
+## 行为与限制
+
+组件在画布上绘制弱化的圆角底色和移动的半透明高光。它自行维护定时重绘，需要正常的 `VguiRoot` 渲染作用域。
+
+高光不会按圆角裁剪，也没有文字、内容骨架组合 API、暂停控制或无障碍语义。静态占位请使用 `Skeleton`。
+
+[返回浮层与反馈分类](../)

@@ -1,0 +1,24 @@
+---
+title: Separator
+description: 绘制 1 px 的水平或垂直内容分隔线。
+---
+
+`separator` 提供生成的 `Separator` 组件。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="separator" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="水平与垂直分隔线" />
+
+## API
+
+`Separator` 没有生成的 `Default`；必须提供 `vertical: bool`。
+
+| 属性 | 签名与行为 |
+| --- | --- |
+| `vertical` | `false` 绘制全宽、高 1 px 的水平线；`true` 绘制宽 1 px、`height: 100%` 的垂直线。 |
+
+## 行为与限制
+
+分隔线具有 Splitter 角色和对应的方向，但仅用于显示，不能拖拽。垂直分隔线的高度为 `100%`，因此需要父容器具有确定尺寸。它不同于在工具栏内分隔控件的 `ToolbarSeparator`。
+
+[返回导航与布局](../)

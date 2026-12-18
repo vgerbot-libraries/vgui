@@ -1,0 +1,23 @@
+---
+title: button_group
+description: 将相关按钮布局为相连的水平按钮组。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`button_group` 模块导出 `ButtonGroup` 组件及蛇形命名的 `button_group(children)` 函数。
+
+<LiveRustExample example="button_group" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="相连的按钮组" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `ButtonGroup { children }` | `children: Vec<AnyElement>`；结构体表达式中必须提供全部字段。 |
+| `button_group(children)` | 接收子元素的等价函数。 |
+
+## 行为与限制
+
+它只是水平视觉容器，并处理首尾相连的圆角外观。组件不跟踪选中值、不强制单选，也不实现漫游焦点或统一禁用。请在其中放置普通 `Button`，并自行管理回调和状态。
+
+[返回操作与表单控件](../)

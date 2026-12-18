@@ -1,0 +1,29 @@
+---
+title: 导航与布局
+description: 菜单、导航历史、标签页、侧边栏、可调整分栏及应用窗口结构。
+---
+
+本分类的 16 个模块提供受控导航基元、固定尺寸布局表面和自定义窗口装饰。每个链接页面都说明当前 Rust API，并包含同源源码的实时 WASM 示例。
+
+| 组件 | 模块 | 用途 |
+| --- | --- | --- |
+| [Accordion](./accordion/) | `accordion` | 受控的可展开区域。 |
+| [Breadcrumb](./breadcrumb/) | `breadcrumb` | 可换行的历史位置与当前位置路径。 |
+| [Collapsible](./collapsible/) | `collapsible` | 由外部状态控制内容可见性。 |
+| [Dock](./dock/) | `dock` | 标签叶节点和嵌套可调整分栏。 |
+| [Group Box](./group_box/) | `group_box` | 带标题和边框的控件分组。 |
+| [Link](./link/) | `link` | 打开 URL 或触发回调的链接文本。 |
+| [Menu](./menu/) | `menu` | 下拉命令菜单和右键命令菜单。 |
+| [Menu Bar](./menu_bar/) | `menu_bar` | 协调展开状态的应用顶层菜单。 |
+| [Nav Stack](./nav_stack/) | `nav_stack` | 响应式入栈/出栈页面历史。 |
+| [Pagination](./pagination/) | `pagination` | 受控的数字页码导航。 |
+| [Resizable](./resizable/) | `resizable` | 可拖拽的水平与垂直分栏。 |
+| [Separator](./separator/) | `separator` | 视觉上的水平或垂直分隔线。 |
+| [Sidebar](./sidebar/) | `sidebar` | 固定宽度的导航区域。 |
+| [Tabs](./tabs/) | `tabs` | 受控标签触发器和应用面板。 |
+| [Toolbar](./toolbar/) | `toolbar` | 水平命令控件和分隔符。 |
+| [Window Chrome](./window_chrome/) | `window_chrome` | 标题栏、状态区域和窗口边框。 |
+
+多数选中、展开和页码状态由应用持有。固定像素的停靠与分栏布局需要显式尺寸，原生窗口操作则取决于宿主平台。
+
+[返回组件概览](../)

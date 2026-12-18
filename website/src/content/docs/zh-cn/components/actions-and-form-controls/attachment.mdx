@@ -1,0 +1,24 @@
+---
+title: attachment
+description: 展示确定性的文件信息、上传进度、移除按钮和静态拖放区域。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`attachment` 模块导出 `Attachment`、`attachment_view` 和 `attachment_dropzone`。
+
+<LiveRustExample example="attachment" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="附件进度与移除" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Attachment::new(name, size_bytes)` | 通过文件名和 `u64` 字节数创建文件信息；公开字段为 `name: String` 和 `size_bytes: u64`。 |
+| `attachment_view(file, progress, on_remove)` | 渲染单个附件卡片；`progress` 为 `Option<f32>`，`on_remove` 为 `Rc<dyn Fn(&mut App)>`。 |
+| `attachment_dropzone(children)` | 根据 `Vec<AnyElement>` 子元素渲染虚线拖放区域。 |
+
+## 行为与限制
+
+`Some(progress)` 会被限制在 `0.0..=1.0`，并用进度条替代文件大小；`None` 表示附件已上传。移除操作只调用回调，文件列表由调用方维护。拖放区域不提供文件选择、拖放传输、上传请求或宿主文件系统集成。
+
+[返回操作与表单控件](../)

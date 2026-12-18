@@ -1,0 +1,24 @@
+---
+title: Separator
+description: Draw a one-pixel horizontal or vertical content divider.
+---
+
+`separator` provides the generated `Separator` component.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="separator" previewTitle="Horizontal and vertical separator lines" />
+
+## API
+
+`Separator` has no generated `Default`; supply `vertical: bool`.
+
+| Prop | Signature / behavior |
+| --- | --- |
+| `vertical` | `false` draws a full-width, 1 px-high horizontal line; `true` draws a 1 px-wide line with `height: 100%`. |
+
+## Behavior and limitations
+
+The separator has the Splitter role and corresponding orientation, but it is visual only and cannot be dragged. A vertical separator needs a sized parent because its height is `100%`. It is distinct from `ToolbarSeparator`, which groups controls inside a toolbar.
+
+[Back to Navigation & Layout](../)

@@ -1,0 +1,24 @@
+---
+title: clipboard
+description: Copy a fixed string and show transient success feedback.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `clipboard` module exports `clipboard(value, label, on_copied)` and the `CopiedHandler` callback type.
+
+<LiveRustExample example="clipboard" previewTitle="Clipboard copy feedback" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `value` | `impl Into<String>`, the fixed text written on activation. |
+| `label: Option<String>` | Visible button label. `None` produces an icon-only button. |
+| `on_copied: Option<CopiedHandler>` | `Option<Box<dyn Fn(&str, &mut App)>>`; receives the copied value. |
+
+## Behavior and limitations
+
+The icon changes to a check for two seconds after copying. Clipboard availability, permissions, and secure-context requirements depend on the host and browser. The callback reports the write path invoked by the component; it is not a general read-clipboard API and has no custom duration or error callback.
+
+[Back to Actions and Form Controls](../)

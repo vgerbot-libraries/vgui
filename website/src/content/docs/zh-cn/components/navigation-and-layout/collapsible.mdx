@@ -1,0 +1,25 @@
+---
+title: Collapsible
+description: 根据应用持有的打开标志显示或隐藏已挂载内容。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`collapsible` 提供生成的 `Collapsible` 和 `CollapsibleContent` 组件。
+
+<LiveRustExample example="collapsible" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="由外部状态控制的折叠区域" />
+
+## API
+
+下列两个生成组件都必须提供全部字段，且没有生成的 `Default`。
+
+| 组件 | 字段 |
+| --- | --- |
+| `Collapsible` | `open: bool`、`children: Vec<AnyElement>`。关闭时会省略根节点的全部子元素。 |
+| `CollapsibleContent` | `open: bool`、`children: Vec<AnyElement>`。仅在打开时挂载子元素。 |
+
+## 行为与限制
+
+它们是受控布局基元，不提供内置触发器或 `on_open_change` 回调。请将控制按钮放在 `Collapsible` 外部，并用同一个 signal 更新两个 `open` 属性。根节点具有 Details 角色和展开状态。组件没有动画，也没有内部打开状态。
+
+[返回导航与布局](../)

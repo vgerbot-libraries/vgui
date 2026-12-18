@@ -1,0 +1,23 @@
+---
+title: button_group
+description: Lay out related buttons as one connected horizontal group.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `button_group` module exports the `ButtonGroup` component and its snake-case `button_group(children)` function.
+
+<LiveRustExample example="button_group" previewTitle="Connected button group" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `ButtonGroup { children }` | `children: Vec<AnyElement>`; all fields must be supplied in a struct expression. |
+| `button_group(children)` | Equivalent function accepting the child elements. |
+
+## Behavior and limitations
+
+This is a purely horizontal visual container with shared edge treatment. It does not track a selected value, enforce single selection, implement roving focus, or disable items. Put ordinary `Button` controls inside and own their callbacks and state.
+
+[Back to Actions and Form Controls](../)

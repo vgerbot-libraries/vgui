@@ -1,0 +1,26 @@
+---
+title: Chart
+description: Draw fixed-size bar, line, and pie charts on a canvas.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `chart` module exports `bar_chart()`, `line_chart()`, `pie_chart()`, and `PieSlice`.
+
+<LiveRustExample example="chart" previewTitle="Bar, line, and pie charts" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `bar_chart(values, width, height)` | `values: Vec<f64>`, followed by canvas width and height in `f32` pixels. |
+| `line_chart(values, width, height)` | Same signature; connects values and adds a translucent area fill. Use nonempty data. |
+| `pie_chart(slices, size)` | Draws proportional slices in a square `size × size` canvas. |
+| `PieSlice::new(value, color)` | Creates a slice from an `f64` weight and `gpui::Hsla` color. |
+| `PieSlice` fields | Public `value: f64` and `color: Hsla`. |
+
+## Behavior and limitations
+
+Charts use fixed pixel canvases, axes, grid lines, and normalized series scaling. They do not provide category labels, a legend, tooltips, selection, animation, or responsive resizing. Pie weights must be finite and nonnegative to receive a sweep; negative or nonfinite weights are skipped. Unlike the other chart kinds, empty line data can panic during scaling, so pass at least one value.
+
+[Back to Data Display](../)

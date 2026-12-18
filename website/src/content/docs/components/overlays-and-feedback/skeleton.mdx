@@ -1,0 +1,27 @@
+---
+title: Skeleton
+description: Render a static muted placeholder with explicit dimensions.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `skeleton` module exports the generated `Skeleton` component.
+
+<LiveRustExample example="skeleton" previewTitle="Static skeleton layout" />
+
+## API
+
+`Skeleton` has no `Default`; both fields are required.
+
+| Field | Type and behavior |
+| --- | --- |
+| `width` | `f32` width in logical pixels. |
+| `height` | `f32` height in logical pixels. |
+
+The surface uses the muted theme color and the global theme radius. Compose multiple skeletons to represent a content layout.
+
+## Behavior and limitations
+
+Skeleton is a static rounded rectangle with no animation, text, children, or responsive sizing props. Use `shimmer(width, height, period_ms)` when an animated loading indicator is required.
+
+[Back to Overlays and Feedback](../)

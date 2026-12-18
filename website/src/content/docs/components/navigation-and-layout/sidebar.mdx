@@ -1,0 +1,27 @@
+---
+title: Sidebar
+description: Compose a fixed-width navigation landmark with controlled selectable items.
+---
+
+`sidebar` provides the generated `Sidebar` and `SidebarItem` components.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="sidebar" previewTitle="Two controlled items in a 240-pixel sidebar" />
+
+## API
+
+Neither generated component has a `Default`; provide all fields.
+
+| Component | Fields |
+| --- | --- |
+| `Sidebar` | `children: Vec<AnyElement>`. Its surface is fixed at 240 px wide and full height. |
+| `SidebarItem` | `label: String`, `icon: String`, `active: bool`, `on_click: Box<dyn Fn(&mut App)>`. |
+
+`icon` is a text/glyph string rendered beside the label; it is not an icon-name lookup.
+
+## Behavior and limitations
+
+Selection is fully controlled: update the state used for each item's `active` flag in `on_click`. The sidebar is a Navigation landmark and items expose selected state. There is no router integration, automatic selection, collapse button, responsive mobile drawer, or nesting API. Content overflow is hidden.
+
+[Back to Navigation & Layout](../)

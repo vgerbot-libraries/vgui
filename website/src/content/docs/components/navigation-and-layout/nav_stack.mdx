@@ -1,0 +1,30 @@
+---
+title: Nav Stack
+description: Push, pop, reset, and render an in-memory stack of application pages.
+---
+
+`nav_stack` exports the reactive `NavStack<T>` handle, `nav_stack`, and `nav_back_button`.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="nav_stack" previewTitle="Push, back, and reset in an in-memory navigation stack" />
+
+## API
+
+| Method or function | Signature / behavior |
+| --- | --- |
+| `NavStack::new(root: T)` | Creates a stack containing one root page. `T: Clone + PartialEq + 'static`. |
+| `stack.push(cx, page)` | Pushes a page and notifies subscribers. |
+| `stack.pop(cx) -> Option<T>` | Removes and returns the top page, but never removes the root. |
+| `stack.reset(cx, root)` | Replaces the history with the single supplied root. |
+| `depth()`, `can_pop()`, `current()` | Read the current depth, whether back is possible, and the cloned top page. |
+| `nav_stack(stack, render)` | Calls `render(&page, depth)` for the top page only. |
+| `nav_back_button(stack, label)` | Returns Empty at the root; otherwise renders a button that pops. |
+
+Cloning a stack clones its handle and shares the same reactive history.
+
+## Behavior and limitations
+
+Only the top page is rendered; previous page element state is not retained by the stack. There is no URL integration, transition animation, swipe gesture, or route restoration. Reads of `depth`, `can_pop`, or `current` subscribe the current render scope. Create the stack unconditionally in that stable scope.
+
+[Back to Navigation & Layout](../)

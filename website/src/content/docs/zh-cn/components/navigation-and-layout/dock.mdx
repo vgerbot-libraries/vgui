@@ -1,0 +1,27 @@
+---
+title: Dock
+description: 构建固定尺寸的标签面板和可拖拽的嵌套分栏布局。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`dock` 导出 `dock`、`dock_area`、`DockNode`、`PanelView` 及相关区域类型。
+
+<LiveRustExample example="dock" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带可拖拽垂直分隔条的标签停靠面板" />
+
+## API
+
+| 构造函数或方法 | 签名与行为 |
+| --- | --- |
+| `PanelView::new(title, body)` | 接收 `impl Into<String>` 和 `Rc<dyn Fn() -> AnyElement>`，返回 `Rc<PanelView>`。 |
+| `DockNode::leaf(panels)` | 从 `Vec<Rc<PanelView>>` 创建标签叶节点，初始选中索引 0。 |
+| `DockNode::split_horizontal(left, right, ratio)` | 左右分栏；`ratio` 是第一侧的初始占比。 |
+| `DockNode::split_vertical(top, bottom, ratio)` | 上下分栏，占比含义相同。 |
+| `dock_area(root, width, height)` | 描述固定像素区域；`root` 为 `Rc<DockNode>`。 |
+| `dock(area)` | 返回可交互的 `AnyElement`。 |
+
+## 行为与限制
+
+每个叶节点在内部保存活动标签，每个分栏在重绘后保留拖拽得到的比例。比例钳制在 0.1–0.9，分隔条命中区域为 6 px。树结构、初始标签和初始比例由传入描述符决定；示例在稳定渲染范围内构造该结构。组件不支持停靠、分离、关闭面板、溢出菜单或布局持久化。宽度和高度使用显式像素，而不是响应式测量。
+
+[返回导航与布局](../)

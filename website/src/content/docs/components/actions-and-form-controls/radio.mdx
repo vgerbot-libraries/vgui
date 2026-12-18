@@ -1,0 +1,24 @@
+---
+title: radio
+description: Select one option from a controlled, keyboard-navigable radio group.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `radio` module exports `Radio`, `radio`, `radio_group`, and `RadioOption`.
+
+<LiveRustExample example="radio" previewTitle="Controlled radio group" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `RadioOption { value, label, disabled }` | All fields are required; values and labels are `String`. |
+| `radio_group(value, options, disabled, orientation, on_change)` | `value: Option<String>`, `orientation: gpui::accesskit::Orientation`, and `on_change: Box<dyn Fn(String, &mut App)>`. |
+| `Radio { checked, disabled, accessibility_label, on_change, children }` | Standalone controlled radio with `on_change: Box<dyn Fn(bool, &mut App)>`. |
+
+## Behavior and limitations
+
+The group is controlled: update `value` from the selected string. Whole-group and per-option disabled flags are supported. Arrow keys wrap and skip disabled options; Home and End select the first or last enabled option. A standalone radio emits `true` on activation and cannot uncheck itself. There is no multi-select or automatic form-name registration.
+
+[Back to Actions and Form Controls](../)

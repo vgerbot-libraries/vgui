@@ -1,0 +1,29 @@
+---
+title: Tag
+description: 使用彩色标签标记内容，并可选择显示关闭控件。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`tag` 模块提供 `Tag`、`TagVariant` 和 `tag()`。
+
+<LiveRustExample example="tag" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可移除与不可关闭的标签" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Tag { variant, label, closable, on_close }` | 所有字段必填：`TagVariant`、`String`、`bool` 和 `Box<dyn Fn(&mut App)>`。 |
+| `TagVariant::Default` | 主色填充标签。 |
+| `TagVariant::Secondary` | 次级填充标签。 |
+| `TagVariant::Outline` | 描边标签。 |
+| `TagVariant::Destructive` | 危险操作色标签。 |
+| `tag(variant, label, closable, on_close)` | 对应的函数形式。 |
+
+生成的结构体没有 `Default`，必须提供所有字段，包括不可关闭标签的 `on_close`。
+
+## 行为与限制
+
+当 `closable` 为 true 时，X 控件调用 `on_close(&mut App)`。回调不接收标签 ID 或文本，组件自身也不会移除标签；应用需要拥有标签列表并更新状态。`closable` 为 false 时不渲染关闭控件，但仍需提供不会被使用的回调。没有内置输入框、创建标签、长度限制或异步移除状态。
+
+[返回数据展示分类](../)

@@ -1,0 +1,24 @@
+---
+title: radio
+description: 从支持键盘导航的受控单选组中选择一项。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`radio` 模块导出 `Radio`、`radio`、`radio_group` 和 `RadioOption`。
+
+<LiveRustExample example="radio" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控单选组" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `RadioOption { value, label, disabled }` | 所有字段必填；值和标签均为 `String`。 |
+| `radio_group(value, options, disabled, orientation, on_change)` | `value: Option<String>`，`orientation: gpui::accesskit::Orientation`，`on_change: Box<dyn Fn(String, &mut App)>`。 |
+| `Radio { checked, disabled, accessibility_label, on_change, children }` | 独立受控单选框，`on_change: Box<dyn Fn(bool, &mut App)>`。 |
+
+## 行为与限制
+
+单选组是受控组件，请根据回调中的字符串更新 `value`。支持整组禁用和逐项禁用。方向键循环移动并跳过禁用项；Home 和 End 选择第一个或最后一个可用项。独立单选框激活时发出 `true`，不能自行取消选中。没有多选或自动注册原生表单 name 的能力。
+
+[返回操作与表单控件](../)

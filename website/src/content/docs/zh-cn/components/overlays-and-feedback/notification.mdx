@@ -1,0 +1,33 @@
+---
+title: Notification（通知）
+description: 渲染由应用维护、可按 ID 关闭的 toast 堆栈。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`notification` 模块导出 `Toast`、`ToastVariant` 和生成的 `ToastViewport` 组件。
+
+<LiveRustExample example="notification" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="默认与破坏性通知堆栈" />
+
+## API
+
+`Toast` 是可克隆的数据结构，可使用构造器和链式方法，也可直接提供全部公开字段。
+
+| API | 参数与行为 |
+| --- | --- |
+| `Toast::new(id: u64, title: impl Into<String>)` | 创建没有说明文字的默认 toast。 |
+| `.description(text)` | 设置可选辅助说明。 |
+| `.destructive()` | 选择 `ToastVariant::Destructive`。 |
+| `Toast { id, title, description, variant }` | 公开字段类型依次为 `u64`、`String`、`Option<String>` 和 `ToastVariant`。 |
+| `ToastViewport { toasts, on_dismiss }` | `toasts: Vec<Toast>` 是当前堆栈；点击关闭按钮时，`on_dismiss: Box<dyn Fn(u64, &mut App)>` 收到对应 toast 的 ID。两个字段均为必填。 |
+| `ToastVariant::Default` / `Destructive` | 选择 popover 或破坏性视觉样式。 |
+
+`Toast` 未实现 `PartialEq`，因此请像示例一样使用 `create_store(Vec<Toast>)`，不要使用需要相等比较的 signal 来保存列表。
+
+## 行为与限制
+
+应用负责 toast 的 ID、插入、排序和移除。`ToastViewport` 在右上方通过 priority 200 的 portal 渲染宽 320 px 的堆栈；应在应用根节点附近挂载一次。关闭按钮只调用 `on_dismiss`，不会自行删除条目。
+
+没有超时、自动关闭、动画、滑动手势、最大堆叠数量、操作按钮或 live region 语义。
+
+[返回浮层与反馈分类](../)

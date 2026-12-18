@@ -1,0 +1,25 @@
+---
+title: Virtual List
+description: 在有界视口中通过滚轮渲染大量固定尺寸行或条目。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`virtual_list` 模块导出 `v_virtual_list()` 和 `h_virtual_list()`。
+
+<LiveRustExample example="virtual_list" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="包含一千行和一千条目的虚拟列表" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `v_virtual_list(count, row_height, viewport_height, make_row)` | 创建纵向列表：条目数、假定行高和视口高度（`f32` 像素），最后是 `Rc<dyn Fn(usize) -> AnyElement>`。 |
+| `h_virtual_list(count, item_width, viewport_width, make_item)` | 使用条目宽度和视口宽度创建横向列表，回调类型相同。 |
+
+仅构造可见条目及少量预渲染区域。按索引构造元素的回调应保持轻量且结果确定。
+
+## 行为与限制
+
+纵向列表表面固定宽 320 px，横向列表表面固定高 120 px。滚轮事件移动内部滚动偏移，并限制在估算的总范围内；横向列表使用横向滚轮增量。没有可见滚动条、拖动滚动、键盘滚动、外部滚动控制器或滚动位置回调。除非底层测量状态更新，否则条目尺寸使用统一估算；实际高度或宽度不一致时，占位间距和滚动范围可能不准确。请为视口设置适合预览的尺寸，避免将其嵌套在另一个滚轮滚动区域中。
+
+[返回数据展示分类](../)

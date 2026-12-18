@@ -1,0 +1,27 @@
+---
+title: Plot
+description: 绘制带坐标轴标签的笛卡尔散点序列，支持自动或显式数据范围。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`plot` 模块导出 `Plot`、`PlotSeries` 和 `plot()`。
+
+<LiveRustExample example="plot" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="显式范围的带标签散点图" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Plot::new(width, height)` | 以 `f32` 像素固定画布尺寸并创建图表。 |
+| `.series(series)` | 添加一个 `PlotSeries`，可链式调用以显示多个序列。 |
+| `.x_label(text)` / `.y_label(text)` | 设置坐标轴标题。 |
+| `.domain(x, y)` | 将可见范围固定为 `((xmin, xmax), (ymin, ymax))`，端点为 `f32`。 |
+| `PlotSeries::new(label, points)` | 通过 `Vec<(f32, f32)>` 样本创建命名序列。 |
+| `plot(configuration)` | 绘制配置好的图表并返回 `AnyElement`。 |
+
+## 行为与限制
+
+图表绘制数据点、坐标轴、刻度和浅色网格。除非提供显式范围，否则会自动缩放数据。序列标签保留在数据模型中，但不会作为图例绘制；坐标轴标签也不可交互。组件没有折线/柱状模式、缩放、平移、提示框、选择、流式数据或响应式尺寸测量，画布尺寸保持固定。
+
+[返回数据展示分类](../)

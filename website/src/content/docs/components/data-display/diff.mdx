@@ -1,0 +1,26 @@
+---
+title: Diff
+description: Review line changes and complete merge-conflict blocks in unified or split layouts.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `diff` module exports `diff_viewer()`, `DiffEditor`, `conflict_viewer()`, line-diff parsing types, and conflict types.
+
+<LiveRustExample example="diff" previewTitle="Diff mode toggle and conflict viewer" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `diff_viewer(old, new)` | Takes `old: &str` and `new: &str` and returns a unified read-only diff as `AnyElement`. |
+| `DiffEditor::render(old, new)` | Takes two `String` values and returns `(AnyElement, ReadSignal<bool>)`; the signal is true in split mode. Call in a stable render scope. |
+| `conflict_viewer(text)` | Renders complete conflict regions from `&str`, showing the two sides side by side. |
+| `diff_lines(old, new)` | Returns aligned `DiffLine` values tagged with `DiffKind::Equal`, `Delete`, or `Insert` and original line numbers. |
+| `parse_conflicts(text)` | Returns parsed `Conflict` regions for marker-delimited blocks. |
+
+## Behavior and limitations
+
+`DiffEditor` starts unified and its header toggle switches between unified and split presentation. The returned signal reflects that internal mode; there is no external `open`/`mode` prop. These viewers do not edit source, resolve conflicts, or provide syntax highlighting. The line comparison uses an LCS dynamic program with O(old lines × new lines) memory. Conflict parsing requires complete `<<<<<<<`, `=======`, and `>>>>>>>` markers; unterminated regions are ignored.
+
+[Back to Data Display](../)

@@ -1,0 +1,26 @@
+---
+title: rating
+description: Display a controlled star rating in interactive or read-only mode.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `rating` module provides the `Rating` component and `rating(value, count, on_change)`.
+
+<LiveRustExample example="rating" previewTitle="Interactive and read-only ratings" />
+
+## API
+
+| Field | Description |
+| --- | --- |
+| `value: f32` | Current rating, rounded to the nearest integer for display and clamped to `0..=count`. |
+| `count: usize` | Number of stars. |
+| `on_change: Option<Box<dyn Fn(usize, &mut App)>>` | Interactive callback reporting a one-based star index; `None` makes the rating read-only. |
+
+All fields must be supplied in a struct expression.
+
+## Behavior and limitations
+
+There are whole stars only; fractional values affect nearest-integer fill, not half-star rendering. The callback reports the selected one-based index, while the caller owns the stored value. Read-only ratings render no buttons. Custom glyphs, sizes, colors, hover previews, and clear-on-zero behavior are not exposed.
+
+[Back to Actions and Form Controls](../)

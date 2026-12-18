@@ -2,7 +2,7 @@
 //!
 //! [`v_virtual_list`] renders only the rows intersecting a fixed-height
 //! viewport, offset by spacers so the scroll track reflects the full content
-//! height. Row heights come from a [`VirtualListState`] (uniform estimates by
+//! height. Row heights come from [`vgui::VirtualListState`] (uniform estimates by
 //! default, per-item measurements supported), so unlike gpui's fixed-row
 //! `uniform_list` the rows may differ in height. Wheel events move a scroll
 //! offset clamped to the content; the window is recomputed each render from

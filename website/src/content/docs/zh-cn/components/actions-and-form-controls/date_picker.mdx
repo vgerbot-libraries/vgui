@@ -1,0 +1,23 @@
+---
+title: date_picker
+description: 通过弹出日历选择单个日期。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`date_picker` 模块导出 `date_picker(value, on_change)`。
+
+<LiveRustExample example="date_picker" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="日期选择器" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `value: Option<(i32, u32, u32)>` | 选中的 `(year, month, day)`；`None` 显示 `Pick a date`。 |
+| `on_change` | 选择日期后调用的 `Rc<dyn Fn(i32, u32, u32, &mut App)>`。 |
+
+## 行为与限制
+
+组件内部维护打开状态和外部点击关闭逻辑，并在选择后关闭。日历显示月份在首次构造时根据当前值初始化，不会随后续外部值更新而持续切换。没有文本输入、范围选择、时间选择或禁用日期谓词。
+
+[返回操作与表单控件](../)

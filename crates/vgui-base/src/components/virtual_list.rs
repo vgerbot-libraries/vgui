@@ -40,7 +40,7 @@ fn wheel_delta(delta: &ScrollDelta, horizontal: bool, item_extent: f32) -> f32 {
 
 fn next_scroll_offset(current: f32, delta: f32, total: f32, viewport: f32) -> f32 {
     let max_offset = (total - viewport).max(0.0);
-    (current + delta).clamp(0.0, max_offset)
+    (current - delta).clamp(0.0, max_offset)
 }
 
 /// Render a windowed list in either orientation.
@@ -107,4 +107,20 @@ pub fn virtual_list(props: VirtualListProps) -> AnyElement {
     }
 
     style.apply(viewport_el).into_any_element()
+}
+
+#[cfg(all(test, not(target_family = "wasm")))]
+mod tests {
+    use super::next_scroll_offset;
+
+    #[test]
+    fn wheel_moves_visible_window_and_clamps_to_content() {
+        assert_eq!(next_scroll_offset(0.0, -640.0, 32_000.0, 192.0), 640.0);
+        assert_eq!(next_scroll_offset(640.0, 640.0, 32_000.0, 192.0), 0.0);
+        assert_eq!(
+            next_scroll_offset(31_800.0, -640.0, 32_000.0, 192.0),
+            31_808.0
+        );
+        assert_eq!(next_scroll_offset(0.0, 640.0, 32_000.0, 192.0), 0.0);
+    }
 }

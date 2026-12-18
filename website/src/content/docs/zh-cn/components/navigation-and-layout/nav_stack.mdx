@@ -1,0 +1,30 @@
+---
+title: Nav Stack
+description: 在内存页面栈中执行入栈、返回、重置并渲染当前页。
+---
+
+`nav_stack` 导出响应式 `NavStack<T>` 句柄、`nav_stack` 和 `nav_back_button`。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="nav_stack" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="内存导航栈中的入栈、返回与重置" />
+
+## API
+
+| 方法或函数 | 签名与行为 |
+| --- | --- |
+| `NavStack::new(root: T)` | 创建只含一个根页面的栈。要求 `T: Clone + PartialEq + 'static`。 |
+| `stack.push(cx, page)` | 压入页面并通知订阅者。 |
+| `stack.pop(cx) -> Option<T>` | 移除并返回栈顶页面，但绝不移除根页面。 |
+| `stack.reset(cx, root)` | 用给定根页面替换全部历史。 |
+| `depth()`、`can_pop()`、`current()` | 分别读取当前深度、是否可返回以及克隆后的栈顶页面。 |
+| `nav_stack(stack, render)` | 仅对栈顶页面调用 `render(&page, depth)`。 |
+| `nav_back_button(stack, label)` | 位于根页面时返回 Empty；否则渲染执行出栈操作的按钮。 |
+
+克隆栈只会克隆句柄，所有克隆共享同一份响应式历史。
+
+## 行为与限制
+
+只渲染栈顶页面；栈不会保留之前页面的元素状态。没有 URL 集成、过渡动画、滑动手势或路由恢复。读取 `depth`、`can_pop` 或 `current` 会订阅当前渲染范围。请在稳定渲染范围内无条件创建栈。
+
+[返回导航与布局](../)

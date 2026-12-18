@@ -1,0 +1,27 @@
+---
+title: Sidebar
+description: 使用固定宽度的导航区域和受控选择项构建侧边栏。
+---
+
+`sidebar` 提供生成的 `Sidebar` 和 `SidebarItem` 组件。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="sidebar" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="240 px 侧边栏中的两个受控项目" />
+
+## API
+
+两个生成组件都没有 `Default`；必须提供全部字段。
+
+| 组件 | 字段 |
+| --- | --- |
+| `Sidebar` | `children: Vec<AnyElement>`。表面固定宽 240 px、高度填满父容器。 |
+| `SidebarItem` | `label: String`、`icon: String`、`active: bool`、`on_click: Box<dyn Fn(&mut App)>`。 |
+
+`icon` 是显示在标签旁的文本或字符，不是图标名称查询。
+
+## 行为与限制
+
+选择完全受控：请在 `on_click` 中更新各项 `active` 使用的状态。侧边栏是 Navigation 地标，项目会暴露选中状态。没有路由器集成、自动选择、折叠按钮、响应式移动抽屉或嵌套 API。溢出内容会被隐藏。
+
+[返回导航与布局](../)

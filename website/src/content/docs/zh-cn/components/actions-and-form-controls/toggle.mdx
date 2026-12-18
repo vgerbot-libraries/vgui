@@ -1,0 +1,26 @@
+---
+title: toggle
+description: 渲染单个受控的按下状态按钮。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`toggle` 模块提供 `Toggle` 组件和 `toggle(pressed, on_toggle, children)`。
+
+<LiveRustExample example="toggle" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控切换按钮" />
+
+## API
+
+| 字段 | 说明 |
+| --- | --- |
+| `pressed: bool` | 当前受控按下状态。 |
+| `on_toggle: Box<dyn Fn(bool, &mut App)>` | 接收请求的下一个状态。 |
+| `children: Vec<AnyElement>` | 按钮内容，通常为文本或图标。 |
+
+结构体表达式必须提供全部字段。
+
+## 行为与限制
+
+回调报告新的请求状态；请据此更新 `pressed`。shadcn 包装器无条件将 `disabled` 设为 false，除子元素外未提供尺寸、变体、标签或仅图标模式。需要协调多个选项时请使用 `toggle_group`。
+
+[返回操作与表单控件](../)

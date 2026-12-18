@@ -1,0 +1,25 @@
+---
+title: number_input
+description: 通过边界约束和步进按钮编辑数字。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`number_input` 模块导出 `number_input(value, step, min, max, on_change)`。
+
+<LiveRustExample example="number_input" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带边界的数字输入与步进器" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `value: f64` | 当前数字值，也是初始编辑缓冲区。 |
+| `step: f64` | 增减按钮使用的步长。 |
+| `min: Option<f64>`、`max: Option<f64>` | 可选的包含式上下界。 |
+| `on_change` | `Rc<dyn Fn(f64, &mut App)>`，接受有效编辑和步进后的新值。 |
+
+## 行为与限制
+
+有限且在范围内的输入会通过 `on_change` 发布；无效或越界的原始文本仍可编辑，但不会替换已提交值。步进器把无效文本按零处理，对齐到步长并夹取到边界。外部 `value` 变化不会覆盖正在编辑的缓冲区。没有格式化、单位后缀、精度控制或禁用状态。
+
+[返回操作与表单控件](../)

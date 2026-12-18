@@ -1,0 +1,27 @@
+---
+title: setting
+description: Build a titled preferences panel with toggle and single-choice rows.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `setting` module exports `settings_panel`, `SettingPanel`, `SettingRow`, and `Settings`.
+
+<LiveRustExample example="setting" previewTitle="Settings toggle and choice rows" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `SettingPanel::new(title, initial)` | Creates a panel from a title string and `Settings` snapshot. |
+| `.row(row)` | Appends a configured row. |
+| `SettingRow::toggle(id, label)` | Creates a switch row; `.description(text)` adds explanatory text. |
+| `SettingRow::choice(id, label, options)` | Creates choose-one buttons from `Vec<String>`; the first option is the default. |
+| `settings_panel(panel)` | Returns `(AnyElement, Store<Settings>)`. |
+| `Settings::new()`, `.toggle(id)`, `.choice(id)` | Read a toggle `bool` or selected option index. |
+
+## Behavior and limitations
+
+The returned store is the reactive source of truth for row values, so other readers update with the panel. Choice values are option indices. There is no save/cancel callback, validation, persistence, search, numeric/text row, or per-row disabled API. Missing keys read as `false` for toggles and `0` for choices.
+
+[Back to Actions and Form Controls](../)

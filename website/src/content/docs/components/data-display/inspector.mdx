@@ -1,0 +1,28 @@
+---
+title: Inspector
+description: Browse a component tree with state summaries, filtering, and expandable branches.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `inspector` module exports `inspector()`, `Inspector`, `InspectNode`, and the base `InspectorParts`/`InspectorState` types.
+
+<LiveRustExample example="inspector" previewTitle="Filterable component inspector" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Inspector::new(title, roots)` | Creates a panel from a title string and `Vec<InspectNode>`. |
+| `InspectNode::new(name, kind)` | Creates a leaf with display name and short kind badge. |
+| `.state(text)` | Adds an optional state summary string. |
+| `.child(node)` | Appends a nested child; chain repeatedly to build a branch. |
+| `inspector(configuration)` | Returns the interactive panel as `AnyElement`. |
+
+`InspectNode` also has public `name`, `kind`, `state: Option<String>`, and `children` fields and implements `Default`.
+
+## Behavior and limitations
+
+Root branches start expanded. The filter matches node names case-insensitively, retains ancestors of matches, and forces matching branches open while filtering; it does not search kind or state text. Expansion and filter values are internal to the panel. Rows have no selection callback, editing, property grid, pause/resume control, or automatic connection to the live component tree; callers provide the nodes to inspect.
+
+[Back to Data Display](../)

@@ -1,0 +1,26 @@
+---
+title: Tabs
+description: 构建标签列表和受控触发器，由应用代码渲染对应面板。
+---
+
+`tabs` 提供 `Tabs`、`TabsList` 和 `TabsTrigger`；没有 `TabsContent`。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="tabs" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控的账户与密码标签页" />
+
+## API
+
+所有生成组件都必须提供下列字段，且没有生成的 `Default`。
+
+| 组件 | 字段 |
+| --- | --- |
+| `Tabs` | `children: Vec<AnyElement>`；纵向排列标签列表和应用提供的面板。 |
+| `TabsList` | `children: Vec<AnyElement>`；水平触发器行。 |
+| `TabsTrigger` | `active: bool`、`on_click: Box<dyn Fn(&mut App)>`、`children: Vec<AnyElement>`。 |
+
+## 行为与限制
+
+每个触发器都独立受控。请在应用状态中保存选中值、设置 `active`，并按条件渲染所需面板。没有基于值的注册机制、自动选择、`TabsContent` 或方向键导航。面板的挂载和状态保留也由应用代码控制。
+
+[返回导航与布局](../)

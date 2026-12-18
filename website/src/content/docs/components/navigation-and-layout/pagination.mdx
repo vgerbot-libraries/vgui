@@ -1,0 +1,26 @@
+---
+title: Pagination
+description: Navigate a controlled page range with first/last retention and ellipses.
+---
+
+`pagination` provides the generated `Pagination` component.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="pagination" previewTitle="Controlled page 5 of 20 pagination" />
+
+## API
+
+`Pagination` has no generated `Default`; supply all three fields.
+
+| Prop | Signature / behavior |
+| --- | --- |
+| `page: usize` | Current page. The base implementation clamps the effective value to at least 1. |
+| `page_count: usize` | Total number of pages, also clamped to at least 1. |
+| `on_change: Box<dyn Fn(usize, &mut App)>` | Receives a numbered-page or previous/next target; update the application's `page` state. |
+
+## Behavior and limitations
+
+At most seven numbered entries are shown for larger ranges. First and last pages are retained, a window surrounds the current page, and noninteractive ellipses fill omitted ranges. Page 5 of 20 displays `1 … 4 5 6 … 20`. Previous and next suppress their callbacks at the corresponding boundary. A high out-of-range `page` is not normalized down to `page_count`; keep the controlled value valid in application code. The component does not own data loading or page contents.
+
+[Back to Navigation & Layout](../)

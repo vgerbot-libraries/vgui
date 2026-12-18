@@ -1,0 +1,24 @@
+---
+title: Menu
+description: 通过左键下拉菜单和右键上下文菜单提供带文本标签的命令。
+---
+
+`menu` 导出 `dropdown_menu`、`context_menu` 和 `MenuItemData`。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="menu" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="下拉菜单与右键上下文菜单" />
+
+## API
+
+| 函数或类型 | 签名与行为 |
+| --- | --- |
+| `dropdown_menu(trigger: AnyElement, items: Vec<MenuItemData>) -> AnyElement` | 在触发器上按下鼠标左键时，于触发器下方打开。 |
+| `context_menu(content: AnyElement, items: Vec<MenuItemData>) -> AnyElement` | 包装内容，并在右键点击位置打开。 |
+| `MenuItemData` | `(String, Rc<dyn Fn(&mut App)>)`：可见标签和命令回调。 |
+
+## 行为与限制
+
+打开状态由组件内部管理。选择项目会执行回调并关闭面板，点击外部也会关闭。菜单项仅支持标签和操作，不支持分隔线、图标、可选中项、子菜单、禁用项或菜单专用方向键导航。上下文菜单由右键打开，不提供独立的键盘调用方式。
+
+[返回导航与布局](../)

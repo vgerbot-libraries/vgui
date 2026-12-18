@@ -1,36 +1,46 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
 use gpui_platform::single_threaded_web;
 use vgui::prelude::*;
-use vgui_shadcn::prelude::{Progress, apply_theme};
+use vgui_shadcn::prelude::*;
 
 fn progress() -> impl gpui::IntoElement {
     apply_theme(false);
-    let (value, set_value) = create_signal(35.0f64);
-    let progress = Progress {
+    let (value, set_value) = create_signal(35.0_f64);
+    let circle = ProgressCircle {
         value: value.get(),
         max: 100.0,
+        size: 72.0,
     };
+    let advance = Button {
+        variant: ButtonVariant::Default,
+        size: ButtonSize::Default,
+        on_click: Box::new(move |cx| {
+            set_value.update(cx, |value| *value = (*value + 10.0).min(100.0))
+        }),
+        children: vec!["Advance".to_string().into_any_element()],
+    }
+    .into_any_element();
 
     view! {
-        <div class="w-full max-w-md flex flex-col gap-4">
-            {progress}
-            <button on:click={click(move |cx| {
-                set_value.update(cx, |value| *value = (*value + 10.0).min(100.0))
-            })}>
-                {"Advance"}
-            </button>
+        <div class="w-full h-full max-w-md flex flex-col items-start gap-5 p-6">
+            <span>{format!("{}% complete", value.get() as u32)}</span>
+            <Progress value={value.get()} max={100.0} />
+            <div class="flex flex-row items-center gap-5">
+                {circle}
+                {advance}
+            </div>
         </div>
     }
 }
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full">
             {progress()}
         </div>
     }

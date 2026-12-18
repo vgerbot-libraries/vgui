@@ -1,0 +1,28 @@
+---
+title: Markdown
+description: 将受支持的 Markdown 子集解析并渲染为带样式的原生元素。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`markdown` 模块导出 `Markdown`、`markdown()`，以及解析后的 `Block` 和 `Span` 类型。
+
+<LiveRustExample example="markdown" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="Markdown 文档子集渲染" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `markdown(src)` | 一步解析并渲染 `impl Into<String>`，返回 `AnyElement`。 |
+| `Markdown::parse(src)` | 将 `&str` 解析为可复用文档。 |
+| `.blocks()` | 返回解析后的顶层 `&[Block]`。 |
+| `.len()` / `.is_empty()` | 返回顶层块数量，或判断是否没有任何块。 |
+| `.render()` | 直接渲染已解析文档，无需重新解析。 |
+
+支持的块包括 `#` 到 `######` 标题、带硬换行的段落、围栏代码、无序和有序列表、引用块以及 `---` 分隔线。行内语法支持 `**粗体**`、`*斜体*` 或 `_斜体_`、`` `代码` `` 和 `[标签](url)`。
+
+## 行为与限制
+
+链接以不可交互的 `label <url>` 文本显示，不会作为超链接打开。不支持图片、表格、HTML、任务列表复选框和语法高亮；围栏代码块的语言标记会被忽略。这是小型 CommonMark 子集，并非完整的 Markdown 或 MDX 渲染器。
+
+[返回数据展示分类](../)

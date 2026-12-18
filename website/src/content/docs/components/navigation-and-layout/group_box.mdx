@@ -1,0 +1,25 @@
+---
+title: Group Box
+description: Group related controls under a plain string title in a bordered container.
+---
+
+`group_box` provides the generated `GroupBox` component for a titled group.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="group_box" previewTitle="Titled group box containing project details" />
+
+## API
+
+`GroupBox` has no generated `Default`; supply both fields.
+
+| Prop | Signature / behavior |
+| --- | --- |
+| `title: String` | Plain-text group title. |
+| `children: Vec<AnyElement>` | Arbitrary content arranged in a vertical column with an 8 px gap. |
+
+## Behavior and limitations
+
+This is a static bordered container with the Group role. It has no open state, actions, fieldset semantics beyond that role, or automatic layout beyond its column and padding.
+
+[Back to Navigation & Layout](../)

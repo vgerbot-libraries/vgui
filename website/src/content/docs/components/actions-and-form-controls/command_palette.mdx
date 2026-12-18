@@ -1,0 +1,24 @@
+---
+title: command_palette
+description: Run registered commands from a searchable global palette.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `command_palette` module exports `command_palette(commands)` and `CommandItem`.
+
+<LiveRustExample example="command_palette" previewTitle="Searchable command palette" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `CommandItem::new(title, run)` | Creates a command; `run` is `impl Fn(&mut App) + 'static`. |
+| `.keywords(&[...])` | Attaches search keywords. |
+| `command_palette(commands: Vec<CommandItem>)` | Mounts the palette; place it once near the application root. |
+
+## Behavior and limitations
+
+Ctrl/Cmd+K opens the palette. Escape, backdrop or result dismissal closes it; arrow keys move the highlight, and Enter runs the selected command. Filtering is a case-insensitive substring match over the title and keywords, with at most ten result rows. Commands have no icons, groups, shortcuts, async results, or multi-step pages. The global key handler requires keyboard focus in the embedded application.
+
+[Back to Actions and Form Controls](../)

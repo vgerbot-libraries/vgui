@@ -1,0 +1,33 @@
+---
+title: select
+description: 从可搜索、可分组且可清空的列表中选择一个值。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`select` 模块导出 `select(props)`、`ShadcnSelectProps`、选项和分组构建器以及 `SelectSize`。
+
+<LiveRustExample example="language_select" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可搜索和清空的语言选择器" />
+
+## API
+
+`ShadcnSelectProps::new(items, value, on_change)` 接收可转换为 `SelectItems<V>` 的选项、受控 `Option<V>`，以及 `Rc<dyn Fn(Option<V>, &mut App)>`。值类型必须实现 `Clone + PartialEq + 'static`。
+
+| 构建器 / 类型 | 行为 |
+| --- | --- |
+| `SelectItem::new(title, value)` | 创建选项；`.disabled(bool)` 禁止确认，`.display_title(...)` 自定义触发器中的已选内容。 |
+| `SelectGroup::new(title, items)` | 创建带标题的分组；使用 `SelectItems::grouped(groups)` 或直接传入分组，`SelectItems::flat(items)` 包装扁平选项。 |
+| `.placeholder(...)`、`.title_prefix(...)`、`.icon(...)` | 配置空值提示、已选标题前缀和自定义图标。 |
+| `.searchable(bool)`、`.search_placeholder(...)` | 启用过滤并设置搜索提示；默认对标题执行不区分大小写的子串匹配。 |
+| `.matcher(...)`、`.render_item(...)`、`.empty(...)` | 覆盖匹配、选项行渲染和无匹配内容；行事件与尺寸仍由 Select 管理。 |
+| `.clearable(bool)`、`.disabled(bool)` | 允许清空为 `None`，或禁用整个控件。 |
+| `.size(SelectSize::Xs/Sm/Md/Lg)` | 选择触发器尺寸，默认 `Md`。 |
+| `.menu_width(px(...))`、`.menu_max_h(px(...))` | 设置弹层宽度和最大高度；宽度默认跟随触发器，最大高度默认 320 px。 |
+| `.accessibility_label(...)`、`.id(...)`、`.focus_ring(bool)`、`.appearance(bool)` | 配置无障碍名称、元素 ID、焦点环和 shadcn 外观。 |
+| `.on_dismiss(...)` | 弹层关闭时运行 `Rc<dyn Fn(&mut App)>`。 |
+
+## 行为与限制
+
+选择器是受控单选组件。确认可用选项会先发布 `Some(value)`，再调用 `on_dismiss`；未确认便关闭不会改变已提交值。禁用选项可以获得键盘高亮，但不能被确认。没有多选、异步选项加载或创建新选项模式。
+
+[返回操作与表单控件](../)

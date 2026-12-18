@@ -1,0 +1,25 @@
+---
+title: Tree
+description: Display hierarchical nodes with expandable branches and controlled selection.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `tree` module exports `tree()` and `TreeNodeData`.
+
+<LiveRustExample example="tree" previewTitle="Expandable file tree with selected node readout" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `TreeNodeData::leaf(id, label)` | Creates a childless node from a `u64` ID and label. |
+| `TreeNodeData::branch(id, label, children)` | Creates a branch from an ID, label, and `Vec<TreeNodeData>`. |
+| `TreeNodeData` fields | Public `id: u64`, `label: String`, and `children: Vec<TreeNodeData>`. |
+| `tree(nodes, selected, on_select)` | Takes the node forest, currently selected ID, and `Rc<dyn Fn(u64, &mut App)>`, returning `AnyElement`. |
+
+## Behavior and limitations
+
+Branches start collapsed. Their chevrons toggle expansion and stop propagation, while clicking a row reports its ID through `on_select`. Selection is controlled by the caller; use an ID absent from the tree for no selection. Expansion is internal to the rendered tree. There is no keyboard navigation, checkbox/multi-selection, drag and drop, editing, asynchronous loading, or selection callback for expansion alone.
+
+[Back to Data Display](../)

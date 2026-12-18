@@ -1,0 +1,24 @@
+---
+title: Menu Bar
+description: Present a horizontal row of titled dropdown menus with coordinated open state.
+---
+
+`menu_bar` exports `menu_bar` and `MenuEntry`; menu items reuse `MenuItemData`.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="menu_bar" previewTitle="File menu in a horizontal application menu bar" />
+
+## API
+
+| Constructor or function | Signature / behavior |
+| --- | --- |
+| `MenuEntry::new(title, items)` | Takes `impl Into<String>` and `Vec<MenuItemData>`; the struct also has public `title` and `items` fields. |
+| `menu_bar(menus: Vec<MenuEntry>) -> AnyElement` | Builds the horizontal bar and its dropdowns. |
+| `MenuItemData` | `(String, Rc<dyn Fn(&mut App)>)`. |
+
+## Behavior and limitations
+
+At most one top-level menu is open. Clicking a title toggles it; selecting an item runs the command and closes that menu. Clicking outside dismisses an open panel. There is no hover switching, keyboard mnemonic, arrow-key navigation, separators, icons, checkable entries, or nested submenus.
+
+[Back to Navigation & Layout](../)

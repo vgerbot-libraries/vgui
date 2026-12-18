@@ -1,0 +1,23 @@
+---
+title: Carousel
+description: Cycle through deterministic content slides with arrows, dots, or autoplay.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `carousel` module exports the `carousel()` function.
+
+<LiveRustExample example="carousel" previewTitle="Manual and automatic carousels" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `carousel(slides, auto_advance_ms)` | Required `slides: Vec<AnyElement>` and `auto_advance_ms: u64`. Returns an `AnyElement`. |
+| `auto_advance_ms` | Pass `0` to disable autoplay, or a positive millisecond period to advance automatically. |
+
+## Behavior and limitations
+
+The current index is internal to each rendered carousel. Multiple slides show previous/next arrows and one dot per slide; arrows wrap around. A single slide is displayed without navigation controls, and an empty list renders no slide and remains safe. Autoplay uses the supplied millisecond period and pauses only when set to zero; there is no hover-pause control, swipe gesture, external index prop, or transition animation.
+
+[Back to Data Display](../)

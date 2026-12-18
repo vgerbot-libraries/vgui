@@ -1,0 +1,25 @@
+---
+title: button
+description: 使用主题按钮和独立图标按钮辅助函数触发操作。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`button` 模块提供 `Button` 组件、`IconButton` 以及按钮变体和尺寸。
+
+<LiveRustExample example="click_button" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可交互的 Button 点击计数器" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Button { variant, size, on_click, children }` | 所有字段均为必填；`on_click` 为 `Box<dyn Fn(&mut App)>`。 |
+| `ButtonVariant` | `Default`、`Destructive`、`Outline`、`Secondary`、`Ghost` 或 `Link`。 |
+| `ButtonSize` | `Default`、`Sm`、`Lg` 或 `Icon`。 |
+| `IconButton(glyph, on_click)` | 接收 `&'static str` 字形的便捷按钮，固定使用 ghost 变体和 icon 尺寸。 |
+
+## 行为与限制
+
+点击回调只接收 `&mut App`，不接收指针或修饰键信息。按下状态和计数由调用方拥有。当前没有 `disabled`、加载、表单类型或链接属性；导航可使用 `Link`，操作不可用时应在回调中自行拦截。
+
+[返回操作与表单控件](../)

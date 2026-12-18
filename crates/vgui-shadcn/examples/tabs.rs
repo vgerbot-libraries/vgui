@@ -15,13 +15,13 @@ fn tabs() -> impl gpui::IntoElement {
         active: active.get() == "account",
         on_click: Box::new({
             let set_active = set_active.clone();
-            move |cx| set_active.set(cx, "account")
+            move |cx: &mut App| set_active.set(cx, "account")
         }),
         children: vec![view! { <span>{"Account"}</span> }.into_any_element()],
     };
     let password = TabsTrigger {
         active: active.get() == "password",
-        on_click: Box::new(move |cx| set_active.set(cx, "password")),
+        on_click: Box::new(move |cx: &mut App| set_active.set(cx, "password")),
         children: vec![view! { <span>{"Password"}</span> }.into_any_element()],
     };
     let panel = if active.get() == "account" {
@@ -39,7 +39,7 @@ fn tabs() -> impl gpui::IntoElement {
         ],
     };
 
-    view! { <div>{tabs}</div> }
+    view! { <div style={css! { width: 360px; height: 88px; }}>{tabs}</div> }
 }
 
 fn app() -> impl gpui::IntoElement {

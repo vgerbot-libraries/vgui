@@ -1,6 +1,6 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
@@ -14,11 +14,14 @@ fn pagination() -> impl gpui::IntoElement {
     let pagination = Pagination {
         page: page.get(),
         page_count: 20,
-        on_change: Box::new(move |next, cx| set_page.set(cx, next)),
+        on_change: Box::new(move |next: usize, cx: &mut App| set_page.set(cx, next)),
     };
 
     view! {
-        <div style={css! { width: 320px; }}>
+        <div class="relative" style={css! { width: 320px; height: 32px; }}>
+            <div class="absolute left-0 w-full text-center text-sm text-muted-foreground" style={css! { bottom: 40px; }}>
+                {format!("Current page: {}", page.get())}
+            </div>
             {pagination}
         </div>
     }

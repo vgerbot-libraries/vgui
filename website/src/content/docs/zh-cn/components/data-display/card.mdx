@@ -1,0 +1,26 @@
+---
+title: Card
+description: 在带边框的主题化容器中组织相关内容，并可添加标题头部。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`card` 模块提供 `Card`、`CardHeader`、`card()` 和 `card_header()`。
+
+<LiveRustExample example="project_card" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带标题和描述的项目卡片" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Card { children }` | 必填 `children: Vec<AnyElement>`，用于卡片主体及任意嵌套分区。 |
+| `CardHeader { title, description }` | `title: String` 和 `description: String` 均必填。 |
+| `card(children)` / `card_header(title, description)` | 对应的函数形式。 |
+
+生成的结构体没有 `Default`，必须提供列出的全部字段。
+
+## 行为与限制
+
+`Card` 提供主题化背景、前景色、边框、圆角、16 px 内边距、纵向 flex 布局和 8 px 间距。`CardHeader` 以纵向组渲染标题和描述；即使描述为空，两个字符串也都会渲染。模块没有独立的 body、footer、操作菜单或媒体子组件，卡片本身也没有选择或点击状态。
+
+[返回数据展示分类](../)

@@ -1,0 +1,26 @@
+---
+title: Card
+description: Group related content in a themed bordered surface with an optional header.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `card` module provides `Card`, `CardHeader`, `card()`, and `card_header()`.
+
+<LiveRustExample example="project_card" previewTitle="Project card with title and description" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Card { children }` | Required `children: Vec<AnyElement>` for the card body and any nested sections. |
+| `CardHeader { title, description }` | Both `title: String` and `description: String` are required. |
+| `card(children)` / `card_header(title, description)` | Function equivalents. |
+
+Generated structs have no `Default`; all listed fields must be supplied.
+
+## Behavior and limitations
+
+`Card` supplies the themed background, foreground, border, radius, 16 px padding, vertical flex layout, and 8 px gap. `CardHeader` renders its title and description in a vertical group. Both strings are always rendered, including an empty description. There are no dedicated body, footer, action-menu, or media subcomponents, and the card itself has no selection or click state.
+
+[Back to Data Display](../)

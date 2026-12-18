@@ -1,42 +1,49 @@
 #![cfg_attr(target_family = "wasm", no_main)]
 
-use gpui::{App, Bounds, WindowBounds, WindowOptions, px, size};
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
 #[cfg(not(target_family = "wasm"))]
 use gpui_platform::application;
 #[cfg(target_family = "wasm")]
 use gpui_platform::single_threaded_web;
 use vgui::prelude::*;
-use vgui_shadcn::prelude::{Popover, apply_theme};
+use vgui_shadcn::prelude::*;
 
 fn popover() -> impl gpui::IntoElement {
     apply_theme(false);
     let (open, set_open) = create_signal(false);
     let anchor = NodeRef::new();
-    let trigger = {
-        let set_open = set_open.clone();
-        view! {
-            <button
-                ref={anchor.clone()}
-                on:click={click(move |cx| {
-                    set_open.update(cx, |is_open| *is_open = !*is_open)
-                })}
-            >
-                {"Project settings"}
-            </button>
-        }
+    let trigger = view! {
+        <button
+            ref={anchor.clone()}
+            on:click={click(move |cx| {
+                set_open.update(cx, |is_open| *is_open = !*is_open)
+            })}
+        >
+            {"Toggle project settings"}
+        </button>
     };
     let popover = Popover {
         open: open.get(),
         anchor,
-        children: vec![view! { <div>{"Choose the settings to display."}</div> }.into_any_element()],
+        children: vec![view! { <div class="flex flex-col gap-2 w-56">
+            <span class="font-semibold">{"Project settings"}</span>
+            <span>{"The popover stays open until the trigger is toggled."}</span>
+        </div> }
+        .into_any_element()],
     };
 
-    view! { <div>{trigger}{popover}</div> }
+    view! {
+        <div class="w-full h-full flex flex-col items-start gap-3 p-6">
+            <span>{if open.get() { "Popover open" } else { "Popover closed" }}</span>
+            {trigger}
+            {popover}
+        </div>
+    }
 }
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full">
             {popover()}
         </div>
     }

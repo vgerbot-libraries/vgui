@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeDracula from 'starlight-theme-dracula';
-
+import { componentCategories } from './src/data/components.ts';
 export default defineConfig({
   site: 'https://vgerbot-libraries.github.io',
   base: '/vgui',
@@ -166,26 +166,23 @@ export default defineConfig({
               translations: { 'zh-CN': '组件概览' },
               link: '/components/',
             },
-            {
-              label: 'Actions & Form Controls',
-              translations: { 'zh-CN': '操作与表单控件' },
-              link: '/components/actions-and-form-controls/',
-            },
-            {
-              label: 'Data Display',
-              translations: { 'zh-CN': '数据展示' },
-              link: '/components/data-display/',
-            },
-            {
-              label: 'Navigation & Layout',
-              translations: { 'zh-CN': '导航与布局' },
-              link: '/components/navigation-and-layout/',
-            },
-            {
-              label: 'Overlays & Feedback',
-              translations: { 'zh-CN': '浮层与反馈' },
-              link: '/components/overlays-and-feedback/',
-            },
+            ...componentCategories.map((category) => ({
+              label: category.title.en,
+              translations: { 'zh-CN': category.title['zh-cn'] },
+              collapsed: true,
+              items: [
+                {
+                  label: category.title.en,
+                  translations: { 'zh-CN': category.title['zh-cn'] },
+                  link: `/components/${category.slug}/`,
+                },
+                ...category.components.map((component) => ({
+                  label: component.title.en,
+                  translations: { 'zh-CN': component.title['zh-cn'] },
+                  link: `/components/${category.slug}/${component.slug}/`,
+                })),
+              ],
+            })),
           ],
         },
       ],

@@ -1,0 +1,23 @@
+---
+title: calendar
+description: 在可翻月的公历网格中选择日期。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`calendar` 模块导出 `calendar(selected, on_select)`。
+
+<LiveRustExample example="calendar" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控日历选择" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `selected: Option<(i32, u32, u32)>` | 以 `(year, month, day)` 表示的受控选中日期，月份为 `1..=12`。 |
+| `on_select` | 点击日期时调用的 `Rc<dyn Fn(i32, u32, u32, &mut App)>`。 |
+
+## 行为与限制
+
+显示月份初始取自选中日期；没有选中值时为 2026 年 1 月，之后的翻月状态由组件内部维护。外部修改 `selected` 不会切换当前显示月份。日历支持上一月/下一月和单日选择，不支持日期范围、多选、时间选择或直接跳转到指定年份。
+
+[返回操作与表单控件](../)

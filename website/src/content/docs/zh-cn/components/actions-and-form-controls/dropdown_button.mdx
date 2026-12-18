@@ -1,0 +1,25 @@
+---
+title: dropdown_button
+description: 从主题按钮打开操作菜单。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`dropdown_button` 模块导出 `dropdown_button(label, items, variant, size)`。
+
+<LiveRustExample example="dropdown_button" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="下拉操作按钮" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `label: String` | 触发器文本，末尾自动添加箭头。 |
+| `items: Vec<MenuItemData>` | 每项为 `(String, Rc<dyn Fn(&mut App)>)`。 |
+| `variant: ButtonVariant` | 任意按钮变体。 |
+| `size: ButtonSize` | 任意按钮尺寸。 |
+
+## 行为与限制
+
+点击菜单项会运行其回调并关闭菜单。此包装器只提供文本和箭头触发器。菜单项不支持禁用、图标、分隔线、选中标记、子菜单或自定义内容；按钮本身也没有加载或禁用属性。
+
+[返回操作与表单控件](../)

@@ -1,7 +1,7 @@
 //! Custom window chrome: title bar, status bar, and window border.
 //!
 //! [`title_bar`] is a draggable bar wired to the platform window move gesture
-//! ([`Window::start_window_move`]) with working minimize / maximize / close
+//! (`gpui::Window::start_window_move`) with working minimize / maximize / close
 //! controls. [`status_bar`] is a bottom information strip. [`window_border`]
 //! frames content with the theme border for borderless (custom-decorated)
 //! windows.

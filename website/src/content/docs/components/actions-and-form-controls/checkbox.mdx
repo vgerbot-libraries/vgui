@@ -1,0 +1,29 @@
+---
+title: checkbox
+description: Render controlled checked, indeterminate, and disabled checkbox states.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `checkbox` module provides the `Checkbox` component and `checkbox(...)` function.
+
+<LiveRustExample example="checkbox" previewTitle="Checkbox states and callbacks" />
+
+## API
+
+| Field | Description |
+| --- | --- |
+| `checked: bool` | Whether the checked visual state is shown. |
+| `indeterminate: bool` | Whether the mixed visual/semantic state is shown. |
+| `disabled: bool` | Blocks pointer input and removes the control from the tab order. |
+| `accessibility_label: Option<String>` | Optional accessible name; use `None::<String>` when no label is needed. |
+| `on_change: Box<dyn Fn(bool, &mut App)>` | Requests the next checked state. |
+| `children: Vec<AnyElement>` | Label content rendered beside the box. |
+
+All six fields are required in a struct expression.
+
+## Behavior and limitations
+
+Indeterminate takes precedence when both `checked` and `indeterminate` are true. Activating an unchecked or indeterminate control requests `true`; the caller must update the props. Disabled controls do not emit changes. There is no separate hidden native input or form-name integration.
+
+[Back to Actions and Form Controls](../)

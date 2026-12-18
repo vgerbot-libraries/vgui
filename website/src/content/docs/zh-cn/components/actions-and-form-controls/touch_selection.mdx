@@ -1,0 +1,24 @@
+---
+title: touch_selection
+description: 在虚拟字符轨道上拖动两个选择手柄。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`touch_selection` 模块导出 `TouchSelection` 和 `touch_selection(config, on_change)`。
+
+<LiveRustExample example="touch_selection" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可拖动的字符范围手柄" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `TouchSelection::new(length)` | 在 `length` 个字符上创建范围，初始全选。 |
+| `.range(start, end)` | 设置初始范围；索引会排序并限制在长度内。 |
+| `touch_selection(config, on_change)` | 渲染手柄，并在拖动时调用 `Rc<dyn Fn(usize, usize, &mut App)>`。 |
+
+## 行为与限制
+
+轨道使用固定的 9 px 字符宽度。按下时抓取较近的手柄，拖动会报告有序且受限的 `(start, end)` 索引，即使指针离开轨道也会继续处理。`config` 只提供初始几何状态，后续拖动状态由组件内部维护。它不渲染源文本，也不包含平台触摸输入桥接、放大镜、上下文菜单或独立的仅触摸事件路径。
+
+[返回操作与表单控件](../)

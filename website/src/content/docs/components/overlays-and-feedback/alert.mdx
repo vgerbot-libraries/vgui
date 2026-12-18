@@ -1,0 +1,28 @@
+---
+title: Alert
+description: Render a static contextual message with default or destructive styling.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `alert` module exports the `Alert` container together with `AlertTitle` and `AlertDescription`.
+
+<LiveRustExample example="alert" previewTitle="Default and destructive alerts" />
+
+## API
+
+`Alert`, `AlertTitle`, and `AlertDescription` are generated PascalCase components. Their struct expressions require every listed field; these structs have no `Default` implementation.
+
+| API | Arguments and behavior |
+| --- | --- |
+| `Alert { variant, children }` | `variant: AlertVariant` selects the border and foreground treatment; `children: Vec<AnyElement>` contains the message content. |
+| `AlertTitle { children }` | Renders emphasized title text from `Vec<AnyElement>`. |
+| `AlertDescription { children }` | Renders muted description text from `Vec<AnyElement>`. |
+| `AlertVariant::Default` | Uses card, foreground, and border theme colors. |
+| `AlertVariant::Destructive` | Uses the destructive color for the border and content. |
+
+## Behavior and limitations
+
+Alert is a static surface. It has no icon, close button, dismissal state, timeout, or automatic announcement. The source does not assign an ARIA `alert` role or live-region behavior; compose any required action or semantic treatment in the application.
+
+[Back to Overlays and Feedback](../)

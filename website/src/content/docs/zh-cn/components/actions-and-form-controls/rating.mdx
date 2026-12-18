@@ -1,0 +1,26 @@
+---
+title: rating
+description: 以交互或只读模式显示受控星级评分。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`rating` 模块提供 `Rating` 组件和 `rating(value, count, on_change)`。
+
+<LiveRustExample example="rating" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可交互与只读评分" />
+
+## API
+
+| 字段 | 说明 |
+| --- | --- |
+| `value: f32` | 当前评分，显示时四舍五入到最近整数，并限制在 `0..=count`。 |
+| `count: usize` | 星星总数。 |
+| `on_change: Option<Box<dyn Fn(usize, &mut App)>>` | 交互回调，接收从一开始的星星索引；`None` 表示只读。 |
+
+结构体表达式必须提供全部字段。
+
+## 行为与限制
+
+仅支持整星；小数值决定最近整数的填充结果，不会绘制半星。回调报告从一开始的索引，存储值仍由调用方维护。只读评分不渲染按钮。未暴露自定义字形、尺寸、颜色、悬停预览或点击零值清除等能力。
+
+[返回操作与表单控件](../)

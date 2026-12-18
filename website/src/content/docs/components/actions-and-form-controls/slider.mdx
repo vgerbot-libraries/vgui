@@ -1,0 +1,25 @@
+---
+title: slider
+description: Select a numeric value along a controlled horizontal track.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `slider` module provides the `Slider` component and `slider(value, min, max, step, on_change)`.
+
+<LiveRustExample example="slider" previewTitle="Controlled numeric slider" />
+
+## API
+
+| Field | Description |
+| --- | --- |
+| `value: f64` | Current controlled value. |
+| `min: f64`, `max: f64` | Track bounds. Reversed bounds are reordered and the value is clamped. |
+| `step: f64` | Keyboard and pointer step granularity. |
+| `on_change: Box<dyn Fn(f64, &mut App)>` | Receives new values; all fields are required. |
+
+## Behavior and limitations
+
+The slider is always enabled and controlled. It exposes no label, value bubble, tick marks, disabled prop, range mode, vertical orientation, or custom formatting. Use surrounding text or another component for an accessible name and formatted current value.
+
+[Back to Actions and Form Controls](../)

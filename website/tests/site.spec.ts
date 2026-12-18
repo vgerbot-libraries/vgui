@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { componentCategories } from '../src/data/components';
 
 const docsRoutes = [
   'docs/',
@@ -24,10 +25,12 @@ const docsRoutes = [
 ];
 const componentRoutes = [
   'components/',
-  'components/actions-and-form-controls/',
-  'components/data-display/',
-  'components/navigation-and-layout/',
-  'components/overlays-and-feedback/',
+  ...componentCategories.flatMap((category) => [
+    `components/${category.slug}/`,
+    ...category.components.map(
+      (component) => `components/${category.slug}/${component.slug}/`,
+    ),
+  ]),
 ];
 const contentRoutes = [...docsRoutes, ...componentRoutes];
 const localizedContentRoutes = [
@@ -37,7 +40,7 @@ const localizedContentRoutes = [
 const routes = ['', 'zh-cn/', ...localizedContentRoutes];
 
 test('all localized routes and base-aware navigation links are generated', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   for (const route of routes) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(200);
@@ -83,7 +86,7 @@ test('all localized routes and base-aware navigation links are generated', async
 });
 
 test('sidebar exposes all completed bilingual documentation', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const groups = [
     {
       labels: ['Start Here', '从这里开始'],
@@ -134,16 +137,6 @@ test('sidebar exposes all completed bilingual documentation', async ({ page }) =
         ['Events & Inputs', '事件与输入', 'docs/examples/events-and-inputs/'],
       ],
     },
-    {
-      labels: ['Components', '组件'],
-      links: [
-        ['Overview', '组件概览', 'components/'],
-        ['Actions & Form Controls', '操作与表单控件', 'components/actions-and-form-controls/'],
-        ['Data Display', '数据展示', 'components/data-display/'],
-        ['Navigation & Layout', '导航与布局', 'components/navigation-and-layout/'],
-        ['Overlays & Feedback', '浮层与反馈', 'components/overlays-and-feedback/'],
-      ],
-    },
   ] as const;
 
   for (const [route, chinese, docsLabel] of [
@@ -162,6 +155,36 @@ test('sidebar exposes all completed bilingual documentation', async ({ page }) =
         await expect(
           groupContainer.getByRole('link', { name: link[chinese ? 1 : 0], exact: true }),
         ).toHaveAttribute('href', `/vgui/${chinese ? 'zh-cn/' : ''}${link[2]}`);
+      }
+    }
+    const componentsLabel = sidebar
+      .locator('summary')
+      .getByText(chinese ? '组件' : 'Components', { exact: true });
+    const componentsGroup = componentsLabel.locator('xpath=ancestor::details[1]');
+    if (!(await componentsGroup.evaluate((element) => (element as HTMLDetailsElement).open))) {
+      await componentsLabel.click();
+    }
+    await expect(
+      componentsGroup.getByRole('link', { name: chinese ? '组件概览' : 'Overview', exact: true }),
+    ).toHaveAttribute('href', `/vgui/${chinese ? 'zh-cn/' : ''}components/`);
+    for (const category of componentCategories) {
+      const categoryTitle = category.title[chinese ? 'zh-cn' : 'en'];
+      const categorySummary = componentsGroup
+        .locator('summary')
+        .getByText(categoryTitle, { exact: true });
+      await categorySummary.click();
+      const categoryContainer = categorySummary.locator('xpath=ancestor::details[1]');
+      const prefix = `/vgui/${chinese ? 'zh-cn/' : ''}components/${category.slug}/`;
+      await expect(
+        categoryContainer.getByRole('link', { name: categoryTitle, exact: true }),
+      ).toHaveAttribute('href', prefix);
+      for (const component of category.components) {
+        await expect(
+          categoryContainer.getByRole('link', {
+            name: component.title[chinese ? 'zh-cn' : 'en'],
+            exact: true,
+          }),
+        ).toHaveAttribute('href', `${prefix}${component.slug}/`);
       }
     }
     await expect(
@@ -187,7 +210,7 @@ test('Quick Start includes a complete runnable counter', async ({ page }) => {
 });
 
 test('documentation body links resolve', async ({ page, request }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   const urls = new Set<string>();
   for (const route of localizedContentRoutes) {
     await page.goto(route);
@@ -288,7 +311,7 @@ test('mobile drawer exposes every navigation destination without horizontal over
 });
 
 test('language switching preserves the current section in both directions', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(600_000);
   for (const route of ['', ...contentRoutes]) {
     await page.goto(route);
     await page.locator('.desktop-preferences starlight-lang-select select').selectOption({
@@ -327,7 +350,7 @@ test('theme choices take effect and explicit preferences survive reloads', async
 });
 
 test('all documentation code blocks use the Dracula theme', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   for (const route of localizedContentRoutes) {
     await page.goto(route);
     const codeBlock = page.locator('.expressive-code').first();
@@ -432,14 +455,14 @@ test('quick start and counter example render interactive WASM', async ({ page })
 });
 
 test('production pages emit no console errors or missing local resources', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
   page.on('response', (response) => {
-    if (response.url().startsWith('http://127.0.0.1:4321/') && response.status() >= 400) {
+    if (new URL(response.url()).origin === new URL(page.url()).origin && response.status() >= 400) {
       errors.push(`${response.status()} ${response.url()}`);
     }
   });
@@ -447,7 +470,7 @@ test('production pages emit no console errors or missing local resources', async
   for (const route of [...routes, 'api/vgui/']) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(200);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('load');
   }
   expect(errors).toEqual([]);
 });

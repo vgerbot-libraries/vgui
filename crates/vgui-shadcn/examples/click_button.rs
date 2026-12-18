@@ -16,7 +16,7 @@ fn click_button() -> impl gpui::IntoElement {
         <Button
             variant={ButtonVariant::Default}
             size={ButtonSize::Default}
-            on:click={move |cx| set_clicks.update(cx, |count| *count += 1)}
+            on:click={move |cx: &mut App| set_clicks.update(cx, |count: &mut u32| *count += 1)}
         >
             {format!("Clicked {} times", clicks.get())}
         </Button>

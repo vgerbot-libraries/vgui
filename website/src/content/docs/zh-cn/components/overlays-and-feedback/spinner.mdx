@@ -1,0 +1,25 @@
+---
+title: Spinner（加载旋转器）
+description: 显示旋转圆弧，作为不确定进度的加载指示。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`spinner` 模块提供 `spinner(size, speed_ms)`，这个普通函数返回 `AnyElement`。
+
+<LiveRustExample example="spinner" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="旋转加载指示器" />
+
+## API
+
+| 参数 | 类型与行为 |
+| --- | --- |
+| `size` | `f32`，方形画布的宽度和高度，单位为逻辑像素。 |
+| `speed_ms` | `u64`，动画帧间隔毫秒数，最小为 1 ms。 |
+
+每个 tick 将前景圆弧推进 30°。因此 `speed_ms` 是帧周期，而不是完整旋转一周所需的时间。
+
+## 行为与限制
+
+Spinner 自行维护定时器，并通过正常的 `VguiRoot` 渲染作用域重绘。没有标签、颜色、线宽、暂停或进度值 API，也不会自动设置无障碍语义。
+
+[返回浮层与反馈分类](../)

@@ -1,0 +1,23 @@
+---
+title: time_field
+description: Enter an hour, minute, and optional second in segmented fields.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `time_field` module exports `time_field(with_seconds, on_change)`.
+
+<LiveRustExample example="time_field" previewTitle="Segmented time entry" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `with_seconds: bool` | Shows an additional seconds segment when true. |
+| `on_change` | `Rc<dyn Fn(u32, u32, u32, &mut App)>` receiving `(hour, minute, second)`. |
+
+## Behavior and limitations
+
+The field starts empty and emits when every visible segment parses. Emitted hours, minutes, and seconds are clamped to their valid ranges, but the text is not reformatted. When seconds are hidden, the callback receives zero for seconds. There is no initial controlled value, AM/PM mode, timezone support, validation message, or date association.
+
+[Back to Actions and Form Controls](../)

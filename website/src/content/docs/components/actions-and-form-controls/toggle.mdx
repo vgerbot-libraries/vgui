@@ -1,0 +1,26 @@
+---
+title: toggle
+description: Render a single controlled pressed-state button.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `toggle` module provides the `Toggle` component and `toggle(pressed, on_toggle, children)`.
+
+<LiveRustExample example="toggle" previewTitle="Controlled toggle button" />
+
+## API
+
+| Field | Description |
+| --- | --- |
+| `pressed: bool` | Current controlled pressed state. |
+| `on_toggle: Box<dyn Fn(bool, &mut App)>` | Receives the requested next state. |
+| `children: Vec<AnyElement>` | Button content, typically text or an icon. |
+
+All fields are required in a struct expression.
+
+## Behavior and limitations
+
+The callback reports the new requested state; update `pressed` in response. The shadcn wrapper sets `disabled` to false unconditionally and exposes no size, variant, label, or icon-only mode beyond its children. For coordinated choices use `toggle_group`.
+
+[Back to Actions and Form Controls](../)

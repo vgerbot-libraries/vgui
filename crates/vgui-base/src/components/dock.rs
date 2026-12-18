@@ -211,6 +211,11 @@ impl DockSplit {
         cx: &mut App,
     ) {
         let position = pointer_position(event.position, horizontal);
+        self.mouse_down_at(position, geometry, cx);
+    }
+
+    /// Start dragging from a pointer position local to the dock root.
+    pub fn mouse_down_at(&self, position: f32, geometry: SplitGeometry, cx: &mut App) {
         if (position - geometry.handle_at).abs() <= HANDLE {
             self.set_anchor.set(cx, Some(position));
         }
@@ -221,10 +226,15 @@ impl DockSplit {
         if event.pressed_button != Some(MouseButton::Left) {
             return;
         }
+        let position = pointer_position(event.position, horizontal);
+        self.mouse_move_at(position, extent, cx);
+    }
+
+    /// Apply a pointer position already local to the split root.
+    pub fn mouse_move_at(&self, position: f32, extent: f32, cx: &mut App) {
         let Some(last) = self.anchor.get() else {
             return;
         };
-        let position = pointer_position(event.position, horizontal);
         let current_extent = extent.max(1.);
         let next = clamp_ratio(self.ratio.get() + (position - last) / current_extent);
         self.set_ratio.set(cx, next);

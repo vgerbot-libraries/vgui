@@ -1,0 +1,28 @@
+---
+title: Tooltip（工具提示）
+description: 在锚定元素下方显示由应用控制的文本。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`tooltip` 模块导出生成的 `Tooltip` 组件，它本身不管理悬停或焦点。
+
+<LiveRustExample example="tooltip" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控锚定工具提示" />
+
+## API
+
+`Tooltip` 没有 `Default`，必须提供全部字段。
+
+| 字段 | 类型与行为 |
+| --- | --- |
+| `open` | `bool`，控制可见性。 |
+| `anchor` | `NodeRef`，绑定到用于定位的同一个触发器元素。 |
+| `text` | `String`，作为提示的唯一内容。 |
+
+## 行为与限制
+
+打开和关闭均由应用控制，没有内置悬停、焦点、延迟、Escape 或外部关闭行为，也不支持富内容子元素或 `aria-describedby` 关联。
+
+提示使用锚点上一帧边界定位到其下方，支持 8 px 窗口吸附；锚点尚未绑定时回退到窗口原点。浮动表面具有 tooltip role，但不会建立它与触发器之间的关联。
+
+[返回浮层与反馈分类](../)

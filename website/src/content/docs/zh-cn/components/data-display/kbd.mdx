@@ -1,0 +1,25 @@
+---
+title: Kbd
+description: 以等宽按键样式显示键盘按键或快捷键片段。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`kbd` 模块提供 `Kbd` 和 `kbd()`。
+
+<LiveRustExample example="kbd" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="Ctrl 与 K 键盘按键" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Kbd { children }` | 必填 `children: Vec<AnyElement>`，显示在按键外观内部。 |
+| `kbd(children)` | 接收相同子元素向量的函数形式。 |
+
+生成的结构体没有 `Default`；即使只有一个字符串，也必须提供 `children`。
+
+## 行为与限制
+
+`Kbd` 只是带键盘角色的视觉表面，不会注册快捷键、监听按键、阻止浏览器默认行为或管理焦点。多个按键和分隔文本需要自行组合，对应操作也需要单独实现。
+
+[返回数据展示分类](../)

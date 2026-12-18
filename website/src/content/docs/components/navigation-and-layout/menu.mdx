@@ -1,0 +1,24 @@
+---
+title: Menu
+description: Add left-click dropdown and secondary-click context menus with labelled commands.
+---
+
+`menu` exports `dropdown_menu`, `context_menu`, and `MenuItemData`.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="menu" previewTitle="Dropdown and right-click context menus" />
+
+## API
+
+| Function or type | Signature / behavior |
+| --- | --- |
+| `dropdown_menu(trigger: AnyElement, items: Vec<MenuItemData>) -> AnyElement` | Opens under the trigger on left mouse down. |
+| `context_menu(content: AnyElement, items: Vec<MenuItemData>) -> AnyElement` | Wraps content and opens at the secondary-click position. |
+| `MenuItemData` | `(String, Rc<dyn Fn(&mut App)>)`: visible label and command callback. |
+
+## Behavior and limitations
+
+Open state is internal. Choosing an item runs its callback and dismisses the panel; pressing outside also dismisses it. Items support only a label and an action. There are no separators, icons, checkable items, submenus, disabled item state, or menu-specific arrow-key navigation. The context menu opens on secondary click rather than providing a separate keyboard invocation.
+
+[Back to Navigation & Layout](../)

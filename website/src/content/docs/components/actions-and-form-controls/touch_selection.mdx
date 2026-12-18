@@ -1,0 +1,24 @@
+---
+title: touch_selection
+description: Drag two caret handles over a notional character range.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `touch_selection` module exports `TouchSelection` and `touch_selection(config, on_change)`.
+
+<LiveRustExample example="touch_selection" previewTitle="Draggable character range handles" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `TouchSelection::new(length)` | Creates a range over `length` characters, initially selecting all. |
+| `.range(start, end)` | Sets the initial range; values are ordered and clamped to the length. |
+| `touch_selection(config, on_change)` | Renders handles and invokes `Rc<dyn Fn(usize, usize, &mut App)>` during movement. |
+
+## Behavior and limitations
+
+The track uses fixed 9 px character geometry. A press grabs the nearer caret, and dragging reports ordered, clamped `(start, end)` indices even outside the track. `config` supplies initial geometry only; the component owns subsequent drag state. It renders no source text and includes no platform touch-input bridge, magnifier, context menu, or separate touch-only event path.
+
+[Back to Actions and Form Controls](../)

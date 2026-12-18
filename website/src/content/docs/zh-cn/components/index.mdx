@@ -4,6 +4,7 @@ description: 安装 vgui-shadcn、应用主题，并浏览当前公开的组件�
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
+import { componentCategories } from '../../../../data/components';
 
 `vgui-shadcn` 为 vgui 应用提供 shadcn 风格组件。crate 根模块公开 `components`、`hoc`、`icons`、`mobile`、`prelude` 和 `theme`；下方组件目录以 `components/mod.rs` 中当前公开的模块为准。
 
@@ -24,7 +25,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 ```
 
-vgui-shadcn 的 prelude 会重新导出 crate 的组件、HOC 和 mobile 导出项、`icons` 模块，以及 `apply_theme`、`light_theme` 和 `dark_theme`。公开的组件模块也仍可通过 `vgui_shadcn::components` 访问。目前 `dialog` 是 glob 重新导出的一个例外；请直接从 `vgui_shadcn::components::dialog` 导入其中的项目。
+vgui-shadcn 的 prelude 会重新导出所有组件模块，以及 crate 的 HOC 和 mobile 导出项、`icons` 模块和 `apply_theme`、`light_theme`、`dark_theme`。公开的组件模块也仍可通过 `vgui_shadcn::components` 访问。
 
 ## 应用主题
 
@@ -49,26 +50,28 @@ vgui-shadcn 的 prelude 会重新导出 crate 的组件、HOC 和 mobile 导出�
 
 ## 组件目录
 
-以下列出的是模块名称，并不表示其 API 或行为与任何上游库等价。各系列链接提供有针对性的示例。
+以下列出的是模块名称，并不表示其 API 或行为与任何上游库等价。各分类索引提供模块对照，每个组件页面均包含实时示例。
 
-### [操作与表单控件](actions-and-form-controls/)
-
-`attachment`、`button`、`button_group`、`calendar`、`code_editor`、`combobox`、`command_palette`、`date_picker`、`dropdown_button`、`form_field`、`input`、`number_input`、`otp_input`、`questionnaire`、`rating`、`select`、`setting`、`slider`、`switch`、`time_field`、`toggle`、`touch_selection`
-
-### [数据展示](data-display/)
-
-`avatar`、`badge`、`bubble`、`card`、`carousel`、`chart`、`description_list`、`diff`、`icon`、`inspector`、`kbd`、`markdown`、`plot`、`table`、`tag`、`tree`、`virtual_list`
-
-### [导航与布局](navigation-and-layout/)
-
-`breadcrumb`、`collapsible`、`dock`、`group_box`、`menu`、`menu_bar`、`nav_stack`、`pagination`、`resizable`、`separator`、`sidebar`、`tabs`、`toolbar`、`window_chrome`
-
-### [浮层与反馈](overlays-and-feedback/)
-
-`alert`、`dialog`、`drawer`、`hover_card`、`notification`、`popover`、`progress`、`shimmer`、`skeleton`、`spinner`、`tooltip`
+{componentCategories.map((category) => (
+  <section>
+    <h3>
+      <a href={`./${category.slug}/`}>{category.title['zh-cn']}</a>
+    </h3>
+    <p>{category.description['zh-cn']}</p>
+    <ul>
+      {category.components.map((component) => (
+        <li>
+          <a href={`./${category.slug}/${component.slug}/`}>
+            <code>{component.slug}</code>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
 
 ## 当前限制
 
 本 crate 采用 shadcn 风格，但并不是完整的上游 shadcn 移植。无障碍行为由各组件分别实现；本目录不代表整个组件库通过无障碍一致性验证，实时预览也不代表支持所有浏览器或平台。
 
-`GAPS.md` 记录了渲染和框架方面的缺口。依赖 transform 的放大效果、跑马灯、旋转 spinner 和水印不可用；fixed/sticky 定位、背景图和 HTML audio 也没有直接等价能力。依赖 JavaScript 的 Recharts、TanStack Table、Tabulator 和 HOC data table 均未移植。个别组件会在源码明确说明的情况下采用更简单的布局或行为。
+`GAPS.md` 记录了渲染和框架方面的缺口。依赖 transform 的放大效果、跑马灯和水印不可用；fixed/sticky 定位、背景图和 HTML audio 也没有直接等价能力。依赖 JavaScript 的 Recharts、TanStack Table、Tabulator 和 HOC data table 均未移植。个别组件会在源码明确说明的情况下采用更简单的布局或行为。

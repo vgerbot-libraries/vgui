@@ -20,7 +20,7 @@ pub fn button_group(props: ButtonGroupProps) -> AnyElement {
             gpui::div()
                 .id(("button-group", next_auto_id()))
                 .role(Role::Group)
-                .child(vgui::for_each(props.children, |child, _| child)),
+                .children(props.children),
         )
         .into_any_element()
 }

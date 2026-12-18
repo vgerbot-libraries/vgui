@@ -1,0 +1,27 @@
+---
+title: Link
+description: Render a callback or URL activation surface without assuming router behavior.
+---
+
+`link` exports the generated `Link` component and its `LinkActivateHandler` callback type.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="link" previewTitle="Enabled and disabled callback links" />
+
+## API
+
+`Link` has no generated `Default`; supply every field. Use `None::<String>` when an inferred URL field has no value.
+
+| Prop | Signature / behavior |
+| --- | --- |
+| `href: Option<String>` | A nonempty URL is passed to `App::open_url` before the activation callback. |
+| `disabled: bool` | Blocks URL opening and callback activation and removes the element from the tab order. |
+| `on_activate: Option<LinkActivateHandler>` | `Some(Box::new(|cx: &mut App| ...))` runs after optional URL opening. |
+| `children: Vec<AnyElement>` | Link content. |
+
+## Behavior and limitations
+
+An enabled link is focusable and uses the Link role; activation uses the shared click/keyboard behavior. It is not a router integration or an HTML anchor. There is no public accessibility-label prop in the shadcn wrapper, and an enabled link with neither a nonempty `href` nor a callback has no activation action. URL handling is platform-dependent.
+
+[Back to Navigation & Layout](../)

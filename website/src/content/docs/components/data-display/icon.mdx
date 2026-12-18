@@ -1,0 +1,27 @@
+---
+title: Icon
+description: Render one of the bundled SVG icons at a configurable size and color.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `icon` module exports `icon()`, `Icon`, `has_icon()`, and `icon_count()`.
+
+<LiveRustExample example="icon" previewTitle="Bundled icons and an unknown name" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `icon(name)` | Looks up a bundled SVG stem such as `"bell"` and returns an `Icon`. |
+| `.size_px(size)` | Sets the square edge length in pixels; default is 16. |
+| `.color(color)` | Overrides the paint color with an `impl Into<Hsla>`; default uses `--foreground`. |
+| `.name()` | Returns the requested icon name. |
+| `has_icon(name)` | Returns whether that exact bundled name exists. |
+| `icon_count()` | Returns the number of embedded icons. |
+
+## Behavior and limitations
+
+Icon names are the embedded SVG file stems, without `.svg`; verify availability with `has_icon` or the crate's `assets/icons` directory. An unknown name renders an empty element at the configured size instead of panicking or showing text. Icons are presentational and have no click callback, button semantics, tooltip, rotation, or loading state; wrap one in an accessible control when it represents an action.
+
+[Back to Data Display](../)

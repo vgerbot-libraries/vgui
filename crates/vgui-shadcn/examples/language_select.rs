@@ -20,7 +20,7 @@ fn language_select() -> gpui::AnyElement {
             SelectItem::new("Python", "python".to_string()).disabled(true),
         ],
         language.get(),
-        Rc::new(move |value, cx| set_language.set(cx, value)),
+        Rc::new(move |value: Option<String>, cx: &mut App| set_language.set(cx, value)),
     )
     .placeholder("Choose a language")
     .searchable(true)

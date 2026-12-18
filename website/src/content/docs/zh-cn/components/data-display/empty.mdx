@@ -1,0 +1,29 @@
+---
+title: Empty
+description: 用媒体、标题、描述和操作组合出完整的空状态。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`empty` 模块导出六个布局基础组件：`Empty`、`EmptyHeader`、`EmptyMedia`、`EmptyTitle`、`EmptyDescription` 和 `EmptyContent`。
+
+<LiveRustExample example="empty" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="组合式项目空状态" />
+
+## API
+
+| 组件 | 必填字段 |
+| --- | --- |
+| `Empty` | `children: Vec<AnyElement>`，表示完整空状态。 |
+| `EmptyHeader` | `children: Vec<AnyElement>`，通常包含媒体、标题和描述。 |
+| `EmptyMedia` | `children: Vec<AnyElement>`，用于图标、插图或其他媒体。 |
+| `EmptyTitle` | `children: Vec<AnyElement>`，用于标题内容。 |
+| `EmptyDescription` | `children: Vec<AnyElement>`，用于说明内容。 |
+| `EmptyContent` | `children: Vec<AnyElement>`，用于操作或附加内容。 |
+
+每个组件都有接收相同子元素向量的 snake_case 函数形式。生成的结构体没有 `Default`。
+
+## 行为与限制
+
+这些组件只是组合容器，不是预置的空状态控件。组件不会自动提供媒体、标题、文案或操作，也没有加载/错误变体或可见性逻辑。居中布局和间距仅负责展示；内容及按钮回调由调用方控制。
+
+[返回数据展示分类](../)

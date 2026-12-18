@@ -1,0 +1,27 @@
+---
+title: setting
+description: 构建带开关和单选偏好行的标题设置面板。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`setting` 模块导出 `settings_panel`、`SettingPanel`、`SettingRow` 和 `Settings`。
+
+<LiveRustExample example="setting" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="设置开关与选项行" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `SettingPanel::new(title, initial)` | 通过标题字符串和 `Settings` 快照创建面板。 |
+| `.row(row)` | 追加一行配置。 |
+| `SettingRow::toggle(id, label)` | 创建开关行；`.description(text)` 添加说明文字。 |
+| `SettingRow::choice(id, label, options)` | 根据 `Vec<String>` 创建单选按钮组，默认选择第一项。 |
+| `settings_panel(panel)` | 返回 `(AnyElement, Store<Settings>)`。 |
+| `Settings::new()`、`.toggle(id)`、`.choice(id)` | 读取开关 `bool` 或选中的选项索引。 |
+
+## 行为与限制
+
+返回的 store 是行值的响应式事实来源，面板更新会反映到其他读取者。选项值是索引。没有保存/取消回调、验证、持久化、搜索、数字或文本行，也没有逐行禁用 API。缺失键的开关默认读取为 `false`，选项默认读取为 `0`。
+
+[返回操作与表单控件](../)

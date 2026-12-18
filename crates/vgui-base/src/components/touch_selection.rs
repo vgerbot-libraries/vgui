@@ -4,9 +4,9 @@ use std::rc::Rc;
 
 use gpui::{
     px, App, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ParentElement, Styled, Window,
+    MouseUpEvent, ParentElement, StatefulInteractiveElement, Styled, Window,
 };
-use vgui::{create_signal, next_auto_id, Css};
+use vgui::{create_signal, next_auto_id, Css, NodeRef};
 
 /// Geometry mapping character indices to pointer coordinates.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -147,6 +147,9 @@ pub fn touch_selection(props: TouchSelectionProps) -> gpui::AnyElement {
     let move_start = start_sig.clone();
     let move_end = end_sig.clone();
     let up_set_drag = set_drag.clone();
+    let root_ref = NodeRef::new();
+    let down_ref = root_ref.clone();
+    let move_ref = root_ref.clone();
 
     let root = gpui::div()
         .id(("touch-sel", next_auto_id()))
@@ -156,7 +159,7 @@ pub fn touch_selection(props: TouchSelectionProps) -> gpui::AnyElement {
             MouseButton::Left,
             move |ev: &MouseDownEvent, _w: &mut Window, cx: &mut App| {
                 if let Some(handle) = grabbed_handle(
-                    f32::from(ev.position.x),
+                    f32::from(ev.position.x - down_ref.bounds().origin.x),
                     down_start.get(),
                     down_end.get(),
                     geometry,
@@ -172,7 +175,8 @@ pub fn touch_selection(props: TouchSelectionProps) -> gpui::AnyElement {
             let Some(which) = move_drag.get() else {
                 return;
             };
-            let index = index_at(f32::from(ev.position.x), len, geometry.char_width);
+            let local_x = f32::from(ev.position.x - move_ref.bounds().origin.x);
+            let index = index_at(local_x, len, geometry.char_width);
             let (next_start, next_end) =
                 dragged_range(which, index, move_start.get(), move_end.get());
             if which == 0 {
@@ -208,11 +212,15 @@ pub fn touch_selection(props: TouchSelectionProps) -> gpui::AnyElement {
             .child(knob)
     };
 
-    root.child(track)
+    let root = root
+        .child(track)
         .child(band)
         .child(caret(s0))
-        .child(caret(e0))
-        .into_any_element()
+        .child(caret(e0));
+    vgui::view! {
+        <div ref={root_ref}>{root}</div>
+    }
+    .into_any_element()
 }
 
 #[cfg(test)]

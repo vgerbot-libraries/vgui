@@ -1,0 +1,26 @@
+---
+title: Hover Card
+description: Reveal arbitrary rich content when a trigger is hovered.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `hover_card` module provides the ordinary function `hover_card(trigger, card)` rather than a controlled PascalCase component.
+
+<LiveRustExample example="hover_card" previewTitle="Hover-triggered rich card" />
+
+## API
+
+| Signature | Behavior |
+| --- | --- |
+| `hover_card(trigger: AnyElement, card: Vec<AnyElement>) -> AnyElement` | Wraps `trigger` in a hover-sensitive root and displays `card` in a floating surface while that root is hovered. |
+
+The card surface is 280 px wide and accepts arbitrary child elements. There are no builder methods, controlled-open prop, or callbacks.
+
+## Behavior and limitations
+
+Open state and the anchor `NodeRef` are created internally. Pointer enter opens the card and pointer leave closes it, with no built-in delay. Placement uses the anchor's previous-frame bounds and snaps within an 8 px window margin when necessary; before bounds exist, it falls back to the window origin.
+
+The implementation does not provide focus or keyboard opening, Escape/outside dismissal, or a guarantee that moving the pointer into the floating card preserves the hover state. It is not a controlled popover.
+
+[Back to Overlays and Feedback](../)

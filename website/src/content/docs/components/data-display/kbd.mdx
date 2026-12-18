@@ -1,0 +1,25 @@
+---
+title: Kbd
+description: Display a keyboard key or shortcut segment in a monospace key cap.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `kbd` module provides `Kbd` and `kbd()`.
+
+<LiveRustExample example="kbd" previewTitle="Ctrl and K keyboard caps" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Kbd { children }` | Required `children: Vec<AnyElement>` displayed inside the key cap. |
+| `kbd(children)` | Function equivalent taking the same child vector. |
+
+The generated struct has no `Default`; supply `children`, even for a single string.
+
+## Behavior and limitations
+
+`Kbd` is only a visual keyboard-style surface with a keyboard role. It does not register a shortcut, listen for key presses, prevent browser defaults, or manage focus. Compose multiple caps and separator text yourself and implement the associated action separately.
+
+[Back to Data Display](../)

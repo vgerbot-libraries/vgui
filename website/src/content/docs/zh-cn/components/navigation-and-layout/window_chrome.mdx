@@ -1,0 +1,29 @@
+---
+title: Window Chrome
+description: 用标题栏、状态区域和窗口边框构建自定义装饰窗口。
+---
+
+`window_chrome` 导出 `title_bar`、`status_bar`、`status_item`、`window_border`、`TitleBarOptions` 和 `StatusBar`。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="window_chrome" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="自定义标题栏、内容、状态栏与边框" />
+
+## API
+
+| 构造函数或函数 | 签名与行为 |
+| --- | --- |
+| `TitleBarOptions { title, minimizable, maximizable, closable }` | `title: String` 和三个控制按钮可见性的 `bool`；所有字段必填。 |
+| `TitleBarOptions::new(title)` | 创建标题栏，并显示全部三个窗口控制按钮。 |
+| `title_bar(options)` | 创建高 34 px 的可拖拽标题栏。 |
+| `StatusBar::new()` | 创建空状态栏；也可使用 `Default`。 |
+| `.left(item)`、`.item(item)`、`.right(item)` | 分别向左侧、中间和右侧区域追加 `AnyElement` 内容。 |
+| `status_item(text)` | 将 `impl Into<String>` 包装为状态片段。 |
+| `status_bar(bar)` | 渲染高 26 px 的状态条。 |
+| `window_border(content: AnyElement)` | 用主题 1 px 边框包裹内容并裁剪溢出。 |
+
+## 行为与限制
+
+拖拽标题栏会调用原生窗口移动手势。最小化、最大化/恢复（实现为切换全屏）和关闭分别调用对应窗口操作。这些是原生窗口动作，不是页面内事件；预览通过三个 `false` 隐藏全部控制按钮。除所提供的区域外，没有菜单系统、尺寸调整手柄 API 或自动应用布局。
+
+[返回导航与布局](../)

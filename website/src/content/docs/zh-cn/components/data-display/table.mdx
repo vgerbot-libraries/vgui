@@ -1,0 +1,27 @@
+---
+title: Data Table
+description: 渲染固定宽度的字符串列，支持字典序排序和多行选择。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`table` 模块导出 `DataTable`、`TableColumn`、`TableState` 和 `table()`。
+
+<LiveRustExample example="team_table" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可排序、可选择的团队表格" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `DataTable::new(columns, rows)` | 接收 `Vec<TableColumn>` 和 `Vec<Vec<String>>`；每行至少应为每一列提供一个单元格。 |
+| `TableColumn::new(title, width)` | 创建不可排序的列，宽度为固定 `f32` 像素值。 |
+| `.sortable()` | 启用点击表头排序。 |
+| `table(data)` | 返回 `(AnyElement, Store<TableState>)`；保留 store 以读取响应式状态。 |
+| `TableState` 字段 | `sort_col: Option<usize>`、`sort_asc: bool`，以及按原始行顺序保存的 `selected: Vec<usize>`。 |
+| `.is_selected(row)` / `.toggle(row)` / `.toggle_sort(column)` / `.ordered_indices(rows)` | 控制器使用的状态辅助方法，也可用于自定义集成。 |
+
+## 行为与限制
+
+点击可排序表头会依次切换升序、降序、不排序；选择另一列时从该列的升序开始。排序按单元格字符串的字典序比较，不会专门解析数字或日期。点击表体行可切换多行选择；即使正在排序，选中索引仍对应原始输入顺序。列宽是固定像素，单元格只能是字符串而非任意元素。没有分页、调整列宽、过滤、行内编辑、隐藏列功能，也不是 TanStack Table 或 Tabulator 集成。
+
+[返回数据展示分类](../)

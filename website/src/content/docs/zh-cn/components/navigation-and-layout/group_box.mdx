@@ -1,0 +1,25 @@
+---
+title: Group Box
+description: 在带边框的容器中用纯文本标题组织相关控件。
+---
+
+`group_box` 提供生成的 `GroupBox` 组件，用于创建带标题的分组。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="group_box" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="包含项目详情的分组框" />
+
+## API
+
+`GroupBox` 没有生成的 `Default`；必须提供两个字段。
+
+| 属性 | 签名与行为 |
+| --- | --- |
+| `title: String` | 纯文本分组标题。 |
+| `children: Vec<AnyElement>` | 任意内容，以 8 px 间距纵向排列。 |
+
+## 行为与限制
+
+这是具有 Group 角色的静态边框容器。它没有打开状态、操作按钮，也没有超出该角色的 fieldset 语义；除纵向排列和内边距外不提供自动布局。
+
+[返回导航与布局](../)

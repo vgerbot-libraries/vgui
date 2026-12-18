@@ -1,0 +1,30 @@
+---
+title: Alert Dialog（确认对话框）
+description: 组合受控确认对话框，点击背景不会将其关闭。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`alert_dialog` 模块导出 `AlertDialog`、标题和说明辅助组件，以及显式的操作和取消按钮。
+
+<LiveRustExample example="alert_dialog" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控确认对话框" />
+
+## API
+
+生成的结构体没有 `Default`，必须提供全部字段。
+
+| API | 参数与行为 |
+| --- | --- |
+| `AlertDialog { open, on_close, children }` | `open: bool` 控制可见性；`on_close: Box<dyn Fn(&mut App)>` 请求关闭；`children: Vec<AnyElement>` 放入对话框表面。 |
+| `AlertDialogTitle { children }` | 渲染标题内容。 |
+| `AlertDialogDescription { children }` | 渲染弱化的辅助说明。 |
+| `AlertDialogAction { on_click, children }` | 渲染 Default 变体按钮，需要 `on_click: Box<dyn Fn(&mut App)>` 和 `children`。 |
+| `AlertDialogCancel { on_click, children }` | 渲染 Outline 变体按钮，字段与操作按钮相同。 |
+
+## 行为与限制
+
+对话框是受控的：`on_close`、Cancel 和 Action 只执行应用回调，所属状态必须将 `open` 设为 `false`。Action 和 Cancel 不会自动关闭对话框。Escape 请求 `on_close`，点击背景不会关闭。应在 `open` 变化期间保持组件挂载，让底层对话框管理焦点进入、Tab/Shift+Tab 循环、焦点恢复以及背景输入遮挡。
+
+标题和说明只是带样式的 span，本身不会建立 ARIA 标签关联。没有预设的破坏性操作语义，也不会在点击操作按钮后自动关闭。
+
+[返回浮层与反馈分类](../)

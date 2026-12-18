@@ -1,0 +1,25 @@
+---
+title: Spinner
+description: Show a rotating canvas arc as an indeterminate loading indicator.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `spinner` module provides `spinner(size, speed_ms)`, an ordinary function returning `AnyElement`.
+
+<LiveRustExample example="spinner" previewTitle="Rotating spinner indicators" />
+
+## API
+
+| Argument | Type and behavior |
+| --- | --- |
+| `size` | `f32` width and height of the square canvas in logical pixels. |
+| `speed_ms` | `u64` interval between animation frames in milliseconds, clamped to at least 1 ms. |
+
+Each tick advances the foreground arc by 30°. Consequently, `speed_ms` is the frame period, not the duration of a complete revolution.
+
+## Behavior and limitations
+
+The spinner owns its interval and repaints through the normal `VguiRoot` render scope. It has no label, color, thickness, pause, or progress-value API, and does not set automatic accessibility semantics.
+
+[Back to Overlays and Feedback](../)

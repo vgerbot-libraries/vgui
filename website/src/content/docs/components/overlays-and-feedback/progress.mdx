@@ -1,0 +1,27 @@
+---
+title: Progress
+description: Render determinate linear and circular progress from numeric values.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `progress` module exports `Progress` and `ProgressCircle`; both are generated PascalCase components.
+
+<LiveRustExample example="progress" previewTitle="Linked linear and circular progress" />
+
+## API
+
+These structs have no `Default`, so all fields are required.
+
+| Component | Fields and behavior |
+| --- | --- |
+| `Progress { value, max }` | Both are `f64`; renders an 8 px-high track whose width fills according to the current ratio. |
+| `ProgressCircle { value, max, size }` | `value` and `max` are `f64`; `size: f32` is the square canvas dimension in logical pixels. Stroke width is derived from `size`. |
+
+The filled fraction is `(value / max).clamp(0.0, 1.0)`. A `max` less than or equal to zero produces an empty indicator.
+
+## Behavior and limitations
+
+Progress is strictly determinate and driven by application state. There is no indeterminate animation, built-in text label, or automatic `progressbar` value semantics. The circular variant paints its track and arc on a fixed-size canvas.
+
+[Back to Overlays and Feedback](../)

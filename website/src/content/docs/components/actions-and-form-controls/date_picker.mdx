@@ -1,0 +1,23 @@
+---
+title: date_picker
+description: Choose a single date from a popover calendar.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `date_picker` module exports `date_picker(value, on_change)`.
+
+<LiveRustExample example="date_picker" previewTitle="Date picker selection" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `value: Option<(i32, u32, u32)>` | Selected `(year, month, day)`; `None` displays `Pick a date`. |
+| `on_change` | `Rc<dyn Fn(i32, u32, u32, &mut App)>` called after choosing a day. |
+
+## Behavior and limitations
+
+The component owns its open state and outside-dismissal handling, and closes after selection. The calendar's visible month is initialized from the current value when first constructed; it is not continuously moved by external value updates. There is no text entry, range selection, time selection, or disabled-date predicate.
+
+[Back to Actions and Form Controls](../)

@@ -1,0 +1,25 @@
+---
+title: number_input
+description: Edit numeric values with bounded typing and increment steppers.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `number_input` module exports `number_input(value, step, min, max, on_change)`.
+
+<LiveRustExample example="number_input" previewTitle="Bounded number input and steppers" />
+
+## API
+
+| Argument | Description |
+| --- | --- |
+| `value: f64` | Current numeric value and initial edit buffer. |
+| `step: f64` | Amount used by increment and decrement controls. |
+| `min: Option<f64>`, `max: Option<f64>` | Optional inclusive bounds. |
+| `on_change` | `Rc<dyn Fn(f64, &mut App)>` called for accepted edits and steps. |
+
+## Behavior and limitations
+
+Finite in-range typed values publish through `on_change`; invalid or out-of-range raw text remains editable without replacing the committed value. Steppers parse invalid text as zero, snap to the step, and clamp to the supplied bounds. External `value` changes do not overwrite an active editing buffer. There is no formatting, unit suffix, precision control, or disabled state.
+
+[Back to Actions and Form Controls](../)

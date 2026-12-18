@@ -1,0 +1,27 @@
+---
+title: Progress（进度）
+description: 根据数值渲染确定性的线性和圆形进度。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`progress` 模块导出 `Progress` 和 `ProgressCircle`，两者都是生成的 PascalCase 组件。
+
+<LiveRustExample example="progress" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="联动的线性与圆形进度" />
+
+## API
+
+这些结构体没有 `Default`，所有字段均为必填。
+
+| 组件 | 字段与行为 |
+| --- | --- |
+| `Progress { value, max }` | 两者均为 `f64`；渲染高 8 px 的轨道，填充宽度由当前比例决定。 |
+| `ProgressCircle { value, max, size }` | `value`、`max` 为 `f64`；`size: f32` 是方形画布的逻辑像素尺寸，描边宽度由尺寸推导。 |
+
+填充比例为 `(value / max).clamp(0.0, 1.0)`。`max` 小于或等于零时渲染空指示器。
+
+## 行为与限制
+
+进度完全确定，并由应用状态驱动。没有不确定模式动画、内置文字标签或自动的 `progressbar` 数值语义。圆形变体在固定尺寸画布上绘制轨道和圆弧。
+
+[返回浮层与反馈分类](../)

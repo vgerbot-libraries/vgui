@@ -1,0 +1,28 @@
+---
+title: Inspector
+description: 浏览带状态摘要、过滤功能和可展开分支的组件树。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`inspector` 模块导出 `inspector()`、`Inspector`、`InspectNode`，以及基础类型 `InspectorParts` 和 `InspectorState`。
+
+<LiveRustExample example="inspector" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可过滤的组件检查器" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `Inspector::new(title, roots)` | 通过标题字符串和 `Vec<InspectNode>` 创建面板。 |
+| `InspectNode::new(name, kind)` | 创建带显示名称和简短类型标签的叶节点。 |
+| `.state(text)` | 添加可选状态摘要字符串。 |
+| `.child(node)` | 追加嵌套子节点，可连续调用以构建分支。 |
+| `inspector(configuration)` | 返回可交互面板 `AnyElement`。 |
+
+`InspectNode` 还具有公共字段 `name`、`kind`、`state: Option<String>`、`children`，并实现 `Default`。
+
+## 行为与限制
+
+根分支初始为展开状态。过滤会对节点名称进行不区分大小写的匹配，保留匹配项的祖先，并在过滤时强制展开相关分支；不会搜索类型或状态文本。展开和过滤值由面板内部维护。行没有选择回调、编辑、属性网格、暂停/恢复功能，也不会自动连接到实时组件树；需要由调用方提供待检查的节点。
+
+[返回数据展示分类](../)

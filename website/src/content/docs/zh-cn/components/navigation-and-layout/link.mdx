@@ -1,0 +1,27 @@
+---
+title: Link
+description: 支持 URL 或回调激活的链接表面，不假定具备路由器行为。
+---
+
+`link` 导出生成的 `Link` 组件及其 `LinkActivateHandler` 回调类型。
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="link" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可用与禁用的回调链接" />
+
+## API
+
+`Link` 没有生成的 `Default`；必须提供全部字段。没有 URL 且类型无法推断时使用 `None::<String>`。
+
+| 属性 | 签名与行为 |
+| --- | --- |
+| `href: Option<String>` | 非空 URL 会先传给 `App::open_url`，然后执行激活回调。 |
+| `disabled: bool` | 阻止打开 URL 和执行回调，并将元素移出 Tab 顺序。 |
+| `on_activate: Option<LinkActivateHandler>` | `Some(Box::new(|cx: &mut App| ...))`，在可选的 URL 打开操作之后执行。 |
+| `children: Vec<AnyElement>` | 链接内容。 |
+
+## 行为与限制
+
+可用链接可获得焦点并使用 Link 角色，激活方式遵循共享的点击/键盘行为。它不是路由器集成，也不是 HTML 锚点。shadcn 包装层没有公开无障碍标签属性；如果可用链接既没有非空 `href` 也没有回调，则不会执行任何激活操作。URL 处理取决于平台。
+
+[返回导航与布局](../)

@@ -1,0 +1,23 @@
+---
+title: Carousel
+description: 通过箭头、指示点或自动播放循环切换内容幻灯片。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`carousel` 模块导出 `carousel()` 函数。
+
+<LiveRustExample example="carousel" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="手动与自动播放轮播" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `carousel(slides, auto_advance_ms)` | 必填 `slides: Vec<AnyElement>` 和 `auto_advance_ms: u64`，返回 `AnyElement`。 |
+| `auto_advance_ms` | 传 `0` 禁用自动播放，或传正的毫秒周期以自动切换。 |
+
+## 行为与限制
+
+当前索引由每个轮播实例内部维护。多张幻灯片会显示上一张/下一张箭头以及每张幻灯片对应的指示点，箭头在首尾循环。单张幻灯片不显示导航控件；空列表不渲染幻灯片，但仍可安全处理。自动播放使用给定的毫秒周期，设为零可关闭；没有悬停暂停、滑动手势、外部索引属性或切换动画。
+
+[返回数据展示分类](../)

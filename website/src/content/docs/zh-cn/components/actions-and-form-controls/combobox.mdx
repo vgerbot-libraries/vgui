@@ -1,0 +1,25 @@
+---
+title: combobox
+description: 将自由文本输入与过滤后的建议列表组合使用。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`combobox` 模块导出 `combobox(options, initial, placeholder, on_change)`。
+
+<LiveRustExample example="combobox" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="自由文本过滤组合框" />
+
+## API
+
+| 参数 | 说明 |
+| --- | --- |
+| `options: Vec<String>` | 可选择的建议项。 |
+| `initial` | `impl Into<String>`，内部文本的初始值，可以是任意值。 |
+| `placeholder` | `impl Into<String>`，输入为空时显示的提示。 |
+| `on_change` | `Rc<dyn Fn(String, &mut App)>`，每次编辑和选择选项时触发。 |
+
+## 行为与限制
+
+匹配使用不区分大小写的子串过滤，列表最多显示八项。`initial` 只用于初始化内部状态，之后修改它不会控制输入框。任意文本均可保留。当前没有方向键/Enter 选择绑定、多选、空结果弹层、异步加载或表单集成。
+
+[返回操作与表单控件](../)

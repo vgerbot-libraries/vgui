@@ -1,0 +1,26 @@
+---
+title: form_field
+description: Validate controlled fields and submit forms only when all validators pass.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `form_field` module exports `form`, `form_field`, `form_submit_button`, validators, and `FormController`.
+
+<LiveRustExample example="form_field" previewTitle="Required and minimum-length validation" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `form(on_submit, content)` | `on_submit: Rc<dyn Fn(&mut App)>`; `content: impl Fn() -> Div + 'static`. |
+| `form_field(label, control, value, validate)` | Label string, `AnyElement` control, current `String` value, and `Rc<dyn Fn(&str) -> Option<String>>`. |
+| `form_submit_button(label)` | Submit control for the enclosing form. |
+| `required`, `min_len`, `max_len`, `email`, `pattern` | Built-in validator factories returning `Validator`. |
+| `validate_form(cx)` | Imperatively validates the active form and returns whether it is valid. |
+
+## Behavior and limitations
+
+`value` must be the current controlled text; validators inspect that snapshot. Invalid fields show their messages and block both submit-button and Enter submission, while valid fields allow `on_submit`. Error space remains reserved. `content` must return a `Div`. The form does not own input values, serialize data, provide a success message, or integrate with native HTML form submission.
+
+[Back to Actions and Form Controls](../)

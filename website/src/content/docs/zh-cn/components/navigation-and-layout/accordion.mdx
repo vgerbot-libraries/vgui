@@ -1,0 +1,28 @@
+---
+title: Accordion
+description: 渲染受状态控制的可展开区域，支持单个或多个面板同时打开。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`accordion` 是组件模块；生成的 `Accordion` 组件接收 `items`、`open`、`multiple`、`disabled` 和 `on_open_change`。
+
+<LiveRustExample example="accordion" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带禁用项的受控手风琴" />
+
+## API
+
+`Accordion` 由组件函数生成，没有生成的 `Default`；必须提供下列全部字段。
+
+| 属性或类型 | 签名与行为 |
+| --- | --- |
+| `items: Vec<AccordionItem>` | 每项包含 `title: AnyElement`、`content: AnyElement` 和 `disabled: bool`，三个字段都要提供。 |
+| `open: Vec<usize>` | 打开项的索引。应用负责保存这一受控状态。 |
+| `multiple: bool` | 为 false 时，打开另一项会替换当前索引；再次点击已打开项仍可将其关闭。 |
+| `disabled: bool` | 禁用所有项。单项的 `disabled` 也可单独禁用该项。 |
+| `on_open_change: Box<dyn Fn(Vec<usize>, &mut App)>` | 上报下一份完整的已打开索引集合，索引已排序并去重。 |
+
+## 行为与限制
+
+只有打开的面板会被挂载。触发器使用 3 级标题并暴露展开状态。此实现没有组合式单项组件、动画或非受控模式。单选模式允许关闭全部面板；`multiple` 决定是否允许同时保留多个索引。
+
+[返回导航与布局](../)

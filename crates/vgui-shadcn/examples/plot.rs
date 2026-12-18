@@ -1,0 +1,77 @@
+#![cfg_attr(target_family = "wasm", no_main)]
+
+use gpui::{px, size, App, Bounds, WindowBounds, WindowOptions};
+#[cfg(not(target_family = "wasm"))]
+use gpui_platform::application;
+#[cfg(target_family = "wasm")]
+use gpui_platform::single_threaded_web;
+use vgui::prelude::*;
+use vgui_shadcn::prelude::*;
+
+fn plot() -> impl gpui::IntoElement {
+    apply_theme(false);
+
+    let series = PlotSeries::new(
+        "Samples",
+        vec![
+            (0.0, 1.0),
+            (1.0, 3.0),
+            (2.0, 2.0),
+            (3.0, 5.0),
+            (4.0, 4.0),
+            (5.0, 7.0),
+        ],
+    );
+    let chart = Plot::new(480.0, 300.0)
+        .series(series)
+        .x_label("Time (s)")
+        .y_label("Value")
+        .domain((0.0, 5.0), (0.0, 8.0));
+
+    vgui_shadcn::components::plot::plot(chart)
+}
+
+fn app() -> impl gpui::IntoElement {
+    view! {
+        <div class="w-full h-full flex items-center justify-center p-4">
+            {plot()}
+        </div>
+    }
+}
+
+fn run() {
+    #[cfg(not(target_family = "wasm"))]
+    let gpui_app = application();
+    #[cfg(target_family = "wasm")]
+    let gpui_app = single_threaded_web();
+
+    let launch = |cx: &mut App| {
+        let bounds = Bounds::centered(None, size(px(640.), px(400.)), cx);
+        cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                ..Default::default()
+            },
+            |window, cx| vgui::mount(window, cx, app),
+        )
+        .unwrap();
+    };
+
+    #[cfg(not(target_family = "wasm"))]
+    gpui_app.run(launch);
+    #[cfg(target_family = "wasm")]
+    std::mem::forget(gpui_app.run_embedded(launch));
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn main() {
+    run();
+}
+
+#[cfg(target_family = "wasm")]
+#[wasm_bindgen::prelude::wasm_bindgen(start)]
+pub fn start() {
+    gpui_platform::web_init();
+    vgui::intercept_keyboard_events();
+    run();
+}

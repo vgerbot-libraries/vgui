@@ -1,0 +1,27 @@
+---
+title: Dock
+description: Build fixed-size tabbed panels and draggable nested split layouts.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+`dock` exports `dock`, `dock_area`, `DockNode`, `PanelView`, and the related area types.
+
+<LiveRustExample example="dock" previewTitle="Tabbed dock panel with a draggable vertical divider" />
+
+## API
+
+| Constructor or method | Signature / behavior |
+| --- | --- |
+| `PanelView::new(title, body)` | Takes `impl Into<String>` and `Rc<dyn Fn() -> AnyElement>`; returns `Rc<PanelView>`. |
+| `DockNode::leaf(panels)` | Creates a tabbed leaf from `Vec<Rc<PanelView>>`, initially selecting index 0. |
+| `DockNode::split_horizontal(left, right, ratio)` | Left/right split; `ratio` is the first side's initial fraction. |
+| `DockNode::split_vertical(top, bottom, ratio)` | Top/bottom split with the same ratio semantics. |
+| `dock_area(root, width, height)` | Describes a fixed-pixel region; `root` is `Rc<DockNode>`. |
+| `dock(area)` | Returns the interactive `AnyElement`. |
+
+## Behavior and limitations
+
+Each leaf keeps its active tab internally, and each split retains its dragged ratio across repaints. Ratios are clamped to 0.1–0.9 and the divider hit region is 6 px. The tree shape and initial active tab/ratio come from the supplied descriptor; the example constructs that stable shape in its render scope. There is no docking, undocking, panel closing, overflow menu, or layout persistence. Width and height are explicit pixels rather than responsive measurements.
+
+[Back to Navigation & Layout](../)

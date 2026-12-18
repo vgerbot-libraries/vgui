@@ -1,0 +1,25 @@
+---
+title: questionnaire
+description: Collect answers through a validated multi-question flow.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `questionnaire` module exports `questionnaire(questions, on_finish)`, `Question`, `QuestionnaireState`, and `Advance`.
+
+<LiveRustExample example="questionnaire" previewTitle="Two-question validated flow" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `Question::new(prompt)` | Creates a question whose default validation rejects a blank answer. |
+| `.accept_when(predicate)` | Replaces validation with `Fn(&str) -> bool`. |
+| `questionnaire(questions, on_finish)` | Renders one question at a time; finish receives `&Vec<String>` in question order and `&mut App`. |
+| `QuestionnaireState` / `Advance` | Exported plain state and navigation-result helpers, not controlled component props. |
+
+## Behavior and limitations
+
+Back clamps at the first question. Next validates the current answer, advances when accepted, and finishes on the last question. Invalid input does not disable Next; activation simply leaves the page in place. An empty questionnaire is immediately done and does not call `on_finish`. There is no per-question custom widget, progress persistence, skip logic, or cancellation callback.
+
+[Back to Actions and Form Controls](../)

@@ -1,0 +1,28 @@
+---
+title: Tooltip
+description: Display controlled text below an anchored element.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `tooltip` module exports the generated `Tooltip` component. It does not manage hover or focus itself.
+
+<LiveRustExample example="tooltip" previewTitle="Controlled anchored tooltip" />
+
+## API
+
+`Tooltip` has no `Default`; provide all fields.
+
+| Field | Type and behavior |
+| --- | --- |
+| `open` | `bool` controlling visibility. |
+| `anchor` | `NodeRef` attached to the same trigger element used to position the tooltip. |
+| `text` | `String` rendered as the tooltip's only content. |
+
+## Behavior and limitations
+
+The application controls opening and closing. There are no built-in hover, focus, delay, Escape, or outside-dismissal behaviors and no rich-content children or `aria-describedby` association.
+
+Placement is below the anchor using previous-frame bounds, with 8 px window snapping and a window-origin fallback before the anchor is bound. The floating surface has a tooltip role but does not establish a relationship with the trigger.
+
+[Back to Overlays and Feedback](../)

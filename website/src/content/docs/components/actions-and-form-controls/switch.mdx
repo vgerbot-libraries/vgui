@@ -1,0 +1,25 @@
+---
+title: switch
+description: Toggle a single controlled on/off preference.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+The `switch` module provides the `Switch` component and `switch(checked, on_change)`.
+
+<LiveRustExample example="switch" previewTitle="Controlled on/off switch" />
+
+## API
+
+| Field | Description |
+| --- | --- |
+| `checked: bool` | Current controlled state; required. |
+| `on_change: Box<dyn Fn(bool, &mut App)>` | Receives the requested `!checked` value; required. |
+
+Use a struct expression such as `Switch { checked, on_change }`: `<Switch>` conflicts with vgui's control-flow tag in the `view!` macro.
+
+## Behavior and limitations
+
+The caller must store the requested value and pass it back as `checked`; the component does not independently retain state. The shadcn wrapper hardcodes `disabled: false` and exposes no label, description, size, or name prop. Render adjacent label text when needed.
+
+[Back to Actions and Form Controls](../)

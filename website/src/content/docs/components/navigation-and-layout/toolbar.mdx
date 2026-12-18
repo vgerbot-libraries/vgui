@@ -1,0 +1,25 @@
+---
+title: Toolbar
+description: Arrange normal interactive controls horizontally with visual group separators.
+---
+
+`toolbar` provides the generated `Toolbar` and `ToolbarSeparator` components.
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+<LiveRustExample example="toolbar" previewTitle="Toolbar buttons separated into two command groups" />
+
+## API
+
+| Component | Fields |
+| --- | --- |
+| `Toolbar` | `children: Vec<AnyElement>`; lays controls out horizontally with a 4 px gap. |
+| `ToolbarSeparator` | No fields; use `ToolbarSeparator {}` in Rust struct-expression position. |
+
+Neither generated component has a `Default`.
+
+## Behavior and limitations
+
+A toolbar is a static horizontal surface. Its buttons retain their own callbacks and behavior. `ToolbarSeparator` is a visual vertical divider, not the draggable or semantic `Separator` component. There is no overflow menu, roving focus, keyboard arrow navigation, or toolbar-level command state.
+
+[Back to Navigation & Layout](../)

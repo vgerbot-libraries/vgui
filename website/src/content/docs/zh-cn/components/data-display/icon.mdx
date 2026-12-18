@@ -1,0 +1,27 @@
+---
+title: Icon
+description: 以可配置的尺寸和颜色渲染内置 SVG 图标。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`icon` 模块导出 `icon()`、`Icon`、`has_icon()` 和 `icon_count()`。
+
+<LiveRustExample example="icon" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="内置图标与未知名称" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `icon(name)` | 按 SVG 文件名查找内置图标，例如 `"bell"`，返回 `Icon`。 |
+| `.size_px(size)` | 设置正方形边长（像素），默认 16。 |
+| `.color(color)` | 使用 `impl Into<Hsla>` 覆盖绘制颜色；默认使用 `--foreground` 主题色。 |
+| `.name()` | 返回请求的图标名称。 |
+| `has_icon(name)` | 判断该精确名称是否存在。 |
+| `icon_count()` | 返回内嵌图标数量。 |
+
+## 行为与限制
+
+图标名称是内嵌 SVG 的文件名（不含 `.svg`）；可通过 `has_icon` 或 crate 的 `assets/icons` 目录确认。未知名称会在配置尺寸内渲染空元素，不会 panic 或显示文本。图标仅用于展示，没有点击回调、按钮语义、提示、旋转或加载状态；如果图标代表操作，请将其放入具备无障碍语义的可交互控件。
+
+[返回数据展示分类](../)
