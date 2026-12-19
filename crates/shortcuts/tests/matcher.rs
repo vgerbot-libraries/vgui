@@ -1,10 +1,19 @@
 use shortcuts::{
-    CaseInsensitiveKeyMatcher, CaseSensitiveKeyMatcher, KeyEventType, MacroMatcher, Matcher,
-    ModifierKind, ModifierMatcher, OrMatcher, ShortcutKeyboardEvent, AndMatcher,
+    AndMatcher, CaseInsensitiveKeyMatcher, CaseSensitiveKeyMatcher, KeyEventType, MacroMatcher,
+    Matcher, ModifierKind, ModifierMatcher, OrMatcher, ShortcutKeyboardEvent,
 };
 
 fn ev(key: &str, ctrl: bool, shift: bool, alt: bool, meta: bool) -> ShortcutKeyboardEvent<'_> {
-    ShortcutKeyboardEvent::new(KeyEventType::KeyDown, key, "", shift, ctrl, alt, meta, false)
+    ShortcutKeyboardEvent::new(
+        KeyEventType::KeyDown,
+        key,
+        "",
+        shift,
+        ctrl,
+        alt,
+        meta,
+        false,
+    )
 }
 
 #[test]

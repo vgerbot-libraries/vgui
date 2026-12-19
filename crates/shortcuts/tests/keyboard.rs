@@ -1,9 +1,19 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use shortcuts::{CommandOptions, ContextOptions, KeyEventType, Keyboard, KeymapOptions, ShortcutEvent, ShortcutKeyboardEvent};
+use shortcuts::{
+    CommandOptions, ContextOptions, KeyEventType, Keyboard, KeymapOptions, ShortcutEvent,
+    ShortcutKeyboardEvent,
+};
 
-fn ev(ty: KeyEventType, key: &str, ctrl: bool, shift: bool, alt: bool, meta: bool) -> ShortcutKeyboardEvent<'_> {
+fn ev(
+    ty: KeyEventType,
+    key: &str,
+    ctrl: bool,
+    shift: bool,
+    alt: bool,
+    meta: bool,
+) -> ShortcutKeyboardEvent<'_> {
     ShortcutKeyboardEvent::new(ty, key, "", shift, ctrl, alt, meta, false)
 }
 

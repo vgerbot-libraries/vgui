@@ -85,8 +85,7 @@ pub struct Keyboard {
     registry: MacroRegistryImpl,
     partial_matches: RefCell<HashSet<String>>,
     paused: Cell<bool>,
-    command_listeners:
-        RefCell<HashMap<String, Vec<Rc<dyn Fn(&ShortcutEvent<'_>) + 'static>>>>,
+    command_listeners: RefCell<HashMap<String, Vec<Rc<dyn Fn(&ShortcutEvent<'_>) + 'static>>>>,
     adhoc_listeners: RefCell<Vec<AdhocListener>>,
     partial_change_listeners: RefCell<Vec<Box<dyn Fn(&[String]) + 'static>>>,
 }
@@ -197,7 +196,6 @@ impl Keyboard {
         self.context_stack.borrow().last().cloned()
     }
 
-
     /// Replace the entire context stack with a single entry. Unlike
     /// [`switch_context`](Self::switch_context), this does not push or
     /// return a guard — the stack is cleared first.
@@ -218,8 +216,7 @@ impl Keyboard {
 
     /// Current partial-match command names, sorted alphabetically.
     pub fn partial_matches(&self) -> Vec<String> {
-        let mut names: Vec<String> =
-            self.partial_matches.borrow().iter().cloned().collect();
+        let mut names: Vec<String> = self.partial_matches.borrow().iter().cloned().collect();
         names.sort();
         names
     }
@@ -245,7 +242,10 @@ impl Keyboard {
     /// keymap (mirrors the TS library throwing).
     pub fn on(&self, command: &str, handler: impl Fn(&ShortcutEvent<'_>) + 'static) {
         if !self.commands.borrow().contains_key(command) {
-            panic!("{}", ShortcutsError::CommandNotRegistered(command.to_string()));
+            panic!(
+                "{}",
+                ShortcutsError::CommandNotRegistered(command.to_string())
+            );
         }
         self.command_listeners
             .borrow_mut()

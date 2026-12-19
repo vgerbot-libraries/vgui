@@ -1,8 +1,17 @@
-use shortcuts::{KeyEventType, Shortcut, ShortcutKeyboardEvent};
 use shortcuts::default_macro_registry;
+use shortcuts::{KeyEventType, Shortcut, ShortcutKeyboardEvent};
 
 fn ev(key: &str, ctrl: bool, shift: bool, alt: bool, meta: bool) -> ShortcutKeyboardEvent<'_> {
-    ShortcutKeyboardEvent::new(KeyEventType::KeyDown, key, "", shift, ctrl, alt, meta, false)
+    ShortcutKeyboardEvent::new(
+        KeyEventType::KeyDown,
+        key,
+        "",
+        shift,
+        ctrl,
+        alt,
+        meta,
+        false,
+    )
 }
 
 #[test]

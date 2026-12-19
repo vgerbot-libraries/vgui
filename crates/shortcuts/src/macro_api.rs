@@ -7,7 +7,9 @@
 
 use crate::error::ShortcutsError;
 use crate::matcher::Matcher;
-use crate::matchers::{CaseInsensitiveKeyMatcher, CaseSensitiveKeyMatcher, CodeMatcher, MacroMatcher};
+use crate::matchers::{
+    CaseInsensitiveKeyMatcher, CaseSensitiveKeyMatcher, CodeMatcher, MacroMatcher,
+};
 use crate::registry::MacroRegistry;
 use crate::shortcut::Shortcut;
 
@@ -60,12 +62,7 @@ pub fn alias(
 }
 
 /// Case-sensitive key macro.
-pub fn key_macro(
-    registry: &dyn MacroRegistry,
-    pattern: &str,
-    key: &str,
-    label: &str,
-) {
+pub fn key_macro(registry: &dyn MacroRegistry, pattern: &str, key: &str, label: &str) {
     macro_register(
         registry,
         pattern,
@@ -75,12 +72,7 @@ pub fn key_macro(
 }
 
 /// Case-insensitive key macro.
-pub fn key_macro_ins(
-    registry: &dyn MacroRegistry,
-    pattern: &str,
-    key: &str,
-    label: &str,
-) {
+pub fn key_macro_ins(registry: &dyn MacroRegistry, pattern: &str, key: &str, label: &str) {
     macro_register(
         registry,
         pattern,
@@ -90,11 +82,6 @@ pub fn key_macro_ins(
 }
 
 /// Physical `code` macro.
-pub fn code_macro(
-    registry: &dyn MacroRegistry,
-    pattern: &str,
-    code: &str,
-    label: &str,
-) {
+pub fn code_macro(registry: &dyn MacroRegistry, pattern: &str, code: &str, label: &str) {
     macro_register(registry, pattern, Box::new(CodeMatcher::new(code)), label);
 }

@@ -65,7 +65,9 @@ impl Default for MacroRegistryImpl {
 
 impl MacroRegistry for MacroRegistryImpl {
     fn register(&self, pattern: &str, matcher: Box<dyn Matcher>) {
-        self.patterns.borrow_mut().insert(pattern.to_string(), matcher);
+        self.patterns
+            .borrow_mut()
+            .insert(pattern.to_string(), matcher);
     }
 
     fn exists(&self, pattern: &str) -> bool {

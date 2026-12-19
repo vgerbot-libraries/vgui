@@ -5,11 +5,9 @@
 //! modern web values (see `crates/vgui/src/event.rs`). Numeric `keyCode`
 //! matchers are replaced by `key`/`code` matchers.
 
-use crate::matchers::{
-    CaseInsensitiveKeyMatcher, MacroMatcher, ModifierMatcher, OrMatcher,
-};
-use crate::matcher::ModifierKind;
 use crate::macro_api::{alias, key_macro, key_macro_ins};
+use crate::matcher::ModifierKind;
+use crate::matchers::{CaseInsensitiveKeyMatcher, MacroMatcher, ModifierMatcher, OrMatcher};
 use crate::registry::MacroRegistry;
 
 /// Register the built-in token→matcher table against `registry`.

@@ -1,7 +1,7 @@
 //! Concrete matchers: keys, codes, modifiers, and combinators.
 
 use crate::event::ShortcutKeyboardEvent;
-use crate::matcher::{ModifierKind, Matcher};
+use crate::matcher::{Matcher, ModifierKind};
 
 /// Matches the web `key` value, optionally case-sensitive.
 #[derive(Clone, Debug)]
@@ -88,9 +88,7 @@ pub struct CodeMatcher {
 
 impl CodeMatcher {
     pub fn new(code: impl Into<String>) -> Self {
-        Self {
-            code: code.into(),
-        }
+        Self { code: code.into() }
     }
 }
 
