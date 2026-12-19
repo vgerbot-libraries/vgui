@@ -1,30 +1,32 @@
 ---
-title: Drawer（抽屉）
-description: 在固定宽度的侧边栏色面板中显示受控模态内容。
+title: Drawer
+description: 在窗口任意边缘显示受控模态内容。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`drawer` 模块导出 `Drawer` 组件，它构建于框架模态对话框之上。
+`drawer` 模块提供 `drawer`、`drawer_side`、`DrawerSide`，以及头部、标题、描述、内容区和底部操作区布局组件。
 
 <LiveRustExample example="drawer" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控模态抽屉" />
 
 ## API
 
-`Drawer` 是生成的 PascalCase 组件，没有 `Default`，所有字段均为必填。
-
-| 字段 | 类型与行为 |
+| 构造函数或组件 | 行为 |
 | --- | --- |
-| `open` | `bool`，控制是否挂载模态抽屉。 |
-| `on_close` | `Box<dyn Fn(&mut App)>`，Escape 或背景请求关闭时调用。 |
-| `children` | `Vec<AnyElement>`，渲染在 280 px 宽的面板内。 |
+| `drawer(open, on_close, children)` / `<Drawer>` | 右侧抽屉；所有字段均需提供。 |
+| `drawer_side(open, on_close, side, children)` | 选择 `DrawerSide::{Left, Right, Top, Bottom}`。 |
+| `drawer_header(children)` / `<DrawerHeader>` | 纵向头部组合。 |
+| `drawer_title(children)` / `<DrawerTitle>` | 醒目标题文本。 |
+| `drawer_description(children)` / `<DrawerDescription>` | 柔和的辅助描述。 |
+| `drawer_body(children)` / `<DrawerBody>` | 可伸缩内容区域。 |
+| `drawer_footer(children)` / `<DrawerFooter>` | 带顶部边框的右对齐操作行。 |
 
-可直接在 `children` 中组合标题、正文、按钮和其他控件。关闭按钮需要自行更新所属的 `open` 状态。
+`on_close` 类型为 `Box<dyn Fn(&mut App)>`，受控 `open` 值是唯一显示状态来源。关闭按钮需要由应用自行更新状态。
 
 ## 行为与限制
 
-Escape 和外部鼠标按下会调用 `on_close`；焦点进入、循环、恢复以及背景输入遮挡均继承自模态对话框。面板宽 280 px、高度铺满，并使用 sidebar 颜色和内边距。
+Escape 和外部按下鼠标会调用 `on_close`；焦点进入、焦点陷阱、焦点恢复和背景输入屏蔽继承自模态对话框。左右抽屉宽 280 px、占满高度；上下抽屉宽 100%、高 320 px。表面使用 sidebar 颜色、边框、圆角和 16 px 内边距。
 
-没有侧边方向选项、滑入动画、滑动手势、响应式宽度、头部/底部辅助组件或自动关闭按钮。受控的 `open` 值始终是唯一状态来源。
+不提供滑动过渡、滑动手势、响应式宽度变化或自动关闭按钮。可将上述布局组件与应用自己的控件组合。
 
-[返回浮层与反馈分类](../)
+[返回浮层与反馈](../)

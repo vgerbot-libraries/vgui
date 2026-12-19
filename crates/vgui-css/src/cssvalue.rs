@@ -20,7 +20,9 @@ pub(crate) fn emit_css_value(tokens: &[TokenTree], span: Span) -> syn::Result<To
         return match &len.kind {
             LengthKind::Px | LengthKind::Rem => {
                 let inner = crate::value::emit_length(&len);
-                Ok(quote! { ::vgui::CssValue::AbsoluteLength(::core::convert::Into::<::gpui::AbsoluteLength>::into(#inner)) })
+                Ok(
+                    quote! { ::vgui::CssValue::AbsoluteLength(::core::convert::Into::<::gpui::AbsoluteLength>::into(#inner)) },
+                )
             }
             LengthKind::Percent => {
                 let inner = crate::value::emit_length(&len);

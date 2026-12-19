@@ -1,30 +1,32 @@
 ---
-title: Popover（弹出框）
-description: 在触发元素下方显示由应用控制的任意内容。
+title: Popover
+description: 显示具有受控可见性、定位和关闭行为的锚定内容。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`popover` 模块导出在触发元素下方显示受控内容的 `Popover` 组件。
+`popover` 模块提供 `popover`、`popover_with_options`、`popover_trigger` 和 `PopoverOptions`。受控形式由应用保存 `open` 和锚点；`popover_trigger` 自行管理打开状态。
 
-<LiveRustExample example="popover" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控锚定弹出框" />
+<LiveRustExample example="popover" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控锚定弹出层" />
 
 ## API
 
-`Popover` 没有 `Default`，必须提供全部三个字段。
-
-| 字段 | 类型与行为 |
+| 构造函数或字段 | 行为 |
 | --- | --- |
-| `open` | `bool`，控制是否显示浮动内容。 |
-| `anchor` | `NodeRef`，通过 `ref={anchor.clone()}` 绑定到触发器。 |
-| `children` | `Vec<AnyElement>`，渲染在带内边距的 popover 表面中。 |
+| `popover(open, anchor, children)` / `<Popover>` | 使用默认选项的受控弹出层。 |
+| `popover_with_options(open, anchor, options, children)` | 显式指定定位和关闭行为的受控弹出层。 |
+| `popover_trigger(trigger, content, options)` | 包装可切换弹出层的触发器；`content` 为 `Vec<AnyElement>`。 |
+| `PopoverOptions::placement` | `Placement::{BottomStart, BottomEnd, TopStart, TopEnd, LeftStart, RightStart}`。 |
+| `PopoverOptions::on_close` | 可选 `Rc<dyn Fn(&mut App)>`，由外部按下和 Escape 触发。 |
+| `PopoverOptions::close_on_escape` | 设置 `on_close` 后是否允许 Escape 关闭，默认 `true`。 |
+| `PopoverOptions::restore_focus` | Escape 关闭后把焦点还给锚点，默认 `true`。 |
 
-没有其他用于位置、宽度或关闭行为的属性或 builder 方法。
+请通过 `ref={anchor.clone()}` 将同一 `NodeRef` 绑定到触发器。触发器组合内部会自行绑定锚点。
 
 ## 行为与限制
 
-同一个 `NodeRef` 必须绑定到触发器。弹出层使用锚点上一帧边界定位到其下方，需要时向窗口内吸附并保留 8 px 边距；锚点边界尚不可用时回退到窗口原点。
+定位依据锚点已完成的布局边界，并在窗口内以 8 px 边距吸附。锚点边界尚不可用时，受控内容等待下一帧。外部关闭使用鼠标按下事件；Escape 不会安装模态焦点陷阱，也不会遮挡背景输入。
 
-`Popover` 不内置点击外部关闭、Escape 关闭、焦点陷阱或触发器点击行为。示例通过自己的按钮切换 `open`；其他关闭逻辑需由应用实现。
+受控形式不会自行切换显示。触发器形式通过点击切换，外部按下或 Escape 关闭时也会调用关闭回调。任意内容内部不提供预输入、方向键导航或除 Escape 焦点恢复之外的完整焦点管理。
 
-[返回浮层与反馈分类](../)
+[返回浮层与反馈](../)

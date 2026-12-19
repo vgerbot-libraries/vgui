@@ -112,23 +112,14 @@ mod tests {
     #[test]
     fn push_pop_stack() {
         let _g1 = __push_grid_areas(vec![vec!["a".to_string()]]);
-        assert_eq!(
-            __resolve_grid_area("a"),
-            Some((1, 2, 1, 2))
-        );
+        assert_eq!(__resolve_grid_area("a"), Some((1, 2, 1, 2)));
         {
             let _g2 = __push_grid_areas(vec![vec!["b".to_string()]]);
             // Inner grid shadows outer
             assert!(__resolve_grid_area("a").is_none());
-            assert_eq!(
-                __resolve_grid_area("b"),
-                Some((1, 2, 1, 2))
-            );
+            assert_eq!(__resolve_grid_area("b"), Some((1, 2, 1, 2)));
         }
         // After inner guard drops, outer is visible again
-        assert_eq!(
-            __resolve_grid_area("a"),
-            Some((1, 2, 1, 2))
-        );
+        assert_eq!(__resolve_grid_area("a"), Some((1, 2, 1, 2)));
     }
 }

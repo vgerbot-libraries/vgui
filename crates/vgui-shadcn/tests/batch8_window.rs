@@ -20,6 +20,7 @@ fn draw(cx: &mut VisualTestContext) {
     cx.update(|window, cx| {
         let _ = window.draw(cx);
     });
+    cx.run_until_parked();
 }
 
 fn click(cx: &mut VisualTestContext, x: f32, y: f32) {
@@ -112,7 +113,11 @@ fn table_selection_tracks_original_index_through_sort() {
 
     click(&mut cx, 40., 47.); // first visible body row = Alice
     draw(&mut cx);
-    assert_eq!(selected(), vec![1], "first visible ascending row is original 1");
+    assert_eq!(
+        selected(),
+        vec![1],
+        "first visible ascending row is original 1"
+    );
 
     click(&mut cx, 40., 77.); // second visible row = Bob
     draw(&mut cx);

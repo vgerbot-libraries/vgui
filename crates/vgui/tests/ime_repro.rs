@@ -57,6 +57,8 @@ impl ReproRoot {
                     maxlength: None,
                     list: None,
                     rows: None,
+                    aria: Default::default(),
+                    role: None,
                 },
                 cx,
             );
@@ -77,7 +79,11 @@ impl Focusable for ReproRoot {
 }
 
 impl Render for ReproRoot {
-    fn render(&mut self, _window: &mut Window, _cx: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+    fn render(
+        &mut self,
+        _window: &mut Window,
+        _cx: &mut gpui::Context<Self>,
+    ) -> impl gpui::IntoElement {
         gpui::div().size_full().child(self.input.clone())
     }
 }
@@ -144,7 +150,10 @@ fn ime_preedit_not_doubled() {
 
     gpui_app.run(launch);
 
-    let value = result.lock().clone().expect("IME sequence did not produce a value");
+    let value = result
+        .lock()
+        .clone()
+        .expect("IME sequence did not produce a value");
     assert_eq!(
         value, "你好",
         "IME sequence should produce \"你好\" without preedit doubling"

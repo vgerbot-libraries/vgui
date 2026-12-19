@@ -1,0 +1,51 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "キャンセル",
+      "Close": "閉じる",
+      "Search": "検索",
+      "NoData": "データがありません",
+      "Loading": "読み込み中…",
+      "Retry": "再試行",
+      "Remove": "削除",
+      "Save": "保存",
+      "Reset": "リセット",
+      "Previous": "前へ",
+      "Next": "次へ",
+      "Finish": "完了",
+      "Back": "戻る",
+      "JumpToLatest": "最新へ移動"
+    },
+    "Table": {
+      "NoData": "データがありません",
+      "Loading": "読み込み中…",
+      "Retry": "再試行",
+      "SelectAll": "すべて選択",
+      "ClearSelection": "選択を解除",
+      "SelectedRows": {
+        "other": "%{count} 行を選択中"
+      }
+    },
+    "Pagination": {
+      "previous": "前へ",
+      "next": "次へ"
+    },
+    "Questionnaire": {
+      "back": "前の質問",
+      "next": "次の質問",
+      "finish": "完了"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "最新のメッセージへ"
+    },
+    "Attachment": {
+      "Remove": "削除",
+      "Retry": "再試行"
+    },
+    "Dialog": {
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "save": "保存"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+---
+title: Multi Select
+description: 通过可删除标签、搜索、数量限制和异步选项元数据选择多个项目。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+从 `select` 模块使用 `ShadcnMultiSelectProps::new(items, values, on_change)` 和 `multi_select(props)`。
+
+<LiveRustExample example="multi_select" sourceFunction="fn multi_select()" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="最多选择两项的可搜索多选器" />
+
+## API
+
+| 构造函数或构建器 | 行为 |
+| --- | --- |
+| `SelectItem::new(label, value)` | 定义选项及其强类型值。 |
+| `ShadcnMultiSelectProps::new(items, values, on_change)` | 创建受控多选器；回调接收完整的新值列表。 |
+| `.placeholder(text)` | 没有选中值时显示的文本。 |
+| `.searchable(bool)`、`.search_placeholder(text)` | 启用选项过滤并配置搜索框文本。 |
+| `.max_selected(limit)` | 达到上限后阻止新增选择；仍可删除或取消已选项。 |
+| `.selected_items(items)` | 为当前选项页中不存在的选中值提供显示标签。 |
+| `.load_state(state)`、`.on_query_change(handler)`、`.query_debounce(duration)`、`.on_retry(handler)` | 接入异步选项加载、查询变化、防抖和重试。 |
+| `.render_chip(renderer)` | 自定义选中值标签的呈现。 |
+
+值类型必须实现 `Clone + PartialEq + 'static`。选择顺序遵循用户操作，选中值由调用方保存。
+
+## 行为与限制
+
+标签包含删除控件，更新值列表时不会打开弹出层。键盘导航、Escape 关闭、禁用选项、空/加载/错误状态和搜索复用选择器行为。`selected_items` 只提供显示元数据，不会把这些项目加入下拉列表。
+
+[返回操作与表单控件](../)

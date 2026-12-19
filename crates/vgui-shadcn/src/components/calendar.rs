@@ -97,6 +97,7 @@ pub(crate) fn calendar_styles() -> CalendarStyles {
                 }
             }
         }),
+        day_state: None,
     }
 }
 
@@ -109,5 +110,8 @@ pub fn calendar(selected: Option<(i32, u32, u32)>, on_select: OnSelect) -> AnyEl
         selected,
         on_select,
         styles: calendar_styles(),
+        constraints: Default::default(),
+        initial_month: None,
+        first_day_of_week: 0,
     })
 }

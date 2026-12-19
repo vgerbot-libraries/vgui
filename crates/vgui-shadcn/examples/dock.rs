@@ -19,23 +19,44 @@ fn panel(text: &'static str) -> AnyElement {
     .into_any_element()
 }
 
+fn initial_layout() -> DockLayout {
+    let files = DockNode::leaf(
+        "files",
+        vec![
+            DockPanelState::new("files", "files"),
+            DockPanelState::new("search", "search"),
+        ],
+    );
+    let inspector = DockNode::leaf(
+        "inspector",
+        vec![DockPanelState::new("inspector", "inspector")],
+    );
+    DockLayout::new(DockNode::horizontal("root", files, inspector, 0.65))
+}
+
 fn dock() -> impl gpui::IntoElement {
     apply_theme(false);
-    let files = DockNode::leaf(vec![
-        PanelView::new(
-            "Files",
-            Rc::new(|| panel("Project files\n  src/lib.rs\n  examples/dock.rs")),
-        ),
-        PanelView::new("Search", Rc::new(|| panel("Search results appear here."))),
-    ]);
-    let inspector = DockNode::leaf(vec![PanelView::new(
-        "Inspector",
-        Rc::new(|| panel("Panel properties and details.")),
-    )]);
-    let root = DockNode::split_horizontal(files, inspector, 0.65);
+    let controller = DockController::new(initial_layout());
+    let mut registry = DockPanelRegistry::new();
+    registry
+        .register("files", |_, _, _| {
+            PanelView::new(
+                "Files",
+                Rc::new(|| panel("Project files\n  src/lib.rs\n  examples/dock.rs")),
+            )
+        })
+        .register("search", |_, _, _| {
+            PanelView::new("Search", Rc::new(|| panel("Search results appear here.")))
+        })
+        .register("inspector", |_, _, _| {
+            PanelView::new(
+                "Inspector",
+                Rc::new(|| panel("Panel properties and details.")),
+            )
+        });
 
     view! {
-        <div>{vgui_shadcn::components::dock::dock(dock_area(root, 420.0, 260.0))}</div>
+        <div>{vgui_shadcn::components::dock::dock(dock_area(controller, registry, 420.0, 260.0))}</div>
     }
 }
 

@@ -56,7 +56,11 @@ fn diff_editor_toggle_flips_split_signal() {
         }
     });
     draw(&mut cx);
-    assert_eq!(signal.borrow().as_ref().unwrap().get(), false, "starts unified");
+    assert_eq!(
+        signal.borrow().as_ref().unwrap().get(),
+        false,
+        "starts unified"
+    );
 
     // Toggle is the 96px control at the right of the 400px header (y center 15).
     click(&mut cx, 344., 15.);
@@ -69,7 +73,11 @@ fn diff_editor_toggle_flips_split_signal() {
 
     click(&mut cx, 344., 15.);
     draw(&mut cx);
-    assert_eq!(signal.borrow().as_ref().unwrap().get(), false, "toggles back");
+    assert_eq!(
+        signal.borrow().as_ref().unwrap().get(),
+        false,
+        "toggles back"
+    );
 }
 
 #[test]

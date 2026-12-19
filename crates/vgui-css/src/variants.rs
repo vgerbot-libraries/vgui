@@ -67,7 +67,10 @@ fn parse_variants(input: TokenStream2) -> syn::Result<VariantDef> {
         }
         other => {
             let span = other.map(|t| t.span()).unwrap_or_else(Span::call_site);
-            return Err(syn::Error::new(span, "expected `{` body after component name"));
+            return Err(syn::Error::new(
+                span,
+                "expected `{` body after component name",
+            ));
         }
     };
     skip_trailing(&tokens, &mut i, &component)?;

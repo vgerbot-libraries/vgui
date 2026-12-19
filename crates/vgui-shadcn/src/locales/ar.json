@@ -1,0 +1,56 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "إلغاء",
+      "Close": "إغلاق",
+      "Search": "بحث",
+      "NoData": "لا توجد بيانات",
+      "Loading": "جارٍ التحميل…",
+      "Retry": "إعادة المحاولة",
+      "Remove": "إزالة",
+      "Save": "حفظ",
+      "Reset": "إعادة تعيين",
+      "Previous": "السابق",
+      "Next": "التالي",
+      "Finish": "إنهاء",
+      "Back": "رجوع",
+      "JumpToLatest": "الانتقال إلى الأحدث"
+    },
+    "Table": {
+      "NoData": "لا توجد بيانات",
+      "Loading": "جارٍ التحميل…",
+      "Retry": "إعادة المحاولة",
+      "SelectAll": "تحديد الكل",
+      "ClearSelection": "مسح التحديد",
+      "SelectedRows": {
+        "zero": "لم يتم تحديد أي صفوف",
+        "one": "تم تحديد صف واحد",
+        "two": "تم تحديد صفين",
+        "few": "تم تحديد %{count} صفوف",
+        "many": "تم تحديد %{count} صفًا",
+        "other": "تم تحديد %{count} صف"
+      }
+    },
+    "Pagination": {
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "Questionnaire": {
+      "back": "رجوع",
+      "next": "التالي",
+      "finish": "إنهاء"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "الانتقال إلى أحدث الرسائل"
+    },
+    "Attachment": {
+      "Remove": "إزالة",
+      "Retry": "إعادة المحاولة"
+    },
+    "Dialog": {
+      "cancel": "إلغاء",
+      "close": "إغلاق",
+      "save": "حفظ"
+    }
+  }
+}

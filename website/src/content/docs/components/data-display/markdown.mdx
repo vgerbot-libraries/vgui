@@ -5,7 +5,7 @@ description: Parse and render a supported subset of Markdown as styled native el
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `markdown` module exports `Markdown`, `markdown()`, and the parsed `Block` and `Span` types.
+The `markdown` module exports `Markdown`, `markdown()`, `MarkdownHandlers`, and the parsed `Block` and `Span` types.
 
 <LiveRustExample example="markdown" previewTitle="Rendered Markdown document subset" />
 
@@ -19,10 +19,10 @@ The `markdown` module exports `Markdown`, `markdown()`, and the parsed `Block` a
 | `.len()` / `.is_empty()` | Reports the number of top-level blocks or whether there are none. |
 | `.render()` | Renders the parsed document without reparsing it. |
 
-Supported blocks include `#` through `######` headings, paragraphs with hard line breaks, fenced code, bullet and numbered lists, blockquotes, and `---` thematic breaks. Inline parsing supports `**bold**`, `*italic*` or `_italic_`, `` `code` ``, and `[label](url)`.
+Supported blocks include ATX and setext headings, paragraphs with hard line breaks, fenced and indented code, ordered and unordered lists, nested lists, blockquotes, thematic breaks, tables, footnotes, task-list markers, and safe HTML handling. Inline parsing covers emphasis, strong emphasis, code spans, links, images, reference links, and Unicode source ranges. Fenced code retains its language tag for rendering and integrations.
 
-## Behavior and limitations
+## Links, images, and HTML
 
-Links are displayed as noninteractive `label <url>` text rather than opened as hyperlinks. Images, tables, HTML, task-list checkboxes, and syntax highlighting are not supported. The language tag on a fenced block is ignored. This is a small CommonMark subset, not a full Markdown or MDX renderer.
+Links remain text unless `Markdown::on_link_activate` supplies an application handler; the component never opens a browser itself. Images show their alt text and an unavailable marker because no network image loader is assumed. HTML is parsed into a safe text representation rather than executed as active markup. This is a Markdown renderer, not an MDX runtime or arbitrary HTML/CSS browser.
 
 [Back to Data Display](../)

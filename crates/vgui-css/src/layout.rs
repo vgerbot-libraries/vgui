@@ -49,7 +49,9 @@ pub(crate) fn emit(
         "overflow" => {
             let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
             let v = emit_overflow(&kw, span)?;
-            Ok(Some(quote! { s.overflow.x = Some(#v); s.overflow.y = Some(#v); }))
+            Ok(Some(
+                quote! { s.overflow.x = Some(#v); s.overflow.y = Some(#v); },
+            ))
         }
         "overflow-x" => {
             let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
@@ -164,23 +166,29 @@ pub(crate) fn emit(
             let n = n as u16;
             Ok(Some(quote! { s.grid_rows = Some(#n); }))
         }
-"scrollbar-width" => {
-    let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
-    let v = match kw.as_str() {
-        "thin" => quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(4.))) },
-        "none" => quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(0.))) },
-        "auto" | _ => quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(12.))) },
-    };
-    Ok(Some(quote! { s.scrollbar_width = #v; }))
-}
-"grid-column" => Ok(Some(emit_grid_span(tokens, "column", span)?)),
-"grid-column-start" => Ok(Some(emit_grid_line(tokens, "column", "start", span)?)),
-"grid-column-end" => Ok(Some(emit_grid_line(tokens, "column", "end", span)?)),
-"grid-row" => Ok(Some(emit_grid_span(tokens, "row", span)?)),
-"grid-row-start" => Ok(Some(emit_grid_line(tokens, "row", "start", span)?)),
-"grid-row-end" => Ok(Some(emit_grid_line(tokens, "row", "end", span)?)),
-"grid-template-areas" => Ok(Some(emit_grid_template_areas(tokens, span)?)),
-"grid-area" => Ok(Some(emit_grid_area(tokens, span)?)),
+        "scrollbar-width" => {
+            let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
+            let v = match kw.as_str() {
+                "thin" => {
+                    quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(4.))) }
+                }
+                "none" => {
+                    quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(0.))) }
+                }
+                "auto" | _ => {
+                    quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(12.))) }
+                }
+            };
+            Ok(Some(quote! { s.scrollbar_width = #v; }))
+        }
+        "grid-column" => Ok(Some(emit_grid_span(tokens, "column", span)?)),
+        "grid-column-start" => Ok(Some(emit_grid_line(tokens, "column", "start", span)?)),
+        "grid-column-end" => Ok(Some(emit_grid_line(tokens, "column", "end", span)?)),
+        "grid-row" => Ok(Some(emit_grid_span(tokens, "row", span)?)),
+        "grid-row-start" => Ok(Some(emit_grid_line(tokens, "row", "start", span)?)),
+        "grid-row-end" => Ok(Some(emit_grid_line(tokens, "row", "end", span)?)),
+        "grid-template-areas" => Ok(Some(emit_grid_template_areas(tokens, span)?)),
+        "grid-area" => Ok(Some(emit_grid_area(tokens, span)?)),
         _ => Ok(None),
     }
 }
@@ -265,12 +273,18 @@ fn emit_grid_span(tokens: &[TokenTree], axis: &str, span: Span) -> syn::Result<T
             let p = &parts[0];
             if let Some(kw) = keyword(p) {
                 if kw == "auto" {
-                    (quote! { ::gpui::GridPlacement::Auto }, quote! { ::gpui::GridPlacement::Auto })
+                    (
+                        quote! { ::gpui::GridPlacement::Auto },
+                        quote! { ::gpui::GridPlacement::Auto },
+                    )
                 } else {
                     return Err(unsupported("grid span", p, span));
                 }
             } else if let Some(n) = parse_number(&p[0]) {
-                (quote! { ::gpui::GridPlacement::Line(#n as i16) }, quote! { ::gpui::GridPlacement::Auto })
+                (
+                    quote! { ::gpui::GridPlacement::Line(#n as i16) },
+                    quote! { ::gpui::GridPlacement::Auto },
+                )
             } else {
                 return Err(unsupported("grid span", p, span));
             }
@@ -289,7 +303,12 @@ fn emit_grid_span(tokens: &[TokenTree], axis: &str, span: Span) -> syn::Result<T
 }
 
 /// Parse `grid-column-start` / `grid-row-start` etc.
-fn emit_grid_line(tokens: &[TokenTree], axis: &str, end: &str, span: Span) -> syn::Result<TokenStream2> {
+fn emit_grid_line(
+    tokens: &[TokenTree],
+    axis: &str,
+    end: &str,
+    span: Span,
+) -> syn::Result<TokenStream2> {
     let p = if let Some(kw) = keyword(tokens) {
         if kw == "auto" {
             quote! { ::gpui::GridPlacement::Auto }
@@ -338,10 +357,7 @@ fn emit_grid_template_areas(tokens: &[TokenTree], span: Span) -> syn::Result<Tok
             let s = lit.to_string();
             // Remove surrounding quotes
             let s = s.trim_matches('\"');
-            let cells: Vec<String> = s
-                .split_whitespace()
-                .map(|c| c.to_string())
-                .collect();
+            let cells: Vec<String> = s.split_whitespace().map(|c| c.to_string()).collect();
             if cells.is_empty() {
                 return Err(syn::Error::new(
                     span,
@@ -479,7 +495,9 @@ pub(crate) fn emit_var(
     use crate::value::opt_default;
     let name_lit = name;
     // Helper: resolve default tokens to a keyword SharedString literal.
-    let kw_default = |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
+    let kw_default = |tokens: Option<&[TokenTree]>,
+                      prop: &str|
+     -> syn::Result<Option<TokenStream2>> {
         match tokens {
             None => Ok(None),
             Some(t) => {
@@ -496,15 +514,16 @@ pub(crate) fn emit_var(
         }
     };
     // Helper: resolve default tokens to a number.
-    let num_default = |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
-        match tokens {
-            None => Ok(None),
-            Some(t) => {
-                let n = number_value(t, prop, span)?;
-                Ok(Some(quote! { #n as f32 }))
+    let num_default =
+        |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
+            match tokens {
+                None => Ok(None),
+                Some(t) => {
+                    let n = number_value(t, prop, span)?;
+                    Ok(Some(quote! { #n as f32 }))
+                }
             }
-        }
-    };
+        };
     match prop {
         "display" | "visibility" | "overflow" | "overflow-x" | "overflow-y" | "position"
         | "flex-direction" | "flex-wrap" | "justify-content" | "align-items" | "align-self"
@@ -536,13 +555,24 @@ pub(crate) fn emit_var(
                         s.overflow.y = Some(__v);
                     }
                 }
-                "overflow-x" => quote! { s.overflow.x = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); },
-                "overflow-y" => quote! { s.overflow.y = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); },
-                "box-shadow" => quote! { s.box_shadow = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); },
-                "scrollbar-width" => quote! { s.scrollbar_width = ::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str()); },
-                "align-self" => quote! { s.align_self = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); },
+                "overflow-x" => {
+                    quote! { s.overflow.x = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); }
+                }
+                "overflow-y" => {
+                    quote! { s.overflow.y = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); }
+                }
+                "box-shadow" => {
+                    quote! { s.box_shadow = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); }
+                }
+                "scrollbar-width" => {
+                    quote! { s.scrollbar_width = ::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str()); }
+                }
+                "align-self" => {
+                    quote! { s.align_self = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); }
+                }
                 _ => {
-                    let field_ident = proc_macro2::Ident::new(prop.replace('-', "_").as_str(), span);
+                    let field_ident =
+                        proc_macro2::Ident::new(prop.replace('-', "_").as_str(), span);
                     quote! { s.#field_ident = Some(::vgui::#resolver_ident(::vgui::__var_keyword(#name_lit, #default).as_str())); }
                 }
             };
@@ -552,10 +582,18 @@ pub(crate) fn emit_var(
             let default = num_default(default_tokens, prop)?;
             let default = opt_default(default);
             match prop {
-                "flex-grow" => Ok(Some(quote! { s.flex_grow = Some(::vgui::__var_number(#name_lit, #default)); })),
-                "flex-shrink" => Ok(Some(quote! { s.flex_shrink = Some(::vgui::__var_number(#name_lit, #default)); })),
-                "grid-template-columns" => Ok(Some(quote! { s.grid_cols = Some(::vgui::__var_number(#name_lit, #default) as u16); })),
-                "grid-template-rows" => Ok(Some(quote! { s.grid_rows = Some(::vgui::__var_number(#name_lit, #default) as u16); })),
+                "flex-grow" => Ok(Some(
+                    quote! { s.flex_grow = Some(::vgui::__var_number(#name_lit, #default)); },
+                )),
+                "flex-shrink" => Ok(Some(
+                    quote! { s.flex_shrink = Some(::vgui::__var_number(#name_lit, #default)); },
+                )),
+                "grid-template-columns" => Ok(Some(
+                    quote! { s.grid_cols = Some(::vgui::__var_number(#name_lit, #default) as u16); },
+                )),
+                "grid-template-rows" => Ok(Some(
+                    quote! { s.grid_rows = Some(::vgui::__var_number(#name_lit, #default) as u16); },
+                )),
                 _ => unreachable!(),
             }
         }
@@ -568,7 +606,9 @@ pub(crate) fn emit_var(
                 }
             };
             let default = opt_default(default);
-            Ok(Some(quote! { s.flex_basis = Some(::vgui::__var_length(#name_lit, #default)); }))
+            Ok(Some(
+                quote! { s.flex_basis = Some(::vgui::__var_length(#name_lit, #default)); },
+            ))
         }
         "gap" => {
             let default = match default_tokens {
@@ -594,7 +634,9 @@ pub(crate) fn emit_var(
                 }
             };
             let default = opt_default(default);
-            Ok(Some(quote! { s.gap.height = Some(::vgui::__var_definite(#name_lit, #default)); }))
+            Ok(Some(
+                quote! { s.gap.height = Some(::vgui::__var_definite(#name_lit, #default)); },
+            ))
         }
         "column-gap" => {
             let default = match default_tokens {
@@ -605,7 +647,9 @@ pub(crate) fn emit_var(
                 }
             };
             let default = opt_default(default);
-            Ok(Some(quote! { s.gap.width = Some(::vgui::__var_definite(#name_lit, #default)); }))
+            Ok(Some(
+                quote! { s.gap.width = Some(::vgui::__var_definite(#name_lit, #default)); },
+            ))
         }
         _ => Ok(None),
     }

@@ -7,8 +7,9 @@ pub fn skeleton(width: f32, height: f32) -> impl gpui::IntoElement {
         background: var(--muted);
         border-radius: var(--radius);
     };
+    let base = style;
     style = vgui::Css::new(move |refinement| {
-        *refinement = style.refine(std::mem::take(refinement));
+        *refinement = base.clone().refine(std::mem::take(refinement));
         refinement.size.width = Some(gpui::Length::from(gpui::px(width)));
         refinement.size.height = Some(gpui::Length::from(gpui::px(height)));
     });

@@ -1,10 +1,12 @@
 //! Bundled vector icon set.
 //!
-//! Real SVG files live in `assets/icons/` (ISC-licensed Lucide icons — see
-//! `assets/icons/LICENSE`). `build.rs` embeds each file's bytes into
-//! [`icon_bytes`]; [`icon`] renders them through gpui's native SVG renderer,
-//! so the drawn output is the actual vector path, not a text glyph or stub.
-//!
+//! Real SVG files live in `assets/icons/`. Lucide icons are ISC-licensed with
+//! Feather-derived MIT attribution in `assets/icons/LICENSE` and
+//! `assets/icons/LICENSE-LUCIDE`; Zed-derived icons are identified in
+//! `assets/icons/zed-icons.txt` with attribution in `assets/icons/ZED-NOTICE.txt`.
+//! `build.rs` embeds each file's bytes into [`icon_bytes`]; [`icon`] renders
+//! them through gpui's native SVG renderer, so the drawn output is the actual
+//! vector path, not a text glyph or stub.
 //! ```ignore
 //! use vgui_shadcn::prelude::*;
 //! let search = icon("search").size_px(16.);
@@ -94,25 +96,37 @@ impl IntoElement for Icon {
 mod tests {
     use super::*;
 
-    #[test]
-    fn bundles_a_large_real_set() {
-        assert!(
-            icon_count() >= 100,
-            "expected >=100 bundled icons, got {}",
-            icon_count()
-        );
+    fn bundled_svg_file_count() -> usize {
+        let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let icons_dir = manifest_dir.join("assets/icons");
+        let mut names = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(&icons_dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|extension| extension.to_str()) != Some("svg") {
+                continue;
+            }
+            let stem = path.file_stem().unwrap().to_str().unwrap();
+            assert!(
+                names.insert(stem.replace('-', "_")),
+                "duplicate normalized SVG name for {stem}"
+            );
+        }
+        names.len()
     }
 
     #[test]
-    fn registry_returns_svg_bytes() {
-        for name in ["bell", "check", "chevron_right", "close", "star"] {
+    fn registry_matches_every_deduplicated_svg_file() {
+        assert_eq!(icon_count(), bundled_svg_file_count());
+        assert!(icon_count() >= 1_800);
+        for name in ICON_NAMES {
             let bytes = icon_bytes(name).unwrap_or_else(|| panic!("missing {name}"));
             assert!(bytes.starts_with(b"<svg"), "{name} is not an SVG document");
-            assert!(bytes.windows(6).any(|w| w == b"</svg>"), "{name} not closed");
+            assert!(
+                bytes.windows(6).any(|window| window == b"</svg>"),
+                "{name} is not closed"
+            );
             assert!(has_icon(name));
         }
-        assert_eq!(icon_bytes("does-not-exist"), None);
-        assert!(!has_icon("does-not-exist"));
     }
 
     #[test]
@@ -120,7 +134,28 @@ mod tests {
         let mut sorted = ICON_NAMES.to_vec();
         sorted.sort_unstable();
         assert_eq!(sorted.as_slice(), ICON_NAMES);
-        let unique = sorted.iter().collect::<std::collections::HashSet<_>>().len();
+        let unique = sorted
+            .iter()
+            .collect::<std::collections::HashSet<_>>()
+            .len();
         assert_eq!(unique, ICON_NAMES.len());
+    }
+
+    #[test]
+    fn compatibility_aliases_and_unknown_names_behave_safely() {
+        for (alias, canonical) in [
+            ("alert_circle", "circle_alert"),
+            ("alert_triangle", "triangle_alert"),
+            ("check_circle", "circle_check_big"),
+            ("loader_2", "loader_circle"),
+            ("more_horizontal", "ellipsis"),
+        ] {
+            assert!(icon_bytes(alias).is_some(), "missing alias {alias}");
+            assert_eq!(icon_bytes(alias), icon_bytes(canonical), "{alias}");
+        }
+        assert!(icon_bytes("x_circle").is_some());
+        assert_eq!(icon_bytes("does-not-exist"), None);
+        assert!(!has_icon("does-not-exist"));
+        let _unknown: AnyElement = icon("does-not-exist").into_any_element();
     }
 }

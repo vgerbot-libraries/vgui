@@ -1,42 +1,58 @@
 //! Validation-aware form and field wrappers.
-//!
-//! [`form`] creates a [`FormController`], provides it to descendants through
-//! context during construction, and exposes [`form_submit_button`] which runs
-//! every registered validator and only then invokes the submit callback.
-//! [`form_field`] registers a validator against the controller and shows
-//! inline error text. [`validate_form`] imperatively validates the active
-//! form. Built-in validators ([`required`], [`min_len`], [`max_len`],
-//! [`email`], [`pattern`]) cover the common cases.
 
 use std::rc::Rc;
 
 use gpui::{App, Div};
 use vgui::prelude::*;
 use vgui_base::components::form::{
-    form as base_form, form_field as base_form_field,
-    form_submit_button as base_form_submit_button, FormFieldProps, FormFieldStyles,
-    FormSubmitProps,
+    form as base_form, form_field as base_form_field, form_reset_button as base_form_reset_button,
+    form_submit_button as base_form_submit_button, FormFieldProps, FormFieldStyles, FormProps,
+    FormResetProps, FormSubmitProps, ResetHandler, SubmitHandler,
 };
 
 pub use vgui_base::components::form::{
-    email, max_len, min_len, pattern, required, validate_form, FormController, Validator,
+    email, max_len, min_len, pattern, required, reset_form_errors, use_form, validate_form,
+    FormController, Validator,
 };
 
-/// A validation form. `on_submit` runs only when every field is valid, when
-/// the form is submitted via [`form_submit_button`] (or the Enter key on a
-/// single-line input). Build the [`form_field`]s and a submit button inside
-/// `content`.
+/// A validation form. The latest submit callback is retained across renders.
 pub fn form(on_submit: Rc<dyn Fn(&mut App)>, content: impl Fn() -> Div + 'static) -> Div {
     base_form(on_submit, content)
 }
 
-/// One labelled, validated field. `control` is the input element; `value` is
-/// the current text the validator inspects. Shows inline error text below.
+/// A validation form with a reset callback. Reset clears field errors and
+/// then notifies the host to restore its controlled values.
+pub fn form_with_options(
+    on_submit: SubmitHandler,
+    on_reset: Option<ResetHandler>,
+    content: impl Fn() -> Div + 'static,
+) -> Div {
+    vgui_base::components::form::form_with_options(
+        FormProps {
+            on_submit,
+            on_reset,
+        },
+        content,
+    )
+}
+
+/// One labelled, validated field.
 pub fn form_field(
     label: impl Into<String>,
     control: gpui::AnyElement,
     value: String,
     validate: Rc<dyn Fn(&str) -> Option<String>>,
+) -> gpui::AnyElement {
+    form_field_with_id(label, control, value, validate, None)
+}
+
+/// A form field with an optional stable host identity for dynamic rows.
+pub fn form_field_with_id(
+    label: impl Into<String>,
+    control: gpui::AnyElement,
+    value: String,
+    validate: Rc<dyn Fn(&str) -> Option<String>>,
+    id: Option<String>,
 ) -> gpui::AnyElement {
     base_form_field(FormFieldProps {
         label: label.into(),
@@ -62,9 +78,7 @@ pub fn form_field(
     })
 }
 
-/// A button that validates the enclosing [`form`] and submits when valid.
-/// Must be constructed inside `form`'s content (it snapshots the controller
-/// through context).
+/// A button that validates the enclosing form and submits when valid.
 pub fn form_submit_button(label: impl Into<String>) -> gpui::AnyElement {
     base_form_submit_button(FormSubmitProps {
         label: label.into(),
@@ -80,6 +94,29 @@ pub fn form_submit_button(label: impl Into<String>) -> gpui::AnyElement {
             font-size: 13px;
             text-align: center;
             border-width: 0px;
+        },
+    })
+}
+
+/// A reset button that clears validation errors and invokes the form's reset
+/// callback. Hosts remain responsible for resetting controlled values.
+pub fn form_reset_button(label: impl Into<String>) -> gpui::AnyElement {
+    base_form_reset_button(FormResetProps {
+        label: label.into(),
+        style: css! {
+            background: var(--background);
+            color: var(--foreground);
+            border-width: 1px;
+            border-style: solid;
+            border-color: var(--border);
+            border-radius: var(--radius);
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 7px;
+            padding-bottom: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: center;
         },
     })
 }

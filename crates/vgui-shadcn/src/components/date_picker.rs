@@ -59,5 +59,6 @@ pub fn date_picker(
         placeholder: "Pick a date".to_string(),
         styles,
         calendar_styles: calendar_styles(),
+        options: Default::default(),
     })
 }

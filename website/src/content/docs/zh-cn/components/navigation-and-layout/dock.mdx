@@ -1,11 +1,11 @@
 ---
 title: Dock
-description: 构建固定尺寸的标签面板和可拖拽的嵌套分栏布局。
+description: 构建支持标签、分栏、边缘停靠和缩放的持久化多实例工作台。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`dock` 导出 `dock`、`dock_area`、`DockNode`、`PanelView` 及相关区域类型。
+`dock` 将持久化面板实例与临时视图状态分开。`PanelState { id, name, info }` 保存稳定实例 ID、注册表类型键和面板自有 JSON；`PanelView` 是工厂产物，包含标题、内容和是否可关闭。
 
 <LiveRustExample example="dock" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="带可拖拽垂直分隔条的标签停靠面板" />
 
@@ -13,15 +13,22 @@ import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
 | 构造函数或方法 | 签名与行为 |
 | --- | --- |
-| `PanelView::new(title, body)` | 接收 `impl Into<String>` 和 `Rc<dyn Fn() -> AnyElement>`，返回 `Rc<PanelView>`。 |
-| `DockNode::leaf(panels)` | 从 `Vec<Rc<PanelView>>` 创建标签叶节点，初始选中索引 0。 |
-| `DockNode::split_horizontal(left, right, ratio)` | 左右分栏；`ratio` 是第一侧的初始占比。 |
-| `DockNode::split_vertical(top, bottom, ratio)` | 上下分栏，占比含义相同。 |
-| `dock_area(root, width, height)` | 描述固定像素区域；`root` 为 `Rc<DockNode>`。 |
-| `dock(area)` | 返回可交互的 `AnyElement`。 |
+| `DockNode::leaf(id, panels)` | 创建带稳定节点 ID 和面板实例 ID 的标签叶节点。 |
+| `DockNode::horizontal(id, first, second, ratio)` | 左右分栏；`ratio` 是第一侧的占比。 |
+| `DockNode::vertical(id, first, second, ratio)` | 上下分栏，占比含义相同。 |
+| `DockLayout::new(center)` | 创建布局，左、右、底三个边缘区域默认关闭。 |
+| `DockController::new(layout)` | 在当前 `VguiRoot` 渲染作用域创建响应式运行时；由后续帧使用的应用状态保存并克隆。 |
+| `DockPanelRegistry::register(name, factory)` | 将持久化类型键映射到工厂；工厂接收 `PanelBuildContext { id, name, info }` 并返回 `Rc<PanelView>`。 |
+| `PanelView::new(title, body)` | 创建可关闭的工厂产物；`.closable(false)` 隐藏关闭按钮。 |
+| `dock_area(controller, registry, width, height)` | 描述固定像素停靠区域；`.on_change(handler)` 接收每次已提交的文档修改，`.on_detach_request(handler)` 处理分离请求。 |
+| `dock(area)` | 返回可交互的停靠组件。 |
+
+`DockLayout` 与 `DockNode` 可通过 `to_json_string`、`to_json_pretty_string` 和 `from_json_str` 序列化。存储位置由应用决定，组件不访问文件或浏览器存储。使用 `controller.snapshot()` 读取当前文档，使用 `set_layout(layout, cx)` 替换文档。
 
 ## 行为与限制
 
-每个叶节点在内部保存活动标签，每个分栏在重绘后保留拖拽得到的比例。比例钳制在 0.1–0.9，分隔条命中区域为 6 px。树结构、初始标签和初始比例由传入描述符决定；示例在稳定渲染范围内构造该结构。组件不支持停靠、分离、关闭面板、溢出菜单或布局持久化。宽度和高度使用显式像素，而不是响应式测量。
+标签支持点击激活，以及 Left/Right、Home/End、Delete 关闭、Alt+Left/Right 重排。可将标签拖到其他标签条或内容放置区，完成重排、合并或拆分；不同 Dock 实例之间的拖放会被拒绝。分隔条支持指针拖动和方向键，Shift 使用较大步长，Home/End 到达边界。F6 在叶节点间移动焦点，Ctrl+Alt+Left/Right 将活动面板移到相邻叶节点。
+
+左、右、底 `EdgeDock` 区域由 `open`、`size` 和 `root` 配置。边缘轨道可重新打开区域；关闭空边缘只会折叠视图，不产生文档修改事件。双击标签或调用 `toggle_zoom` 可临时缩放叶节点。未注册的类型仍保留标签，内容显示 `Unavailable: {name}`，只有用户显式关闭才会移除。分离操作通过 `on_detach_request` 交给应用处理，组件不会创建操作系统窗口。宽度和高度使用显式像素，而不是响应式测量。
 
 [返回导航与布局](../)

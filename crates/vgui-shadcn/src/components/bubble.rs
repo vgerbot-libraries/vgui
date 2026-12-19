@@ -9,7 +9,7 @@ use vgui_base::components::bubble::{
     MessageScrollerProps,
 };
 
-pub use vgui_base::components::bubble::{BubbleSide, Message};
+pub use vgui_base::components::bubble::{BubbleSide, ChatMessage};
 
 fn bubble_styles() -> BubbleStyles {
     BubbleStyles {
@@ -54,16 +54,21 @@ fn bubble_styles() -> BubbleStyles {
     }
 }
 
-/// Render a single chat [`Message`] as a bubble.
-pub fn bubble(message: Message) -> AnyElement {
+/// Render a single [`ChatMessage`] as a bubble.
+pub fn bubble(message: ChatMessage) -> AnyElement {
     base_bubble(BubbleProps {
         message,
         styles: bubble_styles(),
     })
 }
 
-/// A scrolling transcript of [`Message`]s, newest last.
-pub fn message_scroller(messages: Vec<Message>) -> AnyElement {
+/// A scrolling transcript of [`ChatMessage`]s, newest last.
+pub fn message_scroller(messages: Vec<ChatMessage>) -> AnyElement {
+    chat_transcript(messages)
+}
+
+/// Render the simple chat transcript, newest last.
+pub fn chat_transcript(messages: Vec<ChatMessage>) -> AnyElement {
     base_message_scroller(MessageScrollerProps {
         messages,
         bubble: bubble_styles(),

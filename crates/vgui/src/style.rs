@@ -1,11 +1,12 @@
+#[derive(Clone)]
 pub struct Css {
-    apply: Box<dyn FnOnce(&mut gpui::StyleRefinement) + 'static>,
+    apply: std::rc::Rc<dyn Fn(&mut gpui::StyleRefinement) + 'static>,
 }
 
 impl Css {
-    pub fn new(apply: impl FnOnce(&mut gpui::StyleRefinement) + 'static) -> Self {
+    pub fn new(apply: impl Fn(&mut gpui::StyleRefinement) + 'static) -> Self {
         Self {
-            apply: Box::new(apply),
+            apply: std::rc::Rc::new(apply),
         }
     }
 
@@ -74,9 +75,7 @@ pub struct TwClass {
 
 impl TwClass {
     pub fn new() -> Self {
-        Self {
-            parts: Vec::new(),
-        }
+        Self { parts: Vec::new() }
     }
 
     /// Append a class source. Accepts `&str`, `String`, `Option<&str>`,

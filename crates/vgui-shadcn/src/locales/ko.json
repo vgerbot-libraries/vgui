@@ -1,0 +1,51 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "취소",
+      "Close": "닫기",
+      "Search": "검색",
+      "NoData": "데이터가 없습니다",
+      "Loading": "불러오는 중…",
+      "Retry": "다시 시도",
+      "Remove": "제거",
+      "Save": "저장",
+      "Reset": "재설정",
+      "Previous": "이전",
+      "Next": "다음",
+      "Finish": "완료",
+      "Back": "뒤로",
+      "JumpToLatest": "최신으로 이동"
+    },
+    "Table": {
+      "NoData": "데이터가 없습니다",
+      "Loading": "불러오는 중…",
+      "Retry": "다시 시도",
+      "SelectAll": "모두 선택",
+      "ClearSelection": "선택 해제",
+      "SelectedRows": {
+        "other": "%{count}개 행 선택됨"
+      }
+    },
+    "Pagination": {
+      "previous": "이전",
+      "next": "다음"
+    },
+    "Questionnaire": {
+      "back": "이전 질문",
+      "next": "다음 질문",
+      "finish": "완료"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "최신 메시지로 이동"
+    },
+    "Attachment": {
+      "Remove": "제거",
+      "Retry": "다시 시도"
+    },
+    "Dialog": {
+      "cancel": "취소",
+      "close": "닫기",
+      "save": "저장"
+    }
+  }
+}

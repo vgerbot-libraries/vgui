@@ -6,6 +6,7 @@
 //! the shadcn color/typography/geometry slots.
 
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{
     px, AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, Refineable, SharedString,
@@ -13,15 +14,18 @@ use gpui::{
 };
 use vgui::{css, Css};
 use vgui_base::components::select::{
-    select as base_select, ChangeHandler, DismissHandler, SelectItem as BaseSelectItem,
-    SelectProps as BaseSelectProps, SelectStyles as BaseSelectStyles,
+    multi_select as base_multi_select, ChangeHandler, ChipRenderer, DismissHandler,
+    QueryChangeHandler as BaseQueryChangeHandler, RetryHandler as BaseRetryHandler,
+    SelectItem as BaseSelectItem, SelectProps as BaseSelectProps, SelectStyles as BaseSelectStyles,
 };
 use vgui_base::state_style::{chain, StateStyles};
 
 use crate::components::icon::icon;
 
 pub use vgui_base::components::select::{
-    EmptyRenderer, Matcher, RowRenderer, SelectGroup, SelectItem, SelectItems,
+    EmptyRenderer, Matcher, MultiChangeHandler, MultiSelectProps, MultiSelectStyles,
+    QueryChangeHandler, RetryHandler, RowRenderer, SelectGroup, SelectItem, SelectItems,
+    SelectLoadState,
 };
 
 /// Trigger and option heights, matching gpui-kit's four select sizes.
@@ -60,6 +64,177 @@ impl SelectSize {
     }
 }
 
+/// Props for [`multi_select`]. Construct with [`ShadcnMultiSelectProps::new`].
+pub struct ShadcnMultiSelectProps<V> {
+    base: ShadcnSelectProps<V>,
+    value: Vec<V>,
+    on_change: MultiChangeHandler<V>,
+    selected_items: Vec<SelectItem<V>>,
+    max_selected: Option<usize>,
+    load_state: SelectLoadState,
+    on_query_change: Option<BaseQueryChangeHandler>,
+    query_debounce: Duration,
+    on_retry: Option<BaseRetryHandler>,
+    render_chip: Option<ChipRenderer<V>>,
+}
+
+impl<V: Clone + PartialEq + 'static> ShadcnMultiSelectProps<V> {
+    pub fn new(
+        items: impl Into<SelectItems<V>>,
+        value: Vec<V>,
+        on_change: MultiChangeHandler<V>,
+    ) -> Self {
+        Self {
+            base: ShadcnSelectProps::new(items, None, Rc::new(|_, _| {})),
+            value,
+            on_change,
+            selected_items: Vec::new(),
+            max_selected: None,
+            load_state: SelectLoadState::Ready,
+            on_query_change: None,
+            query_debounce: Duration::from_millis(200),
+            on_retry: None,
+            render_chip: None,
+        }
+    }
+
+    /// Titles for selected values that are absent from the current options,
+    /// commonly supplied while an asynchronous page is loading.
+    pub fn selected_items(mut self, items: Vec<SelectItem<V>>) -> Self {
+        self.selected_items = items;
+        self
+    }
+
+    pub fn max_selected(mut self, max: usize) -> Self {
+        self.max_selected = Some(max);
+        self
+    }
+
+    pub fn load_state(mut self, state: SelectLoadState) -> Self {
+        self.load_state = state;
+        self
+    }
+
+    pub fn on_query_change(mut self, handler: impl Fn(&str, &mut App) + 'static) -> Self {
+        self.on_query_change = Some(Rc::new(handler));
+        self
+    }
+
+    /// Override the 200ms host-query debounce. Zero disables waiting.
+    pub fn query_debounce(mut self, duration: Duration) -> Self {
+        self.query_debounce = duration;
+        self
+    }
+
+    pub fn on_retry(mut self, handler: impl Fn(&mut App) + 'static) -> Self {
+        self.on_retry = Some(Rc::new(handler));
+        self
+    }
+
+    pub fn on_dismiss(mut self, handler: impl Fn(&mut App) + 'static) -> Self {
+        self.base.on_dismiss = Some(Rc::new(handler));
+        self
+    }
+
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.base = self.base.id(id);
+        self
+    }
+
+    pub fn searchable(mut self, searchable: bool) -> Self {
+        self.base = self.base.searchable(searchable);
+        self
+    }
+
+    pub fn search_placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.base = self.base.search_placeholder(placeholder);
+        self
+    }
+
+    pub fn placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.base = self.base.placeholder(placeholder);
+        self
+    }
+
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.base = self.base.accessibility_label(label);
+        self
+    }
+
+    pub fn menu_width(mut self, width: Pixels) -> Self {
+        self.base = self.base.menu_width(width);
+        self
+    }
+
+    pub fn menu_max_h(mut self, height: Pixels) -> Self {
+        self.base = self.base.menu_max_h(height);
+        self
+    }
+
+    pub fn icon(mut self, icon: impl IntoElement) -> Self {
+        self.base = self.base.icon(icon);
+        self
+    }
+
+    pub fn clearable(mut self, clearable: bool) -> Self {
+        self.base = self.base.clearable(clearable);
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.base = self.base.disabled(disabled);
+        self
+    }
+
+    pub fn appearance(mut self, appearance: bool) -> Self {
+        self.base = self.base.appearance(appearance);
+        self
+    }
+
+    pub fn focus_ring(mut self, enabled: bool) -> Self {
+        self.base = self.base.focus_ring(enabled);
+        self
+    }
+
+    pub fn size(mut self, size: SelectSize) -> Self {
+        self.base = self.base.size(size);
+        self
+    }
+
+    pub fn matcher(mut self, matcher: impl Fn(&SelectItem<V>, &str) -> bool + 'static) -> Self {
+        self.base = self.base.matcher(matcher);
+        self
+    }
+
+    /// Customize an option row. Arguments are `(item, selected, highlighted)`.
+    pub fn render_item<E>(
+        mut self,
+        renderer: impl Fn(&SelectItem<V>, bool, bool) -> E + 'static,
+    ) -> Self
+    where
+        E: IntoElement + 'static,
+    {
+        self.base = self.base.render_item(renderer);
+        self
+    }
+
+    pub fn render_chip<E>(mut self, renderer: impl Fn(&SelectItem<V>) -> E + 'static) -> Self
+    where
+        E: IntoElement + 'static,
+    {
+        self.render_chip = Some(Rc::new(move |item| renderer(item).into_any_element()));
+        self
+    }
+
+    pub fn empty<E>(mut self, renderer: impl Fn() -> E + 'static) -> Self
+    where
+        E: IntoElement + 'static,
+    {
+        self.base = self.base.empty(renderer);
+        self
+    }
+}
+
 /// Props for [`select`]. Construct with [`ShadcnSelectProps::new`] and chain
 /// optional configuration; fields are private so new options remain compatible.
 pub struct ShadcnSelectProps<V> {
@@ -84,6 +259,7 @@ pub struct ShadcnSelectProps<V> {
     size: SelectSize,
     matcher: Option<Matcher<V>>,
     render_item: Option<RowRenderer<V>>,
+    grow_with_chips: bool,
 }
 
 impl<V> ShadcnSelectProps<V> {
@@ -114,6 +290,7 @@ impl<V> ShadcnSelectProps<V> {
             size: SelectSize::Md,
             matcher: None,
             render_item: None,
+            grow_with_chips: false,
         }
     }
 
@@ -228,6 +405,135 @@ pub fn select<V>(props: ShadcnSelectProps<V>) -> AnyElement
 where
     V: Clone + PartialEq + 'static,
 {
+    vgui_base::components::select::select(select_parts(props))
+}
+
+/// Render a controlled, shadcn-styled multi-select.
+pub fn multi_select<V>(props: ShadcnMultiSelectProps<V>) -> AnyElement
+where
+    V: Clone + PartialEq + 'static,
+{
+    let ShadcnMultiSelectProps {
+        base,
+        value,
+        on_change,
+        selected_items,
+        max_selected,
+        load_state,
+        on_query_change,
+        query_debounce,
+        on_retry,
+        render_chip,
+    } = props;
+    let mut base = base;
+    base.grow_with_chips = true;
+    let parts = select_parts(base);
+    let chip = css! {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 2px;
+        min-height: 22px;
+        padding: 1px 3px 1px 7px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        border-radius: 4px;
+        font-size: 12px;
+    };
+    let chip_label = css! {
+        max-width: 180px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    };
+    let chip_remove = css! {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        cursor: pointer;
+        color: var(--muted-foreground);
+    };
+    let chips = css! {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        min-width: 0px;
+    };
+    let status = css! {
+        padding: 8px 12px;
+        border-top-width: 1px;
+        border-color: var(--border);
+        font-size: 12px;
+        color: var(--muted-foreground);
+    };
+    let error = css! { color: var(--destructive); };
+    let retry = css! {
+        cursor: pointer;
+        color: var(--primary);
+        font-weight: 500;
+    };
+    let unavailable = css! { opacity: 0.45; cursor: default; };
+    let remove_icon = Rc::new(|| {
+        icon("close")
+            .size_px(12.)
+            .color(vgui::__var_color(
+                "--muted-foreground",
+                Some(gpui::hsla(0., 0., 0.45, 1.)),
+            ))
+            .into_any_element()
+    });
+    let styles = MultiSelectStyles {
+        select: parts.styles,
+        chip,
+        chip_label,
+        chip_remove,
+        chips,
+        status,
+        error,
+        retry,
+        unavailable,
+        remove_icon: Some(remove_icon),
+    };
+    base_multi_select(MultiSelectProps {
+        items: parts.items,
+        value,
+        on_change,
+        selected_items,
+        max_selected,
+        load_state,
+        on_query_change,
+        query_debounce,
+        on_retry,
+        on_dismiss: parts.on_dismiss,
+        id: parts.id,
+        searchable: parts.searchable,
+        search_placeholder: parts.search_placeholder,
+        placeholder: parts.placeholder,
+        accessibility_label: parts.accessibility_label,
+        menu_width: parts.menu_width,
+        menu_max_h: parts.menu_max_h,
+        fallback_menu_width: parts.fallback_menu_width,
+        popup_offset: parts.popup_offset,
+        search_row_height: parts.search_row_height,
+        clearable: parts.clearable,
+        disabled: parts.disabled,
+        matcher: parts.matcher,
+        render_item: parts.render_item,
+        render_chip,
+        empty: parts.empty,
+        styles,
+    })
+}
+
+fn select_parts<V>(props: ShadcnSelectProps<V>) -> BaseSelectProps<V>
+where
+    V: Clone + PartialEq + 'static,
+{
     let ShadcnSelectProps {
         items,
         value,
@@ -250,6 +556,7 @@ where
         size,
         matcher,
         render_item,
+        grow_with_chips,
     } = props;
 
     let height = size.height();
@@ -257,12 +564,16 @@ where
     let padding_x = size.horizontal_padding();
 
     let trigger_base = dynamic(move || {
-        gpui::StyleRefinement::default()
-            .h(height)
+        let style = gpui::StyleRefinement::default()
             .px(padding_x)
             .text_size(font_size)
             .gap_2()
-            .cursor_pointer()
+            .cursor_pointer();
+        if grow_with_chips {
+            style.min_h(height)
+        } else {
+            style.h(height)
+        }
     });
     let appearance_css = if appearance {
         css! {
@@ -454,7 +765,7 @@ where
         indicator,
     };
 
-    base_select(BaseSelectProps {
+    BaseSelectProps {
         items,
         value,
         on_change,
@@ -476,12 +787,12 @@ where
         render_item,
         empty,
         styles,
-    })
+    }
 }
 
 /// Build a `Css` layer from a dynamic `StyleRefinement` produced by gpui's
 /// `Styled` builder methods.
-fn dynamic(build: impl FnOnce() -> gpui::StyleRefinement + 'static) -> Css {
+fn dynamic(build: impl Fn() -> gpui::StyleRefinement + 'static) -> Css {
     Css::new(move |target| {
         let refinement = build();
         target.refine(&refinement);

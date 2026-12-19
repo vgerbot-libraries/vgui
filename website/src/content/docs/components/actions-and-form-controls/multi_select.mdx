@@ -1,0 +1,31 @@
+---
+title: Multi Select
+description: Select multiple options with removable chips, search, limits, and asynchronous option metadata.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+Use `ShadcnMultiSelectProps::new(items, values, on_change)` and `multi_select(props)` from the `select` module.
+
+<LiveRustExample example="multi_select" sourceFunction="fn multi_select()" previewTitle="Searchable multi-select with two selected languages" />
+
+## API
+
+| Constructor or builder | Behavior |
+| --- | --- |
+| `SelectItem::new(label, value)` | Defines an option and its strongly typed value. |
+| `ShadcnMultiSelectProps::new(items, values, on_change)` | Creates a controlled multi-select. The callback receives the complete new value list. |
+| `.placeholder(text)` | Text shown when no values are selected. |
+| `.searchable(bool)`, `.search_placeholder(text)` | Enables option filtering and configures its search field. |
+| `.max_selected(limit)` | Prevents additional selections once the limit is reached; selected items can still be removed or toggled off. |
+| `.selected_items(items)` | Supplies labels for selected values absent from the current option page. |
+| `.load_state(state)`, `.on_query_change(handler)`, `.query_debounce(duration)`, `.on_retry(handler)` | Connects asynchronous option loading, query changes, debounce, and retry. |
+| `.render_chip(renderer)` | Replaces the selected-value chip presentation. |
+
+The value type must implement `Clone + PartialEq + 'static`. Selection order follows user interaction, and the caller owns the selected values.
+
+## Behavior and limitations
+
+Chips include remove controls that update the value list without opening the popup. Keyboard navigation, Escape dismissal, disabled options, empty/loading/error states, and search use the shared select behavior. `selected_items` only supplies display metadata; it does not add options to the dropdown.
+
+[Back to Actions and Form Controls](../)

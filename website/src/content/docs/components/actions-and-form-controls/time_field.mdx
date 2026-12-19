@@ -1,23 +1,38 @@
 ---
 title: time_field
-description: Enter an hour, minute, and optional second in segmented fields.
+description: Enter a time in segmented hour, minute, and optional second fields with controlled values, keyboard navigation, disabled state, and 12-hour input.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `time_field` module exports `time_field(with_seconds, on_change)`.
+The shadcn `time_field` module retains `time_field(with_seconds, on_change)`. The base component additionally exposes `TimeFieldProps`, `TimeFieldStyles`, and `TimeValue` for controlled values, 12-hour display, disabled state, and accessibility labeling.
 
 <LiveRustExample example="time_field" previewTitle="Segmented time entry" />
 
 ## API
 
-| Argument | Description |
+| API | Description |
 | --- | --- |
-| `with_seconds: bool` | Shows an additional seconds segment when true. |
-| `on_change` | `Rc<dyn Fn(u32, u32, u32, &mut App)>` receiving `(hour, minute, second)`. |
+| `time_field(with_seconds, on_change)` | The simple themed entry point. `with_seconds` shows a seconds segment; the initial value is empty and the field uses 24-hour input. |
+| `on_change` | `Rc<dyn Fn(u32, u32, u32, &mut App)>` receiving 24-hour `(hour, minute, second)` after every visible segment contains a parseable value. When seconds are hidden, the emitted second is `0`. |
+| `TimeValue { hour, minute, second }` | A 24-hour value. `TimeValue::new`, `.clamped()`, `.hour_12()`, and `TimeValue::from_12_hour(...)` support conversion and normalization. |
+| `TimeFieldProps::new(with_seconds, on_change, styles)` | Creates full base props with no value, 24-hour mode, and editing enabled. |
+| `.value(Some(TimeValue))` / struct field `value` | Sets the controlled value. `None` displays empty segment placeholders. |
+| `.use_12_hour(true)` / struct field | Shows an AM/PM segment and 1–12 hour field. Callbacks still receive 24-hour hours; midnight is `0` and noon is `12`. |
+| `.disabled(true)` / struct field | Disables editing, removes segments from the tab order, and reduces opacity. |
+| `.accessibility_label(text)` / struct field | Names the group; the default is `Time`. Individual segments are spin buttons with hour/minute/second labels and AM/PM semantics. |
+| `TimeFieldStyles` | Supplies `root`, `seconds`, `separator`, and `segment` presentation. The shadcn simple wrapper provides the theme values. |
 
-## Behavior and limitations
+There is no separate shadcn builder for the extended options; call the base `time_field` function with `TimeFieldProps` and the desired styles.
 
-The field starts empty and emits when every visible segment parses. Emitted hours, minutes, and seconds are clamped to their valid ranges, but the text is not reformatted. When seconds are hidden, the callback receives zero for seconds. There is no initial controlled value, AM/PM mode, timezone support, validation message, or date association.
+## Keyboard and synchronization behavior
+
+Each numeric segment accepts at most two ASCII digits and filters other characters. Completing two digits clamps and zero-pads that segment, then moves focus to the next segment. Backspace on an empty segment moves to the previous one; Left/Right and Tab/Shift+Tab move between segments. Up/Down increments or decrements the current value within its valid range without wrapping. In 12-hour mode, AM/PM supports arrows, Space/Enter toggling, and `A`/`P`.
+
+The field emits whenever a visible-segment edit leaves all required parts complete. Hours clamp to `0..=23` in 24-hour mode or `1..=12` in 12-hour mode, minutes and seconds to `0..=59`. Incomplete segments do not emit. Incomplete text is preserved, and there is no separate blur-time formatting pass.
+
+External `value` changes update the segments only while none of them is focused, so an active editing session is not overwritten on each render. When focus leaves, a later external value change can synchronize the display. The host remains responsible for storing the emitted value and passing it back when controlled behavior is required.
+
+Time zones, date association, validation messages, fractional seconds, and native time input are not included.
 
 [Back to Actions and Form Controls](../)

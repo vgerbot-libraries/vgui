@@ -1,30 +1,32 @@
 ---
 title: Popover
-description: Show controlled arbitrary content anchored below a trigger element.
+description: Show anchored content with controlled visibility, placement, and dismissal.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `popover` module exports the generated `Popover` component. Visibility and the anchor are both supplied by the caller.
+The `popover` module exports `popover`, `popover_with_options`, `popover_trigger`, and `PopoverOptions`. Controlled callers own `open` and the anchor; `popover_trigger` manages its own open state.
 
 <LiveRustExample example="popover" previewTitle="Controlled anchored popover" />
 
 ## API
 
-`Popover` has no `Default`; supply all three fields.
-
-| Field | Type and behavior |
+| Constructor or field | Behavior |
 | --- | --- |
-| `open` | `bool` controlling whether the floating content is shown. |
-| `anchor` | `NodeRef` attached to the trigger with `ref={anchor.clone()}`. |
-| `children` | `Vec<AnyElement>` rendered in the padded popover surface. |
+| `popover(open, anchor, children)` / `<Popover>` | Controlled popover with default options. |
+| `popover_with_options(open, anchor, options, children)` | Controlled popover with explicit placement and dismissal. |
+| `popover_trigger(trigger, content, options)` | Wraps a trigger that toggles the popover; content is `Vec<AnyElement>`. |
+| `PopoverOptions::placement` | `Placement::{BottomStart, BottomEnd, TopStart, TopEnd, LeftStart, RightStart}`. |
+| `PopoverOptions::on_close` | Optional `Rc<dyn Fn(&mut App)>` invoked by outside press and Escape. |
+| `PopoverOptions::close_on_escape` | Enables Escape dismissal when `on_close` is set; default `true`. |
+| `PopoverOptions::restore_focus` | Returns focus to the anchor after Escape; default `true`. |
 
-There are no additional props or builder methods for placement, width, or dismissal.
+Attach the same `NodeRef` to the trigger with `ref={anchor.clone()}`. The trigger composition binds its anchor internally.
 
 ## Behavior and limitations
 
-The same `NodeRef` must be bound to the trigger. Placement is below that anchor using its previous-frame bounds, with an 8 px window inset when snapping is needed; before anchor bounds are available, the fallback is the window origin.
+Placement follows the anchor's laid-out bounds and snaps inside the window with an 8 px margin. Before bounds are available, controlled content waits for the next frame. Outside dismissal uses mouse-down; Escape does not install a modal focus trap or background-input occlusion.
 
-`Popover` has no built-in outside-click dismissal, Escape handling, focus trap, or trigger click behavior. The example toggles `open` from its own button; applications must implement any other dismissal logic they need.
+The controlled form does not toggle itself. The trigger form toggles on click, and its close callback is also invoked for outside/Escape dismissal. There is no built-in typeahead, rich focus management beyond Escape focus return, or arrow-key navigation inside arbitrary content.
 
 [Back to Overlays and Feedback](../)

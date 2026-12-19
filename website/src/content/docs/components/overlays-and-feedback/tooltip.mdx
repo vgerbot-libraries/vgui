@@ -1,28 +1,28 @@
 ---
 title: Tooltip
-description: Display controlled text below an anchored element.
+description: Display controlled or hover-triggered text below an anchored element.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `tooltip` module exports the generated `Tooltip` component. It does not manage hover or focus itself.
+The `tooltip` module exports the controlled `tooltip` component and `hover_tooltip` for a self-managed hover trigger.
 
 <LiveRustExample example="tooltip" previewTitle="Controlled anchored tooltip" />
 
 ## API
 
-`Tooltip` has no `Default`; provide all fields.
-
-| Field | Type and behavior |
+| Constructor or field | Behavior |
 | --- | --- |
-| `open` | `bool` controlling visibility. |
-| `anchor` | `NodeRef` attached to the same trigger element used to position the tooltip. |
-| `text` | `String` rendered as the tooltip's only content. |
+| `tooltip(open, anchor, text)` / `<Tooltip>` | Controlled visibility; all fields are required. |
+| `hover_tooltip(trigger, text)` | Wraps `trigger` and opens while the pointer is inside. |
+| `open: bool` | Controlled visibility. |
+| `anchor: NodeRef` | Attached to the same trigger used for positioning. |
+| `text: String` | Tooltip content. |
 
 ## Behavior and limitations
 
-The application controls opening and closing. There are no built-in hover, focus, delay, Escape, or outside-dismissal behaviors and no rich-content children or `aria-describedby` association.
+The controlled form does not manage hover or focus itself. `hover_tooltip` opens on pointer enter and closes on pointer leave; it does not provide focus-triggered or interactive tooltip content.
 
-Placement is below the anchor using previous-frame bounds, with 8 px window snapping and a window-origin fallback before the anchor is bound. The floating surface has a tooltip role but does not establish a relationship with the trigger.
+Placement is below the anchor using laid-out bounds, with 8 px window snapping and a window-origin fallback before the anchor is bound. The floating surface has a tooltip role but does not establish an `aria-describedby` relationship with the trigger. There are no hover delays, rich content, or keyboard shortcuts.
 
 [Back to Overlays and Feedback](../)

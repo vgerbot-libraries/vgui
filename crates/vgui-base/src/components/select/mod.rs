@@ -10,6 +10,7 @@ mod state;
 mod types;
 
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{
     px, AnyElement, App, Bounds, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
@@ -21,15 +22,134 @@ use vgui::{
     ScrollStrategy, TextInputProps, TextKind,
 };
 
-use state::{effective_item, filtered_rows, first_item, Interaction};
+use state::{
+    assert_unique_values, filtered_rows, first_item, title_for_value, Interaction, QueryScheduler,
+};
 use types::VisibleRow;
 pub use types::{
-    ChangeHandler, DismissHandler, EmptyRenderer, HeaderStyle, IndicatorRenderer, ItemStyle,
-    Matcher, RowRenderer, SelectGroup, SelectItem, SelectItems, SelectProps, SelectStyles,
+    ChangeHandler, ChipRenderer, DismissHandler, EmptyRenderer, HeaderStyle, IndicatorRenderer,
+    ItemStyle, Matcher, MultiChangeHandler, MultiSelectProps, MultiSelectStyles,
+    QueryChangeHandler, RetryHandler, RowRenderer, SelectGroup, SelectItem, SelectItems,
+    SelectLoadState, SelectProps, SelectStyles,
 };
+
+struct MultiView<V> {
+    value: Vec<V>,
+    selected_items: Vec<SelectItem<V>>,
+    max_selected: Option<usize>,
+    load_state: SelectLoadState,
+    on_retry: Option<RetryHandler>,
+    render_chip: Option<ChipRenderer<V>>,
+    chips: vgui::Css,
+    chip: vgui::Css,
+    chip_label: vgui::Css,
+    chip_remove: vgui::Css,
+    status: vgui::Css,
+    error: vgui::Css,
+    retry: vgui::Css,
+    unavailable: vgui::Css,
+    remove_icon: Option<Rc<dyn Fn() -> AnyElement>>,
+}
 
 /// Render a controlled, headless single select.
 pub fn select<V>(props: SelectProps<V>) -> AnyElement
+where
+    V: Clone + PartialEq + 'static,
+{
+    render_select(props, None)
+}
+
+/// Render a controlled, headless multi-select.
+pub fn multi_select<V>(props: MultiSelectProps<V>) -> AnyElement
+where
+    V: Clone + PartialEq + 'static,
+{
+    let MultiSelectProps {
+        items,
+        value,
+        on_change,
+        selected_items,
+        max_selected,
+        load_state,
+        on_query_change,
+        query_debounce,
+        on_retry,
+        on_dismiss,
+        id,
+        searchable,
+        search_placeholder,
+        placeholder,
+        accessibility_label,
+        menu_width,
+        menu_max_h,
+        fallback_menu_width,
+        popup_offset,
+        search_row_height,
+        clearable,
+        disabled,
+        matcher,
+        render_item,
+        render_chip,
+        empty,
+        styles,
+    } = props;
+    assert_unique_values(&items);
+    let styles = styles;
+    let multi = MultiView {
+        value: value.clone(),
+        selected_items,
+        max_selected,
+        load_state,
+        on_retry,
+        render_chip,
+        chips: styles.chips,
+        chip: styles.chip,
+        chip_label: styles.chip_label,
+        chip_remove: styles.chip_remove,
+        status: styles.status,
+        error: styles.error,
+        retry: styles.retry,
+        unavailable: styles.unavailable,
+        remove_icon: styles.remove_icon,
+    };
+    let props = SelectProps {
+        items,
+        value: None,
+        on_change: Rc::new(|_: Option<V>, _: &mut App| {}),
+        on_dismiss,
+        id,
+        searchable,
+        search_placeholder,
+        placeholder,
+        accessibility_label,
+        menu_width,
+        menu_max_h,
+        fallback_menu_width,
+        popup_offset,
+        search_row_height,
+        title_prefix: None,
+        clearable,
+        disabled,
+        matcher,
+        render_item,
+        empty,
+        styles: styles.select,
+    };
+    render_select(
+        props,
+        Some((multi, on_change, on_query_change, query_debounce)),
+    )
+}
+
+fn render_select<V>(
+    props: SelectProps<V>,
+    multi: Option<(
+        MultiView<V>,
+        MultiChangeHandler<V>,
+        Option<QueryChangeHandler>,
+        Duration,
+    )>,
+) -> AnyElement
 where
     V: Clone + PartialEq + 'static,
 {
@@ -56,6 +176,16 @@ where
         empty,
         styles,
     } = props;
+    let query_scheduler = QueryScheduler::entity();
+    let (multi, on_multi_change, on_query_change, query_debounce) = match multi {
+        Some((view, change, query, delay)) => (Some(view), Some(change), query, delay),
+        None => (None, None, None, Duration::from_millis(200)),
+    };
+    let multi_value = multi
+        .as_ref()
+        .map(|view| view.value.clone())
+        .unwrap_or_default();
+    let multi_active = on_multi_change.is_some();
     let SelectStyles {
         trigger: trigger_styles,
         title: title_style,
@@ -83,11 +213,16 @@ where
     let root_id = id.unwrap_or_else(|| ("base-select", next_auto_id()).into());
     let list_id = ("base-select-list", next_auto_id());
 
+    let on_query_change_for_input = on_query_change.clone();
+    let query_scheduler_for_input = query_scheduler.clone();
+    let query_debounce_for_input = query_debounce;
     let search = vgui::text_input(TextInputProps {
         kind: TextKind::Search,
         multiline: false,
         value: query.get(),
         placeholder: Some(search_placeholder),
+        aria: Default::default(),
+        role: None,
         disabled: false,
         readonly: false,
         min: None,
@@ -101,6 +236,15 @@ where
             let scroll = scroll.clone();
             move |raw, cx| {
                 set_query.set(cx, raw.to_string());
+                if let Some(on_query_change) = on_query_change_for_input.as_ref() {
+                    query_scheduler_for_input.update(cx, |scheduler, _| {
+                        scheduler.schedule(
+                            raw.to_string(),
+                            query_debounce_for_input,
+                            on_query_change.clone(),
+                        );
+                    });
+                }
                 let rows = filtered_rows(&items, raw, matcher.as_ref());
                 let first = first_item(&rows);
                 if let Some(index) = first {
@@ -142,6 +286,11 @@ where
         set_cursor: set_cursor.clone(),
         on_change,
         on_dismiss,
+        on_query_change: on_query_change.clone(),
+        query_scheduler: Some(query_scheduler.clone()),
+        multi_value: multi_value.clone(),
+        on_multi_change: on_multi_change.clone(),
+        max_selected: multi.as_ref().and_then(|view| view.max_selected),
         trigger_ref: trigger_ref.clone(),
         popup_ref: popup_ref.clone(),
         search: search.clone(),
@@ -150,32 +299,138 @@ where
 
     let selected = value.as_ref().and_then(|value| items.position(value));
     let selected_item = selected.and_then(|index| items.get(index));
-    let display = selected_item
-        .and_then(|item| item.display_title.as_ref().map(|renderer| renderer()))
-        .unwrap_or_else(|| {
+    let multi_selected_titles = multi.as_ref().map(|view| {
+        view.value
+            .iter()
+            .map(|value| {
+                let item = title_for_value(value, &items, &view.selected_items);
+                let title = item
+                    .map(|item| item.title.clone())
+                    .unwrap_or_else(|| "Selected".to_string());
+                let content =
+                    item.and_then(|item| view.render_chip.as_ref().map(|renderer| renderer(item)));
+                (value.clone(), title, content)
+            })
+            .collect::<Vec<_>>()
+    });
+    let multi_has_value = !multi_value.is_empty();
+    let multi_aria_value = multi_selected_titles.as_ref().map(|items| {
+        items
+            .iter()
+            .map(|(_, title, _)| title.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    });
+    let display = if let Some(view) = multi.as_ref() {
+        if multi_value.is_empty() {
             gpui::div()
-                .child(
-                    selected_item
-                        .map(|item| {
-                            title_prefix
-                                .as_ref()
-                                .map(|prefix| format!("{prefix}{}", item.title))
-                                .unwrap_or_else(|| item.title.clone())
-                        })
-                        .unwrap_or_else(|| placeholder.to_string()),
-                )
+                .child(placeholder.to_string())
                 .into_any_element()
-        });
-    let show_clear = clearable && selected_item.is_some();
+        } else {
+            let mut chips = gpui::div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_row()
+                .flex_wrap()
+                .items_center()
+                .gap_1();
+            for (value, label, custom_content) in multi_selected_titles.unwrap_or_default() {
+                let content = custom_content.unwrap_or_else(|| {
+                    view.chip_label
+                        .clone()
+                        .apply(gpui::div().child(label.clone()))
+                        .into_any_element()
+                });
+                let remove = gpui::div()
+                    .id(("base-select-chip-remove", next_auto_id()))
+                    .role(Role::Button)
+                    .focusable()
+                    .aria_label(format!("Remove {label}"))
+                    .on_mouse_down(MouseButton::Left, {
+                        let on_change = on_multi_change.clone().expect("multi mode");
+                        let current = multi_value.clone();
+                        let value = value.clone();
+                        move |_: &MouseDownEvent, _window: &mut Window, cx: &mut App| {
+                            let next = current
+                                .iter()
+                                .filter(|candidate| *candidate != &value)
+                                .cloned()
+                                .collect();
+                            on_change(next, cx);
+                            cx.stop_propagation();
+                        }
+                    })
+                    .on_key_down({
+                        let on_change = on_multi_change.clone().expect("multi mode");
+                        let current = multi_value.clone();
+                        let value = value.clone();
+                        move |event: &KeyDownEvent, _window: &mut Window, cx: &mut App| {
+                            if !matches!(
+                                event.keystroke.key.as_str(),
+                                "enter" | " " | "backspace" | "delete"
+                            ) {
+                                return;
+                            }
+                            let next = current
+                                .iter()
+                                .filter(|candidate| *candidate != &value)
+                                .cloned()
+                                .collect();
+                            on_change(next, cx);
+                            cx.stop_propagation();
+                        }
+                    })
+                    .child(
+                        view.remove_icon
+                            .as_ref()
+                            .map(|icon| icon())
+                            .unwrap_or_else(|| gpui::div().child("×").into_any_element()),
+                    );
+                let remove = view.chip_remove.clone().apply(remove);
+                let chip = gpui::div()
+                    .id(("base-select-chip", next_auto_id()))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .child(content);
+                let chip = if disabled { chip } else { chip.child(remove) };
+                chips = chips.child(view.chip.clone().apply(chip));
+            }
+            view.chips.clone().apply(chips).into_any_element()
+        }
+    } else {
+        selected_item
+            .and_then(|item| item.display_title.as_ref().map(|renderer| renderer()))
+            .unwrap_or_else(|| {
+                gpui::div()
+                    .child(
+                        selected_item
+                            .map(|item| {
+                                title_prefix
+                                    .as_ref()
+                                    .map(|prefix| format!("{prefix}{}", item.title))
+                                    .unwrap_or_else(|| item.title.clone())
+                            })
+                            .unwrap_or_else(|| placeholder.to_string()),
+                    )
+                    .into_any_element()
+            })
+    };
+    let show_clear = clearable
+        && if multi_active {
+            multi_has_value
+        } else {
+            selected_item.is_some()
+        };
 
     let title = gpui::div()
         .flex_1()
         .min_w_0()
         .overflow_hidden()
-        .whitespace_nowrap()
-        .truncate()
         .child(display);
-    let title = if selected_item.is_none() || disabled {
+    let title = if disabled || (!multi_active && selected_item.is_none()) {
         title_muted_style.apply(title)
     } else {
         title_style.apply(title)
@@ -196,11 +451,13 @@ where
                 .clone()
                 .unwrap_or_else(|| placeholder.to_string().into()),
         )
-        .aria_value(display_for_a11y(
-            selected_item,
-            title_prefix.as_deref(),
-            &placeholder,
-        ))
+        .aria_value(SharedString::from(if multi_active {
+            multi_aria_value
+                .filter(|value| !value.is_empty())
+                .unwrap_or_else(|| placeholder.to_string())
+        } else {
+            display_for_a11y(selected_item, title_prefix.as_deref(), &placeholder).to_string()
+        }))
         .on_mouse_down(MouseButton::Left, {
             let interaction = interaction.clone();
             move |_: &MouseDownEvent, window: &mut Window, cx: &mut App| {
@@ -218,6 +475,20 @@ where
                     "enter" | "space" | " " | "down" | "up" => {
                         interaction.open(window, cx);
                         cx.stop_propagation();
+                    }
+                    "backspace" | "delete"
+                        if interaction.on_multi_change.is_some()
+                            && event.keystroke.modifiers == gpui::Modifiers::default() =>
+                    {
+                        if let Some(on_change) = &interaction.on_multi_change {
+                            if !interaction.multi_value.is_empty() {
+                                let next = interaction.multi_value
+                                    [..interaction.multi_value.len() - 1]
+                                    .to_vec();
+                                on_change(next, cx);
+                                cx.stop_propagation();
+                            }
+                        }
                     }
                     _ => {}
                 }
@@ -261,7 +532,7 @@ where
         if searchable { &query_text } else { "" },
         matcher.as_ref(),
     );
-    let current = effective_item(&items, &rows, cursor.get().as_ref(), value.as_ref());
+    let current = interaction.current_item(&rows);
     interaction.scroll_to(&rows, current);
 
     let bounds = if trigger_ref.is_bound() {
@@ -288,7 +559,52 @@ where
         .child(search.clone());
     let search_box = search_box_style.apply(search_box);
 
-    let list = if rows.is_empty() {
+    let load_state = multi
+        .as_ref()
+        .map(|view| view.load_state.clone())
+        .unwrap_or(SelectLoadState::Ready);
+    let status_row = if multi.is_some() && load_state != SelectLoadState::Ready {
+        let mut status = gpui::div()
+            .w_full()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .gap_2();
+        status = match &load_state {
+            SelectLoadState::Loading => status.child("Loading…"),
+            SelectLoadState::Error(message) => {
+                let error_style = multi.as_ref().expect("multi").error.clone();
+                status.child(error_style.apply(gpui::div().child(message.clone())))
+            }
+            SelectLoadState::Ready => status,
+        };
+        if let (SelectLoadState::Error(_), Some(on_retry)) = (
+            &load_state,
+            multi.as_ref().and_then(|view| view.on_retry.clone()),
+        ) {
+            let retry = gpui::div()
+                .id(("base-select-retry", next_auto_id()))
+                .role(Role::Button)
+                .aria_label("Retry loading options")
+                .on_mouse_down(
+                    MouseButton::Left,
+                    move |_: &MouseDownEvent, _window: &mut Window, cx: &mut App| {
+                        on_retry(cx);
+                        cx.stop_propagation();
+                    },
+                )
+                .child("Retry");
+            let retry = multi.as_ref().expect("multi").retry.clone().apply(retry);
+            status = status.child(retry);
+        }
+        let status = multi.as_ref().expect("multi").status.clone().apply(status);
+        Some(status.into_any_element())
+    } else {
+        None
+    };
+
+    let list = if rows.is_empty() && status_row.is_none() {
         let content = empty.map(|renderer| renderer()).unwrap_or_else(|| {
             empty_style
                 .apply(gpui::div().child("No options found"))
@@ -300,11 +616,11 @@ where
         let list_items = items.clone();
         let list_interaction = interaction.clone();
         let renderer = render_item.clone();
-        let committed = value.clone();
         let header_style = header_style.clone();
         let item_style = item_style.clone();
         let indicator = indicator.clone();
-        gpui::uniform_list(list_id, rows.len(), move |range, _window, _cx| {
+        let unavailable_style = multi.as_ref().map(|view| view.unavailable.clone());
+        let list = gpui::uniform_list(list_id, rows.len(), move |range, _window, _cx| {
             range
                 .filter_map(|row_index| {
                     let row = list_rows.get(row_index)?.clone();
@@ -321,8 +637,11 @@ where
                         ),
                         VisibleRow::Item(index) => {
                             let item = list_items.get(index)?;
-                            let selected = committed.as_ref() == Some(&item.value);
+                            let selected = list_interaction.is_selected(&item.value);
                             let highlighted = current == Some(index);
+                            let unavailable = list_interaction.max_selected.is_some_and(|max| {
+                                !selected && list_interaction.multi_value.len() >= max
+                            });
                             let content = renderer
                                 .as_ref()
                                 .map(|renderer| renderer(item, selected, highlighted))
@@ -363,6 +682,15 @@ where
                                 .child(content)
                                 .child(indicator(selected));
                             let element = item_style(item, selected, highlighted).apply(element);
+                            let element = if unavailable {
+                                unavailable_style
+                                    .as_ref()
+                                    .expect("unavailable style")
+                                    .clone()
+                                    .apply(element)
+                            } else {
+                                element
+                            };
                             Some(element.into_any_element())
                         }
                     }
@@ -373,7 +701,18 @@ where
         .w_full()
         .max_h(menu_max_h)
         .with_sizing_behavior(gpui::ListSizingBehavior::Infer)
-        .into_any_element()
+        .into_any_element();
+        if let Some(status) = status_row {
+            gpui::div()
+                .w_full()
+                .flex()
+                .flex_col()
+                .child(list)
+                .child(status)
+                .into_any_element()
+        } else {
+            list
+        }
     };
 
     let mut popup = gpui::div()

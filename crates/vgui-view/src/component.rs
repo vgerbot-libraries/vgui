@@ -1,7 +1,7 @@
 use proc_macro2::{Ident, TokenStream as TokenStream2};
 use quote::quote;
 
-use crate::emit::{attr_tokens, string_lit_static, emit_child};
+use crate::emit::{attr_tokens, emit_child, string_lit_static};
 use crate::{AttrKind, Element};
 
 pub(crate) fn emit_component(el: &Element) -> syn::Result<TokenStream2> {
@@ -57,7 +57,9 @@ pub(crate) fn emit_component(el: &Element) -> syn::Result<TokenStream2> {
             AttrKind::Drag => fields.push(quote! { drag: #value }),
             AttrKind::DragPreview => fields.push(quote! { drag_preview: #value }),
             AttrKind::CanDrop => fields.push(quote! { can_drop: #value }),
-            AttrKind::Role => fields.push(quote! { role: ::std::option::Option::Some(::vgui::__resolve_aria_role(#value)) }),
+            AttrKind::Role => {
+                fields.push(quote! { role: ::vgui::__resolve_aria_role(#value) });
+            }
             AttrKind::Aria(name) => {
                 let n = name.to_string();
                 let aria_key = Ident::new(&format!("aria_{n}"), name.span());
@@ -71,7 +73,9 @@ pub(crate) fn emit_component(el: &Element) -> syn::Result<TokenStream2> {
     }
     if !children.is_empty() {
         let kids: Vec<TokenStream2> = children.iter().map(emit_child).collect::<Result<_, _>>()?;
-        fields.push(quote! { children: ::std::vec![#(::gpui::IntoElement::into_any_element(#kids)),*] });
+        fields.push(
+            quote! { children: ::std::vec![#(::gpui::IntoElement::into_any_element(#kids)),*] },
+        );
     }
     if let Some(spread) = spread {
         Ok(quote! { #tag { #(#fields,)* ..#spread } })

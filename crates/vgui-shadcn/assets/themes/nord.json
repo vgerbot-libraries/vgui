@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "name": "Nord Light",
+      "mode": "light",
+      "tokens": {
+        "accent": "#d8dee9",
+        "accent-foreground": "#2e3440",
+        "background": "#eceff4",
+        "border": "#d8dee9",
+        "card": "#e5e9f0",
+        "card-foreground": "#2e3440",
+        "destructive": "#bf616a",
+        "foreground": "#2e3440",
+        "input": "#d8dee9",
+        "muted": "#e5e9f0",
+        "muted-foreground": "#4c566a",
+        "popover": "#eceff4",
+        "popover-foreground": "#2e3440",
+        "primary": "#5e81ac",
+        "primary-foreground": "#eceff4",
+        "radius": "10px",
+        "ring": "#88c0d0",
+        "secondary": "#e5e9f0",
+        "secondary-foreground": "#2e3440",
+        "sidebar": "#e5e9f0",
+        "sidebar-accent": "#d8dee9",
+        "sidebar-accent-foreground": "#2e3440",
+        "sidebar-border": "#d8dee9",
+        "sidebar-foreground": "#2e3440",
+        "sidebar-primary": "#5e81ac",
+        "sidebar-primary-foreground": "#eceff4",
+        "sidebar-ring": "#88c0d0"
+      }
+    },
+    {
+      "name": "Nord Dark",
+      "mode": "dark",
+      "tokens": {
+        "accent": "#434c5e",
+        "accent-foreground": "#eceff4",
+        "background": "#2e3440",
+        "border": "#434c5e",
+        "card": "#3b4252",
+        "card-foreground": "#d8dee9",
+        "destructive": "#bf616a",
+        "foreground": "#d8dee9",
+        "input": "#4c566a",
+        "muted": "#3b4252",
+        "muted-foreground": "#81a1c1",
+        "popover": "#3b4252",
+        "popover-foreground": "#d8dee9",
+        "primary": "#88c0d0",
+        "primary-foreground": "#2e3440",
+        "radius": "10px",
+        "ring": "#88c0d0",
+        "secondary": "#434c5e",
+        "secondary-foreground": "#eceff4",
+        "sidebar": "#3b4252",
+        "sidebar-accent": "#434c5e",
+        "sidebar-accent-foreground": "#eceff4",
+        "sidebar-border": "#434c5e",
+        "sidebar-foreground": "#d8dee9",
+        "sidebar-primary": "#5e81ac",
+        "sidebar-primary-foreground": "#eceff4",
+        "sidebar-ring": "#88c0d0"
+      }
+    }
+  ]
+}

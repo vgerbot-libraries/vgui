@@ -26,9 +26,9 @@ use vgui::Css;
 pub fn chain(layers: impl IntoIterator<Item = Css>) -> Css {
     let layers: Vec<Css> = layers.into_iter().collect();
     Css::new(move |style| {
-        for layer in layers {
+        for layer in layers.clone() {
             let previous = std::mem::take(style);
-            *style = layer.refine(previous);
+            *style = layer.clone().refine(previous);
         }
     })
 }

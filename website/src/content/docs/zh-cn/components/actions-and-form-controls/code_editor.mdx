@@ -1,24 +1,28 @@
 ---
 title: code_editor
-description: 以词法高亮和行号显示只读源代码。
+description: 编辑高亮源码，支持选区、历史、搜索、折叠、诊断和语言提供器扩展。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`code_editor` 模块导出 `code_editor(source, Language)` 及相关词法类型。
+`code_editor` 保留用于轻量源码高亮的 `code_editor(source, Language)`，并导出完整编辑器所需的 `EditorState`、`EditorProps`、`code_editor_entity`、`code_editor_with_state` 和 `editable_code_editor`。
 
-<LiveRustExample example="code_editor" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="只读 Rust 源码高亮" />
+<LiveRustExample example="code_editor" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可编辑的高亮 Rust 源码" />
 
 ## API
 
 | API | 说明 |
 | --- | --- |
-| `source` | `impl Into<String>`，要显示的源码。 |
-| `Language` | `Rust`、`JavaScript` 或 `Python`。 |
-| `tokenize`、`Highlighter`、`Token`、`TokenKind` | 更底层的词法分析导出。 |
+| `code_editor(source, language)` | 简单的源码高亮入口。 |
+| `code_editor_entity(source, language)` | 在当前渲染作用域创建持久编辑器实体。 |
+| `EditorProps::new(entity)` | 配置语言、只读/禁用、高度、行高、字号、行号、折叠控件、`on_change` 和定义跳转。 |
+| `EditorState` | 管理 Rope 文本、选区、撤销历史、搜索、折叠、诊断、装饰和提供器结果。 |
+| `Language` | Rust、JavaScript 和 Python 词法高亮。 |
 
-## 行为与限制
+`EditorState` 可接入补全、诊断、悬停、代码操作、定义、Inlay Hint、语义 Token、文档颜色、折叠范围和格式化提供器。提供器是应用实现的异步接口；组件不内置 Tree-sitter、LSP 客户端或网络通信。
 
-这是带行号的只读单遍词法高亮视图，不可编辑，也不提供 LSP、补全、诊断、语义分析、选择模型或缩略图。块注释可跨越多行。源码末尾的空行不会渲染为额外行，视图自身也不提供滚动容器。
+## 编辑行为
+
+可编辑表面支持光标和范围选区、文本输入、剪贴板、撤销/重做与历史合并、搜索替换、行导航、缩进、折叠以及按视口物化的虚拟列表。诊断和语义装饰根据当前实体状态绘制。简单入口仅用于展示；需要编辑或提供器集成时使用 `editable_code_editor`。
 
 [返回操作与表单控件](../)

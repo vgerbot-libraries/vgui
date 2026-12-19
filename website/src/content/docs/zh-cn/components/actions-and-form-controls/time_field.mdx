@@ -1,23 +1,38 @@
 ---
 title: time_field
-description: 在分段输入框中输入小时、分钟和可选秒数。
+description: 通过小时、分钟和可选秒分段输入时间，支持受控值、键盘导航、禁用状态和 12 小时制。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`time_field` 模块导出 `time_field(with_seconds, on_change)`。
+shadcn `time_field` 模块保留 `time_field(with_seconds, on_change)`。base 组件还公开 `TimeFieldProps`、`TimeFieldStyles` 和 `TimeValue`，用于受控值、12 小时显示、禁用状态和无障碍名称。
 
 <LiveRustExample example="time_field" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="分段时间输入" />
 
 ## API
 
-| 参数 | 说明 |
+| API | 说明 |
 | --- | --- |
-| `with_seconds: bool` | 为 true 时显示额外的秒输入段。 |
-| `on_change` | `Rc<dyn Fn(u32, u32, u32, &mut App)>`，接收 `(hour, minute, second)`。 |
+| `time_field(with_seconds, on_change)` | 简单带主题入口。`with_seconds` 显示秒段；初始值为空，使用 24 小时制输入。 |
+| `on_change` | `Rc<dyn Fn(u32, u32, u32, &mut App)>`，所有可见段都包含可解析值后接收 24 小时制 `(hour, minute, second)`。隐藏秒段时，发出的秒为 `0`。 |
+| `TimeValue { hour, minute, second }` | 24 小时制时间值。`TimeValue::new`、`.clamped()`、`.hour_12()` 和 `TimeValue::from_12_hour(...)` 支持转换和规范化。 |
+| `TimeFieldProps::new(with_seconds, on_change, styles)` | 创建完整 base props：无初始值、24 小时制、允许编辑。 |
+| `.value(Some(TimeValue))` / 字段 `value` | 设置受控值。`None` 显示空段占位符。 |
+| `.use_12_hour(true)` / 同名字段 | 显示 AM/PM 段和 1–12 小时输入。回调仍接收 24 小时制小时；午夜为 `0`，正午为 `12`。 |
+| `.disabled(true)` / 同名字段 | 禁止编辑，将各段移出 Tab 顺序并降低不透明度。 |
+| `.accessibility_label(text)` / 同名字段 | 为组设置名称，默认是 `Time`。各段分别是带小时、分钟、秒标签的 spin button，AM/PM 段具有对应语义。 |
+| `TimeFieldStyles` | 提供 `root`、`seconds`、`separator` 和 `segment` 外观。shadcn 简单包装提供主题值。 |
 
-## 行为与限制
+高级选项没有独立的 shadcn builder；请使用 `TimeFieldProps` 和所需样式调用 base `time_field` 函数。
 
-字段初始为空；所有可见段都能解析时触发回调。发出的时、分、秒会被夹取到有效范围，但输入文本不会因此重新格式化。隐藏秒段时，回调的秒数为零。没有初始受控值、AM/PM 模式、时区支持、验证信息或日期关联。
+## 键盘与同步行为
+
+每个数字段最多接受两个 ASCII 数字，并过滤其他字符。输入满两位后会夹取、补零并把焦点移到下一段。空段上按 Backspace 会回到上一段；左右方向键和 Tab/Shift+Tab 可在段间移动。上下方向键在有效范围内增减当前值，不会循环。12 小时制下，AM/PM 段支持方向键、Space/Enter 切换以及 `A`/`P`。
+
+只要某次可见段编辑后所有必需部分完整，组件就会触发回调。24 小时制小时夹取到 `0..=23`，12 小时制夹取到 `1..=12`，分钟和秒夹取到 `0..=59`。段不完整时不触发回调。未完成的文本会保留，没有独立的失焦格式化步骤。
+
+只有所有段都未获得焦点时，外部 `value` 变化才会更新各段，因此正在进行的编辑不会在每次渲染时被覆盖。焦点离开后，后续外部值变化可以同步显示。宿主仍负责保存回调产生的值，并在需要受控行为时传回组件。
+
+不包含时区、日期关联、验证消息、小数秒或原生时间输入。
 
 [返回操作与表单控件](../)

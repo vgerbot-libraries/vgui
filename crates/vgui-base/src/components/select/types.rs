@@ -9,6 +9,12 @@ use crate::state_style::StateStyles;
 
 /// Selection change callback; `None` represents clearing.
 pub type ChangeHandler<V> = Rc<dyn Fn(Option<V>, &mut App)>;
+/// Multi-selection change callback with the complete controlled value.
+pub type MultiChangeHandler<V> = Rc<dyn Fn(Vec<V>, &mut App)>;
+/// Called when the search query changes.
+pub type QueryChangeHandler = Rc<dyn Fn(&str, &mut App)>;
+/// Called when the user retries a failed option load.
+pub type RetryHandler = Rc<dyn Fn(&mut App)>;
 /// Called when the popup dismisses without a new selection.
 pub type DismissHandler = Rc<dyn Fn(&mut App)>;
 /// Group-header style factory.
@@ -24,6 +30,15 @@ pub type Matcher<V> = Rc<dyn Fn(&SelectItem<V>, &str) -> bool>;
 pub type RowRenderer<V> = Rc<dyn Fn(&SelectItem<V>, bool, bool) -> AnyElement>;
 /// Custom empty-state content.
 pub type EmptyRenderer = Rc<dyn Fn() -> AnyElement>;
+
+/// Asynchronous option loading state supplied by the host.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum SelectLoadState {
+    #[default]
+    Ready,
+    Loading,
+    Error(SharedString),
+}
 
 /// One selectable value.
 pub struct SelectItem<V> {
@@ -258,4 +273,75 @@ pub struct SelectProps<V> {
     pub render_item: Option<RowRenderer<V>>,
     pub empty: Option<EmptyRenderer>,
     pub styles: SelectStyles<V>,
+}
+
+/// Additional presentation slots used by [`super::multi_select`].
+pub struct MultiSelectStyles<V> {
+    pub select: SelectStyles<V>,
+    /// Chip layout for every committed value.
+    pub chip: Css,
+    pub chip_label: Css,
+    /// The remove affordance inside a chip.
+    pub chip_remove: Css,
+    pub chips: Css,
+    /// Loading and error footer rows.
+    pub status: Css,
+    pub error: Css,
+    pub retry: Css,
+    /// Applied to unselected options when the selection limit is reached.
+    pub unavailable: Css,
+    /// Icon factory inside each chip's remove affordance.
+    pub remove_icon: Option<Rc<dyn Fn() -> AnyElement>>,
+}
+
+impl<V> Default for MultiSelectStyles<V> {
+    fn default() -> Self {
+        Self {
+            select: SelectStyles::default(),
+            chip: empty_css(),
+            chip_label: empty_css(),
+            chip_remove: empty_css(),
+            chips: empty_css(),
+            status: empty_css(),
+            error: empty_css(),
+            retry: empty_css(),
+            unavailable: Css::new(|style| style.opacity = Some(0.45)),
+            remove_icon: None,
+        }
+    }
+}
+
+/// Custom chip content. The outer chip owns removal and accessibility.
+pub type ChipRenderer<V> = Rc<dyn Fn(&SelectItem<V>) -> AnyElement>;
+
+/// Props for the controlled, headless multi-select.
+pub struct MultiSelectProps<V> {
+    pub items: SelectItems<V>,
+    pub value: Vec<V>,
+    pub on_change: MultiChangeHandler<V>,
+    /// Titles for committed values that are absent from the current item page.
+    pub selected_items: Vec<SelectItem<V>>,
+    pub max_selected: Option<usize>,
+    pub load_state: SelectLoadState,
+    pub on_query_change: Option<QueryChangeHandler>,
+    pub query_debounce: std::time::Duration,
+    pub on_retry: Option<RetryHandler>,
+    pub on_dismiss: Option<DismissHandler>,
+    pub id: Option<ElementId>,
+    pub searchable: bool,
+    pub search_placeholder: SharedString,
+    pub placeholder: SharedString,
+    pub accessibility_label: Option<SharedString>,
+    pub menu_width: Option<Pixels>,
+    pub menu_max_h: Pixels,
+    pub fallback_menu_width: Pixels,
+    pub popup_offset: Pixels,
+    pub search_row_height: Pixels,
+    pub clearable: bool,
+    pub disabled: bool,
+    pub matcher: Option<Matcher<V>>,
+    pub render_item: Option<RowRenderer<V>>,
+    pub render_chip: Option<ChipRenderer<V>>,
+    pub empty: Option<EmptyRenderer>,
+    pub styles: MultiSelectStyles<V>,
 }

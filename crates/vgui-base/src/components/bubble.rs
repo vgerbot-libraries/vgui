@@ -14,9 +14,9 @@ pub enum BubbleSide {
     Received,
 }
 
-/// One chat message.
+/// One chat message in the simple bubble transcript.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Message {
+pub struct ChatMessage {
     /// Display name of the author.
     pub author: String,
     /// Message body.
@@ -27,7 +27,7 @@ pub struct Message {
     pub side: BubbleSide,
 }
 
-impl Message {
+impl ChatMessage {
     /// Build a message.
     pub fn new(
         author: impl Into<String>,
@@ -80,7 +80,7 @@ impl Default for BubbleStyles {
 
 /// Props for [`bubble`].
 pub struct BubbleProps {
-    pub message: Message,
+    pub message: ChatMessage,
     pub styles: BubbleStyles,
 }
 
@@ -89,8 +89,8 @@ pub fn bubble(props: BubbleProps) -> AnyElement {
     render_bubble(props.message, &props.styles)
 }
 
-fn render_bubble(message: Message, styles: &BubbleStyles) -> AnyElement {
-    let Message {
+fn render_bubble(message: ChatMessage, styles: &BubbleStyles) -> AnyElement {
+    let ChatMessage {
         author,
         text,
         time,
@@ -130,7 +130,7 @@ fn render_bubble(message: Message, styles: &BubbleStyles) -> AnyElement {
 
 /// Props for [`message_scroller`].
 pub struct MessageScrollerProps {
-    pub messages: Vec<Message>,
+    pub messages: Vec<ChatMessage>,
     pub bubble: BubbleStyles,
     /// Scrolling-surface padding and background.
     pub scroller: Css,

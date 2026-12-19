@@ -1,6 +1,11 @@
-use gpui::{px, relative, DefiniteLength, Display, FlexDirection, GridPlacement, Hsla, Length, Overflow, StyleRefinement, Styled};
+use gpui::{
+    px, relative, DefiniteLength, Display, FlexDirection, GridPlacement, Hsla, Length, Overflow,
+    StyleRefinement, Styled,
+};
 
-use crate::{css, set_theme, theme, tw, twc, ApplyStyle, IntoTwStyle, Theme, TwClass, tw_dynamic, variants};
+use crate::{
+    css, set_theme, theme, tw, tw_dynamic, twc, variants, ApplyStyle, IntoTwStyle, Theme, TwClass,
+};
 
 struct Probe(StyleRefinement);
 
@@ -68,7 +73,10 @@ fn tw_text_color_and_size() {
     let style = tw!("text-white text-xl");
     let probe = style.apply_to(Probe(Default::default()));
     assert!(probe.0.text.color.is_some());
-    assert_eq!(probe.0.text.font_size, Some(gpui::AbsoluteLength::from(px(20.))));
+    assert_eq!(
+        probe.0.text.font_size,
+        Some(gpui::AbsoluteLength::from(px(20.)))
+    );
 }
 
 #[test]
@@ -153,10 +161,7 @@ fn css_var_local_color() {
         color: var(--primary);
     }
     .apply(Probe(Default::default()));
-    assert_eq!(
-        probe.0.text.color,
-        Some(Hsla::from(gpui::rgb(0xff0000)))
-    );
+    assert_eq!(probe.0.text.color, Some(Hsla::from(gpui::rgb(0xff0000))));
 }
 
 #[test]
@@ -176,10 +181,7 @@ fn css_var_fallback() {
         color: var(--missing, #00ff00);
     }
     .apply(Probe(Default::default()));
-    assert_eq!(
-        probe.0.text.color,
-        Some(Hsla::from(gpui::rgb(0x00ff00)))
-    );
+    assert_eq!(probe.0.text.color, Some(Hsla::from(gpui::rgb(0x00ff00))));
 }
 
 #[test]
@@ -193,10 +195,7 @@ fn css_var_theme_override() {
     }
     .apply(Probe(Default::default()));
     // Theme wins over local default.
-    assert_eq!(
-        probe.0.text.color,
-        Some(Hsla::from(gpui::rgb(0x0000ff)))
-    );
+    assert_eq!(probe.0.text.color, Some(Hsla::from(gpui::rgb(0x0000ff))));
     // Reset so other tests aren't affected.
     set_theme(Theme::default());
 }
@@ -309,10 +308,7 @@ fn tw_class_conditional() {
     assert_eq!(probe.0.padding.top, Some(DefiniteLength::from(px(8.))));
 
     // add_if(false, "p-8") skipped → padding stays at 16px (p-4)
-    let style = TwClass::new()
-        .add("p-4")
-        .add_if(false, "p-8")
-        .build();
+    let style = TwClass::new().add("p-4").add_if(false, "p-8").build();
     let probe = style.apply_to(Probe(Default::default()));
     assert_eq!(probe.0.padding.top, Some(DefiniteLength::from(px(16.))));
 }
@@ -434,7 +430,10 @@ variants! {
 
 #[test]
 fn variants_base_and_dimension() {
-    let probe = ApplyStyle::apply_to(TestBtnVariants::default(), Probe(StyleRefinement::default()));
+    let probe = ApplyStyle::apply_to(
+        TestBtnVariants::default(),
+        Probe(StyleRefinement::default()),
+    );
     // base style applied
     assert_eq!(
         probe.0.corner_radii.top_left,
@@ -487,7 +486,9 @@ fn variants_composition() {
 fn variants_default() {
     assert_eq!(
         TestBtnVariants::default(),
-        TestBtnVariants { color: TestBtnColor::Red }
+        TestBtnVariants {
+            color: TestBtnColor::Red
+        }
     );
     assert_eq!(
         TestBtn2Variants::default(),
@@ -500,7 +501,10 @@ fn variants_default() {
 
 #[test]
 fn variants_no_base() {
-    let probe = ApplyStyle::apply_to(TestBtn3Variants::default(), Probe(StyleRefinement::default()));
+    let probe = ApplyStyle::apply_to(
+        TestBtn3Variants::default(),
+        Probe(StyleRefinement::default()),
+    );
     // dimension style applied
     assert_eq!(probe.0.background, Some(gpui::rgb(0xff0000).into()));
     // no base => padding untouched

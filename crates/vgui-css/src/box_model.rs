@@ -23,30 +23,42 @@ pub(crate) fn emit(
         "padding-right" => Ok(Some(edge("padding", "right", tokens, span, true)?)),
         "padding-bottom" => Ok(Some(edge("padding", "bottom", tokens, span, true)?)),
         "padding-left" => Ok(Some(edge("padding", "left", tokens, span, true)?)),
+        "padding-inline-start" => Ok(Some(logical_edge("padding", "start", tokens, span, true)?)),
+        "padding-inline-end" => Ok(Some(logical_edge("padding", "end", tokens, span, true)?)),
         "padding-inline" => {
             let len = parse_length(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
             let v = emit_as_definite(&len, prop, span)?;
-            Ok(Some(quote! { s.padding.left = Some(#v); s.padding.right = Some(#v); }))
+            Ok(Some(
+                quote! { s.padding.left = Some(#v); s.padding.right = Some(#v); },
+            ))
         }
         "padding-block" => {
             let len = parse_length(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
             let v = emit_as_definite(&len, prop, span)?;
-            Ok(Some(quote! { s.padding.top = Some(#v); s.padding.bottom = Some(#v); }))
+            Ok(Some(
+                quote! { s.padding.top = Some(#v); s.padding.bottom = Some(#v); },
+            ))
         }
         "margin" => Ok(Some(box_edges("margin", tokens, span, false)?)),
         "margin-top" => Ok(Some(edge("margin", "top", tokens, span, false)?)),
         "margin-right" => Ok(Some(edge("margin", "right", tokens, span, false)?)),
         "margin-bottom" => Ok(Some(edge("margin", "bottom", tokens, span, false)?)),
         "margin-left" => Ok(Some(edge("margin", "left", tokens, span, false)?)),
+        "margin-inline-start" => Ok(Some(logical_edge("margin", "start", tokens, span, false)?)),
+        "margin-inline-end" => Ok(Some(logical_edge("margin", "end", tokens, span, false)?)),
         "margin-inline" => {
             let len = parse_length(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
             let v = emit_as_length(&len, span)?;
-            Ok(Some(quote! { s.margin.left = Some(#v); s.margin.right = Some(#v); }))
+            Ok(Some(
+                quote! { s.margin.left = Some(#v); s.margin.right = Some(#v); },
+            ))
         }
         "margin-block" => {
             let len = parse_length(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
             let v = emit_as_length(&len, span)?;
-            Ok(Some(quote! { s.margin.top = Some(#v); s.margin.bottom = Some(#v); }))
+            Ok(Some(
+                quote! { s.margin.top = Some(#v); s.margin.bottom = Some(#v); },
+            ))
         }
         "inset" => Ok(Some(box_edges("inset", tokens, span, false)?)),
         "top" => Ok(Some(edge("inset", "top", tokens, span, false)?)),
@@ -148,6 +160,35 @@ fn edge(
     Ok(quote! { s.#ident.#edge = Some(#v); })
 }
 
+fn logical_edge(
+    field: &str,
+    logical_edge: &str,
+    tokens: &[TokenTree],
+    span: Span,
+    definite: bool,
+) -> syn::Result<TokenStream2> {
+    let len = parse_length(tokens).ok_or_else(|| unsupported(field, tokens, span))?;
+    let value = if definite {
+        emit_as_definite(&len, field, span)?
+    } else {
+        emit_as_length(&len, span)?
+    };
+    let setter = match (field, definite) {
+        ("padding", true) => quote! { ::vgui::__set_logical_padding },
+        ("margin", false) => quote! { ::vgui::__set_logical_margin },
+        _ => unreachable!(),
+    };
+    let edge = Ident::new(
+        if logical_edge == "start" {
+            "Start"
+        } else {
+            "End"
+        },
+        span,
+    );
+    Ok(quote! { #setter(s, ::vgui::LogicalEdge::#edge, #value); })
+}
+
 fn emit_aspect_ratio(tokens: &[TokenTree], span: Span) -> syn::Result<TokenStream2> {
     if tokens.len() == 1 {
         if let Some(n) = parse_number(&tokens[0]) {
@@ -177,35 +218,38 @@ pub(crate) fn emit_var(
 ) -> syn::Result<Option<TokenStream2>> {
     use crate::value::opt_default;
     // Helper: resolve default tokens to a Length expression.
-    let len_default = |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
-        match tokens {
-            None => Ok(None),
-            Some(t) => {
-                let len = parse_length(t).ok_or_else(|| unsupported(prop, t, span))?;
-                Some(emit_as_length(&len, span)).transpose()
+    let len_default =
+        |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
+            match tokens {
+                None => Ok(None),
+                Some(t) => {
+                    let len = parse_length(t).ok_or_else(|| unsupported(prop, t, span))?;
+                    Some(emit_as_length(&len, span)).transpose()
+                }
             }
-        }
-    };
+        };
     // Helper: resolve default tokens to a DefiniteLength expression.
-    let def_default = |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
-        match tokens {
-            None => Ok(None),
-            Some(t) => {
-                let len = parse_length(t).ok_or_else(|| unsupported(prop, t, span))?;
-                Some(emit_as_definite(&len, prop, span)).transpose()
+    let def_default =
+        |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
+            match tokens {
+                None => Ok(None),
+                Some(t) => {
+                    let len = parse_length(t).ok_or_else(|| unsupported(prop, t, span))?;
+                    Some(emit_as_definite(&len, prop, span)).transpose()
+                }
             }
-        }
-    };
+        };
     // Helper: resolve default tokens to a number.
-    let num_default = |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
-        match tokens {
-            None => Ok(None),
-            Some(t) => {
-                let n = crate::value::number_value(t, prop, span)?;
-                Ok(Some(quote! { #n as f32 }))
+    let num_default =
+        |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
+            match tokens {
+                None => Ok(None),
+                Some(t) => {
+                    let n = crate::value::number_value(t, prop, span)?;
+                    Ok(Some(quote! { #n as f32 }))
+                }
             }
-        }
-    };
+        };
     match prop {
         "width" | "height" | "min-width" | "min-height" | "max-width" | "max-height" => {
             let default = len_default(default_tokens, prop)?;
@@ -236,20 +280,49 @@ pub(crate) fn emit_var(
                 s.padding.left = Some(__v);
             }))
         }
-        "padding-top" | "padding-right" | "padding-bottom" | "padding-left"
-        | "padding-inline" | "padding-block" => {
+        "padding-top"
+        | "padding-right"
+        | "padding-bottom"
+        | "padding-left"
+        | "padding-inline"
+        | "padding-block"
+        | "padding-inline-start"
+        | "padding-inline-end" => {
             let default = def_default(default_tokens, prop)?;
             let default = opt_default(default);
             match prop {
-                "padding-top" => Ok(Some(quote! { s.padding.top = Some(::vgui::__var_definite(#name, #default)); })),
-                "padding-right" => Ok(Some(quote! { s.padding.right = Some(::vgui::__var_definite(#name, #default)); })),
-                "padding-bottom" => Ok(Some(quote! { s.padding.bottom = Some(::vgui::__var_definite(#name, #default)); })),
-                "padding-left" => Ok(Some(quote! { s.padding.left = Some(::vgui::__var_definite(#name, #default)); })),
+                "padding-top" => Ok(Some(
+                    quote! { s.padding.top = Some(::vgui::__var_definite(#name, #default)); },
+                )),
+                "padding-right" => Ok(Some(
+                    quote! { s.padding.right = Some(::vgui::__var_definite(#name, #default)); },
+                )),
+                "padding-bottom" => Ok(Some(
+                    quote! { s.padding.bottom = Some(::vgui::__var_definite(#name, #default)); },
+                )),
+                "padding-left" => Ok(Some(
+                    quote! { s.padding.left = Some(::vgui::__var_definite(#name, #default)); },
+                )),
                 "padding-inline" => Ok(Some(quote! {
                     let __v = ::vgui::__var_definite(#name, #default);
                     s.padding.left = Some(__v);
                     s.padding.right = Some(__v);
                 })),
+                "padding-inline-start" | "padding-inline-end" => {
+                    let edge = if prop.ends_with("start") {
+                        "Start"
+                    } else {
+                        "End"
+                    };
+                    let edge = Ident::new(edge, span);
+                    Ok(Some(quote! {
+                        ::vgui::__set_logical_padding(
+                            s,
+                            ::vgui::LogicalEdge::#edge,
+                            ::vgui::__var_definite(#name, #default),
+                        );
+                    }))
+                }
                 "padding-block" => Ok(Some(quote! {
                     let __v = ::vgui::__var_definite(#name, #default);
                     s.padding.top = Some(__v);
@@ -269,20 +342,49 @@ pub(crate) fn emit_var(
                 s.margin.left = Some(__v);
             }))
         }
-        "margin-top" | "margin-right" | "margin-bottom" | "margin-left"
-        | "margin-inline" | "margin-block" => {
+        "margin-top"
+        | "margin-right"
+        | "margin-bottom"
+        | "margin-left"
+        | "margin-inline"
+        | "margin-block"
+        | "margin-inline-start"
+        | "margin-inline-end" => {
             let default = len_default(default_tokens, prop)?;
             let default = opt_default(default);
             match prop {
-                "margin-top" => Ok(Some(quote! { s.margin.top = Some(::vgui::__var_length(#name, #default)); })),
-                "margin-right" => Ok(Some(quote! { s.margin.right = Some(::vgui::__var_length(#name, #default)); })),
-                "margin-bottom" => Ok(Some(quote! { s.margin.bottom = Some(::vgui::__var_length(#name, #default)); })),
-                "margin-left" => Ok(Some(quote! { s.margin.left = Some(::vgui::__var_length(#name, #default)); })),
+                "margin-top" => Ok(Some(
+                    quote! { s.margin.top = Some(::vgui::__var_length(#name, #default)); },
+                )),
+                "margin-right" => Ok(Some(
+                    quote! { s.margin.right = Some(::vgui::__var_length(#name, #default)); },
+                )),
+                "margin-bottom" => Ok(Some(
+                    quote! { s.margin.bottom = Some(::vgui::__var_length(#name, #default)); },
+                )),
+                "margin-left" => Ok(Some(
+                    quote! { s.margin.left = Some(::vgui::__var_length(#name, #default)); },
+                )),
                 "margin-inline" => Ok(Some(quote! {
                     let __v = ::vgui::__var_length(#name, #default);
                     s.margin.left = Some(__v);
                     s.margin.right = Some(__v);
                 })),
+                "margin-inline-start" | "margin-inline-end" => {
+                    let edge = if prop.ends_with("start") {
+                        "Start"
+                    } else {
+                        "End"
+                    };
+                    let edge = Ident::new(edge, span);
+                    Ok(Some(quote! {
+                        ::vgui::__set_logical_margin(
+                            s,
+                            ::vgui::LogicalEdge::#edge,
+                            ::vgui::__var_length(#name, #default),
+                        );
+                    }))
+                }
                 "margin-block" => Ok(Some(quote! {
                     let __v = ::vgui::__var_length(#name, #default);
                     s.margin.top = Some(__v);
@@ -306,12 +408,16 @@ pub(crate) fn emit_var(
             let default = len_default(default_tokens, prop)?;
             let default = opt_default(default);
             let edge = Ident::new(prop, span);
-            Ok(Some(quote! { s.inset.#edge = Some(::vgui::__var_length(#name, #default)); }))
+            Ok(Some(
+                quote! { s.inset.#edge = Some(::vgui::__var_length(#name, #default)); },
+            ))
         }
         "aspect-ratio" => {
             let default = num_default(default_tokens, prop)?;
             let default = opt_default(default);
-            Ok(Some(quote! { s.aspect_ratio = Some(::vgui::__var_number(#name, #default)); }))
+            Ok(Some(
+                quote! { s.aspect_ratio = Some(::vgui::__var_number(#name, #default)); },
+            ))
         }
         _ => Ok(None),
     }

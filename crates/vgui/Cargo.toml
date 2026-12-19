@@ -17,6 +17,11 @@ vgui-tailwind.workspace = true
 vgui-tailwind-core.workspace = true
 shortcuts.workspace = true
 anyhow = "1"
+icu_plurals.workspace = true
+icu_locale_core.workspace = true
+fixed_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 
 [features]
 default = []

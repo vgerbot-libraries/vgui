@@ -5,23 +5,29 @@ description: Render sent and received chat messages and a scrollable transcript.
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `bubble` module exports `Message`, `BubbleSide`, `bubble()`, and `message_scroller()`.
+The `bubble` module exports `ChatMessage`, `BubbleSide`, `bubble()`, `chat_transcript()`, and `message_scroller()`. The separate `message` module provides composable rows and a virtualized, entity-backed transcript.
 
 <LiveRustExample example="bubble" previewTitle="Scrollable chat transcript" />
 
-## API
+## Simple transcript
 
 | API | Description |
 | --- | --- |
-| `Message::new(author, text, time, side)` | Creates a message from an author, body text, timestamp label, and `BubbleSide`. |
-| `Message` fields | Public `author`, `text`, `time: String`, and `side: BubbleSide`. |
+| `ChatMessage::new(author, text, time, side)` | Creates a message from an author, body text, timestamp label, and `BubbleSide`. |
+| `ChatMessage` fields | Public `author`, `text`, `time: String`, and `side: BubbleSide`. |
 | `BubbleSide::Sent` | Right-aligned message with primary colors. |
 | `BubbleSide::Received` | Left-aligned message with muted colors. |
 | `bubble(message)` | Returns one message bubble as an `AnyElement`. |
-| `message_scroller(messages)` | Returns a vertical scrolling transcript for `Vec<Message>`. |
+| `message_scroller(messages)` / `chat_transcript(messages)` | Returns a vertical scrolling transcript for `Vec<ChatMessage>`. |
 
-## Behavior and limitations
+Each bubble column is constrained to at most 360 px. The simple transcript fills its parent's height and scrolls vertically; give it a bounded height as in the example.
 
-Each bubble column is constrained to at most 360 px. `message_scroller` fills its parent's height and scrolls vertically; give it a bounded height, as in the example. It starts at the current scroll origin and does not automatically reveal the newest message. There is no text composer, delivery status, timestamp parsing, persistence, or automatic loading of older messages.
+## Composable rows and virtual scrolling
+
+`Message::new()` builds a row with `.id`, `.role`, `.alignment`, `.avatar`, `.header`, `.content`, and `.footer` slots. `message_start(content)` and `message_end(content)` create common aligned rows. `MessageScrollerState::new(item_count, cx)` owns item count, measured heights, scroll position, and anchor restoration.
+
+Use `message_scroller_with(state, render_row)` for the shadcn-styled virtual transcript. `append`, `prepend`, and `splice` update the collection; `remeasure` records actual item sizes; `scroll_to_item`, `scroll_to_offset`, and `scroll_to_end` control position. `is_scrolled_up` reports whether new content should preserve the reading anchor instead of following the tail. `jump_to_latest` renders the default jump control.
+
+There is no text composer, delivery status, timestamp parsing, persistence, network history loading, or built-in message list model beyond the count and measurements supplied by the application.
 
 [Back to Data Display](../)

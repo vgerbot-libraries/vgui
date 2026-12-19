@@ -1,11 +1,11 @@
 ---
 title: Data Table
-description: Render fixed-width string columns with lexicographic sorting and multi-row selection.
+description: Build sortable, filterable data grids with custom rows, selection modes, resizable columns, and optional virtualization.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `table` module exports `DataTable`, `TableColumn`, `TableState`, and `table()`.
+The `table` module exports `DataTable`, `TableRow`, `TableColumn`, `TableColumnGroup`, `TableController`, `TableState`, and `TableSelectionMode`. The simple entry point accepts the original string-row representation; generic rows and custom cell elements are also supported.
 
 <LiveRustExample example="team_table" previewTitle="Sortable and selectable team table" />
 
@@ -13,15 +13,42 @@ The `table` module exports `DataTable`, `TableColumn`, `TableState`, and `table(
 
 | API | Description |
 | --- | --- |
-| `DataTable::new(columns, rows)` | Takes `Vec<TableColumn>` and `Vec<Vec<String>>`; each row should contain at least one cell per column. |
-| `TableColumn::new(title, width)` | Creates a non-sortable column with a fixed `f32` pixel width. |
-| `.sortable()` | Enables header-click sorting for that column. |
-| `table(data)` | Returns `(AnyElement, Store<TableState>)`; retain the store to read reactive state. |
-| `TableState` fields | `sort_col: Option<usize>`, `sort_asc: bool`, and `selected: Vec<usize>` in original row order. |
-| `.is_selected(row)` / `.toggle(row)` / `.toggle_sort(column)` / `.ordered_indices(rows)` | State helpers used by the controller and available for custom integrations. |
+| `DataTable::new(columns, rows)` | Creates a table from `Vec<TableColumn>` and any row type implementing `TableRow`. `Vec<String>` implements the trait; missing cell indices render as empty strings. |
+| `TableRow::cell_text(column)` | Returns the text used by default cells, filtering, and copy. `sort_text(column)` optionally supplies a separate sort key and defaults to `cell_text`. |
+| `TableColumn::new(title, width)` | Creates a resizable, non-frozen column with a 40 px minimum width. Chain `.sortable()`, `.min_width(px)`, `.resizable(bool)`, or `.frozen(bool)`. |
+| `DataTable::render_cells(...)` | Renders arbitrary elements for each row with `TableCellInfo` containing original row/column indices and selected/active state. |
+| `.sort_by(compare)` | Supplies a stable custom comparator receiving both rows and the original sorted column ID. |
+| `.selection_mode(mode)` | Selects `None`, `Single`, `Multiple`, `Cell`, or `Column`. The default is `Multiple`. |
+| `.viewport_height(px)` | Enables the virtualized body and sets its vertical viewport height. Without it, every display row is materialized. |
+| `.row_height(px)` | Sets the row extent used by layout and virtual scrolling; defaults to 30 px. |
+| `.groups(vec)` | Adds two-level headers. Each `TableColumnGroup` contains a title and original column IDs. |
+| `.on_row_activate(...)`, `.on_copy(...)` | Report row activation and tab-separated copy text. Without an `on_copy` handler, the table writes the text to the clipboard. |
+| `.has_more(bool)`, `.loading(bool)`, `.load_more_threshold(n)`, `.on_load_more(...)` | Configure deduplicated load-more requests as the virtual viewport approaches the end. |
+| `.accessibility_label(...)` | Labels the grid. Rows, cells, and headers expose grid roles and indices. |
+| `table(data)` | Returns `(AnyElement, Store<TableState>)` and creates a controller internally. |
+| `table_with_controller(data, controller)` | Uses a caller-owned `TableController`, allowing filtering, selection, scrolling-related state inspection, and column commands from application code. |
+| `TableController::new()` | Creates persistent table state in the current render scope. Use `snapshot()`, `with_state(...)`, or `store()` to read it. |
 
-## Behavior and limitations
+`TableState` retains original input identities: `selected` contains original row indices, `selected_cells` contains `TableCellPosition { row, column }`, and `selected_columns` contains original column IDs. It also exposes `query`, `active`, `anchor`, `current_cell`, `widths`, and `order`.
 
-Clicking a sortable header cycles ascending, descending, then unsorted; choosing another column starts ascending there. Sorting compares cell strings lexicographically, so numeric and date values are not parsed specially. Clicking a body row toggles multi-selection, and selected indices refer to the original input order even while sorted. Column widths are fixed pixels and cells are strings, not arbitrary elements. There is no pagination, resizing, filtering, inline editing, column hiding, or TanStack/Tabulator integration.
+Controller commands include `set_query`, `toggle_sort`, `click_row`, `select_range`, `select_all`, `clear_selection`, `set_active`, `resize_column`, `move_column`, `move_column_by_keyboard`, `click_cell`, and `select_column`.
+
+## Sorting, filtering, and selection
+
+Clicking a sortable leaf header cycles ascending, descending, then unsorted. Sorting is stable and uses `sort_text` or the custom comparator. Numeric and date values compare as strings unless the row's `sort_text` or comparator provides another representation.
+
+`set_query` performs a case-insensitive substring match across every column's `cell_text`, then applies the active sort. There is no built-in search input; the host supplies one and forwards its value to the controller. Filtering changes display order but not original row IDs.
+
+In `Multiple` mode, row clicks toggle selection, the platform command modifier toggles an individual row, and Shift selects a range; Shift ranges follow the current filtered and sorted display order. `Single` mode replaces the selection on click. Cell mode selects rectangular ranges, while column mode selects original column IDs. Copy produces tab-separated text and newline-separated rows; with no row selection, row-mode copy includes all input rows.
+
+The focused grid handles Up/Down, Home/End, Page Up/Page Down, platform-modifier+A, Escape, and platform-modifier+C or Shift+Insert. Double-clicking a row invokes `on_row_activate`.
+
+## Columns and layout
+
+Dragging a leaf header's right-edge resize handle changes `TableState.widths`; `.resizable(false)` disables that column's handle. `clamped_width(column, proposed_width)` applies the configured `min_width` for custom resize integrations, but the built-in drag path and `TableController::resize_column` currently store finite proposed widths without applying that clamp. Column dragging and `move_column_by_keyboard` can reorder columns only within the same header group and without mixing frozen and non-frozen columns. Invalid moves leave `order` unchanged.
+
+Frozen columns form the leading contiguous prefix of `order`; the remaining columns are rendered alongside them. Both regions use the same row order and selection state. Current limitations are no working horizontal scrolling or visible horizontal scrollbar, no double-click reset to the initial width, no column hiding, no inline cell editing, no pagination, and no built-in column-visibility menu.
+
+Virtualization requires `viewport_height`; it limits constructed body rows to the visible window plus overscan. Large-data behavior is windowed, but this component is not a TanStack Table or Tabulator adapter.
 
 [Back to Data Display](../)

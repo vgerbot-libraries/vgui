@@ -1,0 +1,52 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "Annuler",
+      "Close": "Fermer",
+      "Search": "Rechercher",
+      "NoData": "Aucune donnée",
+      "Loading": "Chargement…",
+      "Retry": "Réessayer",
+      "Remove": "Retirer",
+      "Save": "Enregistrer",
+      "Reset": "Réinitialiser",
+      "Previous": "Précédent",
+      "Next": "Suivant",
+      "Finish": "Terminer",
+      "Back": "Retour",
+      "JumpToLatest": "Aller au plus récent"
+    },
+    "Table": {
+      "NoData": "Aucune donnée",
+      "Loading": "Chargement…",
+      "Retry": "Réessayer",
+      "SelectAll": "Tout sélectionner",
+      "ClearSelection": "Effacer la sélection",
+      "SelectedRows": {
+        "one": "%{count} ligne sélectionnée",
+        "other": "%{count} lignes sélectionnées"
+      }
+    },
+    "Pagination": {
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "Questionnaire": {
+      "back": "Précédent",
+      "next": "Suivant",
+      "finish": "Terminer"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "Aller aux derniers messages"
+    },
+    "Attachment": {
+      "Remove": "Retirer",
+      "Retry": "Réessayer"
+    },
+    "Dialog": {
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "save": "Enregistrer"
+    }
+  }
+}

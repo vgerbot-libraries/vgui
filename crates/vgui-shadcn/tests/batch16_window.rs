@@ -6,9 +6,7 @@
 
 #![cfg(not(target_family = "wasm"))]
 
-use gpui::{
-    div, px, IntoElement, ParentElement, Styled, TestAppContext, VisualTestContext,
-};
+use gpui::{div, px, IntoElement, ParentElement, Styled, TestAppContext, VisualTestContext};
 use vgui_shadcn::prelude::*;
 
 fn draw(cx: &mut VisualTestContext) {

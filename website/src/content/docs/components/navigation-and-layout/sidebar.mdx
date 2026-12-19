@@ -1,9 +1,9 @@
 ---
 title: Sidebar
-description: Compose a fixed-width navigation landmark with controlled selectable items.
+description: Compose controlled navigation with groups, badges, collapse state, and a mobile drawer.
 ---
 
-`sidebar` provides the generated `Sidebar` and `SidebarItem` components.
+`sidebar` provides the basic components plus controlled collapse, grouped sections, separators, mobile presentation, and item options.
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
@@ -11,17 +11,23 @@ import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
 ## API
 
-Neither generated component has a `Default`; provide all fields.
-
-| Component | Fields |
+| Constructor or type | Behavior |
 | --- | --- |
-| `Sidebar` | `children: Vec<AnyElement>`. Its surface is fixed at 240 px wide and full height. |
-| `SidebarItem` | `label: String`, `icon: String`, `active: bool`, `on_click: Box<dyn Fn(&mut App)>`. |
+| `sidebar(children)` / `<Sidebar>` | Navigation landmark fixed at 240 px wide and full height. |
+| `sidebar_item(label, icon, active, on_click)` / `<SidebarItem>` | Controlled item with a text/glyph icon. |
+| `sidebar_item_with_options(label, icon, active, options, on_click)` | Adds `SidebarItemOptions { disabled, badge, tooltip }`. |
+| `sidebar_collapsible(collapsed, on_toggle, children)` | Controlled width transition between 240 px and 56 px, with a toggle button. |
+| `SidebarOptions` | Configures `width`, `collapsed_width`, and `collapsible` for custom compositions; defaults are 240, 56, and `true`. |
+| `sidebar_group(label, children)` | Labeled section containing application items. |
+| `sidebar_separator()` | Horizontal divider between groups. |
+| `sidebar_mobile(open, on_close, children)` | Left-edge modal drawer for narrow layouts. |
 
-`icon` is a text/glyph string rendered beside the label; it is not an icon-name lookup.
+`icon` is rendered as text beside the label, not resolved as an icon name. A disabled item does not invoke its click handler; `badge` is optional trailing text and `tooltip` opens while the item is hovered.
 
 ## Behavior and limitations
 
-Selection is fully controlled: update the state used for each item's `active` flag in `on_click`. The sidebar is a Navigation landmark and items expose selected state. There is no router integration, automatic selection, collapse button, responsive mobile drawer, or nesting API. Content overflow is hidden.
+Selection and collapse state are controlled by application code. Update the state used for `active` and `collapsed` from the corresponding callbacks. The sidebar exposes a Navigation landmark and items expose selected state. Mobile dismissal uses the drawer's Escape, backdrop, and focus behavior.
+
+There is no router integration, automatic selection, persistent collapse storage, or nested tree behavior. Overflow is hidden; add application scrolling when the item list exceeds the available height.
 
 [Back to Navigation & Layout](../)

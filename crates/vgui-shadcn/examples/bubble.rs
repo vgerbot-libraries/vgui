@@ -12,49 +12,49 @@ fn bubble() -> impl gpui::IntoElement {
     apply_theme(false);
 
     let messages = vec![
-        Message::new(
+        ChatMessage::new(
             "Ada",
             "The display guide is ready.",
             "10:01",
             BubbleSide::Received,
         ),
-        Message::new(
+        ChatMessage::new(
             "You",
             "I will review the examples.",
             "10:02",
             BubbleSide::Sent,
         ),
-        Message::new(
+        ChatMessage::new(
             "Ada",
             "The transcript uses a bounded scroll area.",
             "10:03",
             BubbleSide::Received,
         ),
-        Message::new(
+        ChatMessage::new(
             "You",
             "That keeps the preview compact.",
             "10:04",
             BubbleSide::Sent,
         ),
-        Message::new(
+        ChatMessage::new(
             "Ada",
             "Each message has an author and timestamp.",
             "10:05",
             BubbleSide::Received,
         ),
-        Message::new(
+        ChatMessage::new(
             "You",
             "Sent messages align to the right.",
             "10:06",
             BubbleSide::Sent,
         ),
-        Message::new(
+        ChatMessage::new(
             "Ada",
             "Received messages align to the left.",
             "10:07",
             BubbleSide::Received,
         ),
-        Message::new(
+        ChatMessage::new(
             "You",
             "Wheel over the transcript to read more.",
             "10:08",

@@ -52,11 +52,7 @@ fn bench_construction() -> u128 {
                 platform: i & 8 != 0,
                 function: false,
             };
-            let kc = if i & 16 != 0 {
-                Some("x")
-            } else {
-                None
-            };
+            let kc = if i & 16 != 0 { Some("x") } else { None };
             make_keystroke(key, kc, mods)
         })
         .collect();
@@ -141,7 +137,11 @@ fn bench_new_constructor() -> u128 {
             i & 4 != 0,
             i & 8 != 0,
             i & 16 != 0,
-            if i & 32 != 0 { Some("A".to_string()) } else { None },
+            if i & 32 != 0 {
+                Some("A".to_string())
+            } else {
+                None
+            },
         );
         acc = acc.wrapping_add(ev.key.len() as u64);
         acc = acc.wrapping_add(ev.is_propagation_stopped() as u64);

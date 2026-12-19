@@ -25,6 +25,8 @@ thread_local! {
     /// Current viewport width in pixels, set during render for breakpoint
     /// resolution. `None` outside a render scope.
     static VIEWPORT_WIDTH: RefCell<Option<f32>> = const { RefCell::new(None) };
+    /// Current viewport height in pixels, set during render.
+    static VIEWPORT_HEIGHT: RefCell<Option<f32>> = const { RefCell::new(None) };
     /// Current window handle, set during render for imperative window
     /// control via `with_window`. `None` outside a render scope.
     static WINDOW_HANDLE: RefCell<Option<gpui::AnyWindowHandle>> = const { RefCell::new(None) };
@@ -167,14 +169,21 @@ pub fn exit_child_scope() {
     });
 }
 
-pub(crate) fn set_viewport_width(width: f32) {
+pub(crate) fn set_viewport_size(width: f32, height: f32) {
     VIEWPORT_WIDTH.with(|w| *w.borrow_mut() = Some(width));
+    VIEWPORT_HEIGHT.with(|h| *h.borrow_mut() = Some(height));
 }
 
 /// Get the current viewport width, or `None` if outside a render scope.
 #[doc(hidden)]
 pub fn get_viewport_width() -> Option<f32> {
     VIEWPORT_WIDTH.with(|w| w.borrow().clone())
+}
+
+/// Get the current viewport height, or `None` if outside a render scope.
+#[doc(hidden)]
+pub fn get_viewport_height() -> Option<f32> {
+    VIEWPORT_HEIGHT.with(|h| h.borrow().clone())
 }
 
 pub(crate) fn set_window_handle(handle: gpui::AnyWindowHandle) {
@@ -251,7 +260,8 @@ fn current() -> Current {
 
 /// Run a closure with the current VguiRoot context. Panics if not inside a
 /// VguiRoot render (same precondition as `create_signal`).
-pub(crate) fn with_root_cx<R>(f: impl FnOnce(&mut gpui::Context<VguiRoot>) -> R) -> R {
+#[doc(hidden)]
+pub fn with_root_cx<R>(f: impl FnOnce(&mut gpui::Context<VguiRoot>) -> R) -> R {
     let cur = current();
     let cx = unsafe { &mut *cur.cx };
     f(cx)
@@ -594,7 +604,8 @@ pub fn create_store<T: Clone + 'static>(initial: T) -> (Store<T>, SetStore<T>) {
 /// slot (mirroring `create_signal`). The same `Entity<T>` handle is returned
 /// on every render so gpui keeps the view alive and its editing/drag state
 /// persists across re-renders.
-pub(crate) fn get_or_create_view<T: gpui::Render + 'static>(
+#[doc(hidden)]
+pub fn get_or_create_view<T: gpui::Render + 'static>(
     factory: impl FnOnce(&mut gpui::Context<VguiRoot>) -> gpui::Entity<T>,
 ) -> gpui::Entity<T> {
     let cur = current();

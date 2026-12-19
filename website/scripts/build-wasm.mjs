@@ -7,11 +7,12 @@ const websiteRoot = fileURLToPath(new URL('../', import.meta.url));
 const repositoryRoot = resolve(websiteRoot, '..');
 import { componentEntries } from '../src/data/components.ts';
 const cargo = process.platform === 'win32' ? 'cargo.cmd' : 'cargo';
+const requested = process.env.VGUI_EXAMPLES?.split(',').map((name) => name.trim()).filter(Boolean);
 const examples = [
   { package: 'vgui', example: 'counter' },
   { package: 'vgui-shadcn', example: 'themed_view' },
   ...componentEntries.map(({ example }) => ({ package: 'vgui-shadcn', example })),
-];
+].filter(({ example }) => !requested || requested.includes(example));
 
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: repositoryRoot, stdio: 'inherit' });

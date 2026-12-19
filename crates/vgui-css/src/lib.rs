@@ -8,16 +8,16 @@ use proc_macro::TokenStream;
 use proc_macro2::{Span, TokenStream as TokenStream2, TokenTree};
 use quote::quote;
 
-mod parse;
-mod value;
+mod box_model;
 mod color;
+mod cssvalue;
 mod keywords;
 mod layout;
-mod box_model;
-mod visual;
+mod parse;
 mod text;
-mod cssvalue;
+mod value;
 mod variants;
+mod visual;
 
 #[proc_macro]
 pub fn css(input: TokenStream) -> TokenStream {
@@ -181,7 +181,6 @@ fn emit_var_prop(
         format!("property '{prop}' does not support var()"),
     ))
 }
-
 
 fn emit_interp_prop(prop: &str, expr: TokenStream2, span: Span) -> syn::Result<TokenStream2> {
     macro_rules! try_cat {

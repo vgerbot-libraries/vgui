@@ -15,8 +15,8 @@
 use std::cell::Cell;
 
 use gpui::{
-    Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Size,
-    Window, px,
+    px, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
+    Size, Window,
 };
 
 /// The physical input type that produced a [`PointerEvent`].
@@ -489,7 +489,10 @@ pub fn has_active_drag() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Size, px};
+    use gpui::{
+        px, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
+        Size,
+    };
 
     fn ks(key: &str, key_char: Option<&str>, mods: Modifiers) -> Keystroke {
         Keystroke {
@@ -516,7 +519,14 @@ mod tests {
         let k = ks("a", Some("a"), Modifiers::default());
         assert_eq!(web_key(&k), "a");
         // Shifted letter: gpui keeps key "a" but key_char "A".
-        let k = ks("a", Some("A"), Modifiers { shift: true, ..Default::default() });
+        let k = ks(
+            "a",
+            Some("A"),
+            Modifiers {
+                shift: true,
+                ..Default::default()
+            },
+        );
         assert_eq!(web_key(&k), "A");
     }
 
@@ -553,7 +563,13 @@ mod tests {
 
     #[test]
     fn keyboard_event_from_keystroke_flags_and_repeat() {
-        let m = Modifiers { shift: true, control: true, alt: true, platform: true, function: false };
+        let m = Modifiers {
+            shift: true,
+            control: true,
+            alt: true,
+            platform: true,
+            function: false,
+        };
         let k = ks("a", Some("A"), m);
         let ev = KeyboardEvent::from_keystroke(&k, true);
         assert_eq!(ev.key, "A");
@@ -574,9 +590,7 @@ mod tests {
 
     #[test]
     fn keyboard_event_new_constructor() {
-        let ev = KeyboardEvent::new(
-            "Enter", "Enter", true, false, true, false, false, None,
-        );
+        let ev = KeyboardEvent::new("Enter", "Enter", true, false, true, false, false, None);
         assert_eq!(ev.key, "Enter");
         assert_eq!(ev.code, "Enter");
         assert!(ev.repeat);
@@ -600,7 +614,13 @@ mod tests {
             (MouseButton::Right, 2, 2),
             (MouseButton::Middle, 1, 4),
         ] {
-            let e = MouseDownEvent { button, position: pt(10.0, 20.0), modifiers: mods, click_count: 2, first_mouse: false };
+            let e = MouseDownEvent {
+                button,
+                position: pt(10.0, 20.0),
+                modifiers: mods,
+                click_count: 2,
+                first_mouse: false,
+            };
             let p = PointerEvent::from_mouse_down(&e);
             assert_eq!(p.button, web);
             assert_eq!(p.buttons, mask);
@@ -615,7 +635,12 @@ mod tests {
 
     #[test]
     fn pointer_up_buttons_zero() {
-        let e = MouseUpEvent { button: MouseButton::Left, position: pt(1.0, 2.0), modifiers: Modifiers::default(), click_count: 1 };
+        let e = MouseUpEvent {
+            button: MouseButton::Left,
+            position: pt(1.0, 2.0),
+            modifiers: Modifiers::default(),
+            click_count: 1,
+        };
         let p = PointerEvent::from_mouse_up(&e);
         assert_eq!(p.button, 0);
         assert_eq!(p.buttons, 0);
@@ -624,14 +649,22 @@ mod tests {
     #[test]
     fn pointer_move_button_minus_one_and_mask() {
         // No button pressed.
-        let e = MouseMoveEvent { position: pt(5.0, 6.0), pressed_button: None, modifiers: Modifiers::default() };
+        let e = MouseMoveEvent {
+            position: pt(5.0, 6.0),
+            pressed_button: None,
+            modifiers: Modifiers::default(),
+        };
         let p = PointerEvent::from_mouse_move(&e);
         assert_eq!(p.button, -1);
         assert_eq!(p.buttons, 0);
         assert_eq!(p.click_count, 0);
 
         // Left dragged.
-        let e = MouseMoveEvent { position: pt(5.0, 6.0), pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() };
+        let e = MouseMoveEvent {
+            position: pt(5.0, 6.0),
+            pressed_button: Some(MouseButton::Left),
+            modifiers: Modifiers::default(),
+        };
         let p = PointerEvent::from_mouse_move(&e);
         assert_eq!(p.button, -1);
         assert_eq!(p.buttons, 1);
@@ -639,7 +672,10 @@ mod tests {
 
     #[test]
     fn resize_event_from_size() {
-        let s: Size<Pixels> = Size { width: px(800.0), height: px(600.0) };
+        let s: Size<Pixels> = Size {
+            width: px(800.0),
+            height: px(600.0),
+        };
         let ev = ResizeEvent::from_size(s);
         assert_eq!(ev.width, 800.0);
         assert_eq!(ev.height, 600.0);

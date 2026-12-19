@@ -13,8 +13,9 @@ fn avatar_element(initials: String, size: f32, src: Option<String>) -> gpui::Any
         font-size: 12px;
         font-weight: 600;
     };
+    let base = style;
     style = vgui::Css::new(move |refinement| {
-        *refinement = style.refine(std::mem::take(refinement));
+        *refinement = base.clone().refine(std::mem::take(refinement));
         refinement.size.width = Some(gpui::Length::from(gpui::px(size)));
         refinement.size.height = Some(gpui::Length::from(gpui::px(size)));
     });

@@ -30,7 +30,6 @@ struct Harness {
     last_name: String,
 }
 
-
 #[test]
 fn store_select_filters_unchanged_slices() {
     // This test can't use the helper above easily because we need

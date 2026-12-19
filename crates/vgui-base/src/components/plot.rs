@@ -217,6 +217,75 @@ impl PlotScale {
     }
 }
 
+/// One point selected near a pointer position.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NearestPoint {
+    pub series: usize,
+    pub point: usize,
+    pub x: f32,
+    pub y: f32,
+    /// Squared distance in normalized plot coordinates.
+    pub distance_squared: f32,
+}
+
+impl PlotScale {
+    /// Find the sample nearest to a pointer in plot-local pixel coordinates.
+    ///
+    /// Both axes are normalized by the plot dimensions before comparing, so a
+    /// wide plot does not make horizontal distance dominate by accident.
+    pub fn nearest_point(
+        &self,
+        series: &[PlotSeries],
+        local: (f32, f32),
+        plot_size: (f32, f32),
+        max_distance: Option<f32>,
+    ) -> Option<NearestPoint> {
+        let width = plot_size.0.max(1.0);
+        let height = plot_size.1.max(1.0);
+        let px = local.0 / width;
+        let py = 1.0 - local.1 / height;
+        let mut best: Option<NearestPoint> = None;
+        for (series_index, series) in series.iter().enumerate() {
+            for (point_index, &(x, y)) in series.points.iter().enumerate() {
+                if !x.is_finite() || !y.is_finite() {
+                    continue;
+                }
+                let dx = self.x_fraction(x) - px;
+                let dy = self.y_fraction(y) - py;
+                let distance_squared = dx * dx + dy * dy;
+                if best
+                    .as_ref()
+                    .is_none_or(|best| distance_squared < best.distance_squared)
+                {
+                    best = Some(NearestPoint {
+                        series: series_index,
+                        point: point_index,
+                        x,
+                        y,
+                        distance_squared,
+                    });
+                }
+            }
+        }
+        let limit = max_distance.map(|pixels| (pixels / width).powi(2) * 2.0);
+        best.filter(|best| limit.is_none_or(|limit| best.distance_squared <= limit))
+    }
+
+    /// Map a sample to plot-local pixel coordinates, with y growing downward.
+    pub fn map_point(&self, x: f32, y: f32, plot_size: (f32, f32)) -> (f32, f32) {
+        (self.map_x(x, plot_size.0), self.map_y(y, plot_size.1))
+    }
+}
+
+/// Clamp a plot tooltip inside the canvas, in canvas-local coordinates.
+pub fn plot_tooltip_position(
+    pointer: (f32, f32),
+    canvas_size: (f32, f32),
+    tooltip_size: (f32, f32),
+) -> (f32, f32) {
+    crate::components::chart::clamped_tooltip_position(pointer, canvas_size, tooltip_size)
+}
+
 /// Generate `intervals + 1` linearly spaced values between `min` and `max`.
 pub fn ticks((min, max): (f32, f32), intervals: usize) -> Vec<f32> {
     if intervals == 0 {
@@ -276,6 +345,24 @@ mod tests {
         assert_eq!(ticks[0], 0.0);
         assert_eq!(ticks[5], 10.0);
         assert_eq!(ticks[2], 4.0);
+    }
+
+    #[test]
+    fn nearest_point_ignores_non_finite_and_uses_pointer() {
+        let scale = PlotScale::new(((0.0, 10.0), (0.0, 10.0)));
+        let series = vec![
+            PlotSeries::new("a", vec![(2.0, 2.0), (8.0, 8.0)]),
+            PlotSeries::new("b", vec![(f32::NAN, 5.0), (7.0, 7.0)]),
+        ];
+        let hit = scale
+            .nearest_point(&series, (78.0, 22.0), (100.0, 100.0), None)
+            .unwrap();
+        assert_eq!(hit.series, 0);
+        assert_eq!(hit.point, 1);
+        assert_eq!((hit.x, hit.y), (8.0, 8.0));
+        assert!(scale
+            .nearest_point(&series, (0.0, 100.0), (100.0, 100.0), Some(3.0))
+            .is_none());
     }
 
     #[test]

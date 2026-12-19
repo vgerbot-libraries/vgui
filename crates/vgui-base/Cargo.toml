@@ -12,6 +12,13 @@ categories.workspace = true
 [dependencies]
 vgui.workspace = true
 gpui.workspace = true
+ropey.workspace = true
+similar.workspace = true
+pulldown-cmark.workspace = true
+html5ever.workspace = true
+markup5ever_rcdom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 
 [features]
 default = []

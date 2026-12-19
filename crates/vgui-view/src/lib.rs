@@ -4,11 +4,11 @@
 //! element builder expressions.
 extern crate proc_macro;
 
-mod parse;
-mod emit;
-mod control;
-mod component;
 mod builtin;
+mod component;
+mod control;
+mod emit;
+mod parse;
 mod provider;
 mod vgui_component;
 

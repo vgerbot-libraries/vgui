@@ -21,7 +21,9 @@ mod child;
 mod clipboard;
 mod context;
 mod control;
+mod direction;
 mod event;
+mod focus_trap;
 mod form;
 mod grid_areas;
 mod history;
@@ -49,24 +51,45 @@ mod window;
 /// In-memory headless window and input simulation for interaction tests.
 #[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
 pub mod headless;
+pub use crate::a11y::{with_a11y_extensions, A11yElement, A11yExtensions, LiveRegionPriority};
 
 pub use crate::breakpoint::__apply_breakpoint_styles;
 pub use crate::breakpoint::Breakpoint;
-pub use crate::canvas::{canvas_element, color, CanvasTextAlign, Context2D, TextMetrics};
+pub use crate::canvas::{
+    canvas_element, color, parse_color, CanvasTextAlign, ColorParseError, Context2D, TextMetrics,
+};
 pub use crate::child::{click, into_child, IntoViewChild};
 pub use crate::clipboard::{read_text, write_text};
 pub use crate::context::{__provider_scope_enter, __provider_scope_exit};
 pub use crate::context::{provide_context, use_context, use_context_or, Context, ProviderGuard};
 pub use crate::control::{details, for_each, for_each_or, meter, progress, show, show_when};
+#[doc(hidden)]
+pub use crate::direction::{
+    __resolve_logical_text_align, __set_logical_margin, __set_logical_padding, __tw_margin_end,
+    __tw_margin_start, __tw_padding_end, __tw_padding_start,
+};
+pub use crate::direction::{
+    direction, global_direction, provide_direction, resolve_edge, set_direction,
+    set_global_direction, set_logical_margin, set_logical_padding, set_tree_indent, use_direction,
+    Direction, DirectionContext, DirectionProvider, LogicalDirectionExt, LogicalEdge,
+    LogicalTextAlign, PhysicalEdge, DIRECTION_CONTEXT,
+};
 pub use crate::event::{
     has_active_drag, KeyboardEvent, PointerEvent, PointerType, ResizeEvent, WheelEvent,
 };
 pub use crate::form::{__form_reset, __form_submit, form_scope};
 pub use crate::history::UndoHistory;
-pub use crate::i18n::{locale, register_messages, set_locale, translate, use_i18n, DEFAULT_LOCALE};
+#[doc(hidden)]
+pub use crate::i18n::__translate_args;
+pub use crate::i18n::{
+    load_builtin_catalog_json, load_catalog_json, locale, notify_i18n, plural_category,
+    register_builtin_messages, register_messages, set_fallback_locales, set_locale, translate,
+    translate_checked, translate_count, translate_with, use_i18n, Catalog, I18nCore, I18nError,
+    PluralCategory, PluralOperands, DEFAULT_LOCALE,
+};
 pub use crate::input_text::{
-    input_cb, str_change_cb, text_area, text_input, TextAreaProps, TextInput, TextInputProps,
-    TextKind,
+    input_cb, normalize_highlights, str_change_cb, text_area, text_input, TextAreaProps, TextInput,
+    TextInputProps, TextKind,
 };
 pub use crate::input_widgets::{__radiogroup_scope_enter, __radiogroup_scope_exit};
 pub use crate::input_widgets::{
@@ -76,13 +99,14 @@ pub use crate::input_widgets::{
 };
 pub use crate::label::{__label_scope_enter, focus_label_target, label_scope_exit, LabelTarget};
 pub use crate::overlay::{
-    dialog, dialog_with_options, floating, floating_at, portal, DialogOptions,
+    dialog, dialog_with_options, floating, floating_at, floating_at_with_options,
+    floating_with_options, portal, DialogAlignment, DialogOptions, FloatingOptions, Placement,
 };
 pub use crate::reactive::{
     create_effect, create_memo, create_signal, create_store, enter_child_scope, exit_child_scope,
-    index_list, index_list_or, next_auto_id, on_cleanup, set_interval, set_timeout, use_interval,
-    use_key_down, use_key_up, IntervalHandle, ReadSignal, SetStore, Store, TimeoutHandle,
-    WriteSignal,
+    get_viewport_height, get_viewport_width, index_list, index_list_or, next_auto_id, on_cleanup,
+    set_interval, set_timeout, use_interval, use_key_down, use_key_up, IntervalHandle, ReadSignal,
+    SetStore, Store, TimeoutHandle, WriteSignal,
 };
 pub use crate::ref_handle::NodeRef;
 pub use crate::root::{mount, VguiRoot};
@@ -92,7 +116,8 @@ pub use crate::shortcuts::{
     KeymapOptions, Shortcut, ShortcutContext, ShortcutEvent, Shortcuts,
 };
 pub use crate::virtual_list::{
-    use_scroll_handle, ScrollStrategy, UniformListScrollHandle, VirtualListState,
+    use_scroll_handle, ScrollStrategy, UniformListScrollHandle, VirtualListController,
+    VirtualListState,
 };
 pub use gpui::{CursorStyle, DragMoveEvent, ExternalPaths};
 // Hidden macro-facing converters wrapping user closures into gpui listeners.
@@ -104,6 +129,7 @@ pub use crate::event::{
     __dom_contextmenu, __dom_dblclick, __dom_hover, __dom_key_down, __dom_key_up,
     __dom_pointer_down, __dom_pointer_move, __dom_pointer_up, __dom_wheel,
 };
+pub use crate::focus_trap::FocusTrapRegistration;
 pub use crate::img::__img_with_events;
 pub use crate::reactive::__register_resize_handler;
 pub use crate::reactive::{__register_key_down_handler, __register_key_up_handler};
@@ -139,6 +165,10 @@ pub use crate::web::intercept_keyboard_events;
 
 // Hidden helper called by macro-emitted `ref=` code.
 pub use crate::reactive::__bind_ref;
+#[doc(hidden)]
+pub use crate::reactive::get_or_create_view as __get_or_create_view;
+#[doc(hidden)]
+pub use crate::reactive::with_root_cx as __with_root_cx;
 
 // Hidden helpers called by macro-emitted <Switch>/<Index> code.
 pub use crate::reactive::__try_current;

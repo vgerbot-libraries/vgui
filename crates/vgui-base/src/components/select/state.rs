@@ -4,12 +4,20 @@
 //! owns the reactive signals and focus/scroll handles shared by the trigger,
 //! search input and option list.
 
+use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Duration;
 
-use gpui::{App, Entity, Focusable, Window};
-use vgui::{NodeRef, ReadSignal, ScrollStrategy, TextInput, UniformListScrollHandle, WriteSignal};
+use gpui::{App, AppContext, Entity, Focusable, IntoElement, Render, Window};
+use vgui::{
+    set_timeout, NodeRef, ReadSignal, ScrollStrategy, TextInput, TimeoutHandle,
+    UniformListScrollHandle, WriteSignal,
+};
 
-use super::types::{ChangeHandler, DismissHandler, Matcher, SelectItems, VisibleRow};
+use super::types::{
+    ChangeHandler, DismissHandler, Matcher, MultiChangeHandler, QueryChangeHandler, SelectItem,
+    SelectItems, VisibleRow,
+};
 
 pub(crate) fn filtered_rows<V>(
     items: &SelectItems<V>,
@@ -109,10 +117,115 @@ pub(crate) fn moved_item(
     positions.get(next).copied()
 }
 
+pub(crate) fn title_for_value<'a, V: PartialEq>(
+    value: &V,
+    items: &'a SelectItems<V>,
+    selected_items: &'a [SelectItem<V>],
+) -> Option<&'a SelectItem<V>> {
+    items
+        .position(value)
+        .and_then(|index| items.get(index))
+        .or_else(|| selected_items.iter().find(|item| &item.value == value))
+}
+
+/// Toggle one value in a controlled multi-selection. `None` means the value
+/// cannot be added because `max_selected` has been reached. Removing a value
+/// is always allowed, including at the limit.
+pub(crate) fn toggled_values<V: Clone + PartialEq>(
+    current: &[V],
+    candidate: &V,
+    max_selected: Option<usize>,
+) -> Option<Vec<V>> {
+    if let Some(index) = current.iter().position(|value| value == candidate) {
+        let mut next = current.to_vec();
+        next.remove(index);
+        return Some(next);
+    }
+    if max_selected.is_some_and(|max| current.len() >= max) {
+        return None;
+    }
+    let mut next = current.to_vec();
+    next.push(candidate.clone());
+    Some(next)
+}
+
+#[cfg(debug_assertions)]
+pub(crate) fn assert_unique_values<V: PartialEq>(items: &SelectItems<V>) {
+    let mut all = Vec::new();
+    match items {
+        SelectItems::Flat(items) => all.extend(items.iter()),
+        SelectItems::Grouped(groups) => {
+            for group in groups {
+                all.extend(group.items.iter());
+            }
+        }
+    }
+    for (index, item) in all.iter().enumerate() {
+        debug_assert!(
+            !all[..index].iter().any(|other| other.value == item.value),
+            "MultiSelect values must be unique"
+        );
+    }
+}
+
+#[cfg(not(debug_assertions))]
+pub(crate) fn assert_unique_values<V>(_items: &SelectItems<V>) {}
+
+/// Owns the optional debounced host query callback across immediate-mode
+/// renders. The entity is kept alive by the component's reactive slot.
+pub(crate) struct QueryScheduler {
+    pending: Rc<RefCell<Option<TimeoutHandle>>>,
+}
+
+impl QueryScheduler {
+    pub(crate) fn entity() -> Entity<Self> {
+        vgui::__get_or_create_view(|cx| {
+            cx.new(|_| Self {
+                pending: Rc::new(RefCell::new(None)),
+            })
+        })
+    }
+
+    pub(crate) fn schedule(
+        &self,
+        query: String,
+        delay: Duration,
+        on_query_change: QueryChangeHandler,
+    ) {
+        self.cancel();
+        let pending = self.pending.clone();
+        let handle = set_timeout(
+            move |cx| {
+                cx.update(|cx| on_query_change(&query, cx));
+            },
+            delay,
+        );
+        *pending.borrow_mut() = Some(handle);
+    }
+
+    /// Cancel a pending callback and report whether one was dropped.
+    pub(crate) fn cancel(&self) -> bool {
+        self.pending.borrow_mut().take().is_some()
+    }
+}
+
+impl Render for QueryScheduler {
+    fn render(
+        &mut self,
+        _window: &mut Window,
+        _cx: &mut gpui::Context<'_, Self>,
+    ) -> impl IntoElement {
+        gpui::Empty
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct Interaction<V> {
     pub items: Rc<SelectItems<V>>,
     pub committed: Option<V>,
+    pub multi_value: Vec<V>,
+    pub on_multi_change: Option<MultiChangeHandler<V>>,
+    pub max_selected: Option<usize>,
     pub disabled: bool,
     pub searchable: bool,
     pub matcher: Option<Matcher<V>>,
@@ -124,6 +237,8 @@ pub(crate) struct Interaction<V> {
     pub set_cursor: WriteSignal<Option<V>>,
     pub on_change: ChangeHandler<V>,
     pub on_dismiss: Option<DismissHandler>,
+    pub on_query_change: Option<QueryChangeHandler>,
+    pub query_scheduler: Option<Entity<QueryScheduler>>,
     pub trigger_ref: NodeRef,
     pub popup_ref: NodeRef,
     pub search: Entity<TextInput>,
@@ -136,12 +251,31 @@ impl<V: Clone + PartialEq + 'static> Interaction<V> {
     }
 
     pub fn current_item(&self, rows: &[VisibleRow]) -> Option<usize> {
-        effective_item(
-            &self.items,
-            rows,
-            self.cursor.get().as_ref(),
-            self.committed.as_ref(),
-        )
+        let committed = self.committed.as_ref().or_else(|| self.multi_value.last());
+        effective_item(&self.items, rows, self.cursor.get().as_ref(), committed)
+    }
+
+    pub fn is_selected(&self, value: &V) -> bool {
+        self.multi_value.contains(value) || self.committed.as_ref() == Some(value)
+    }
+
+    fn resting_cursor(&self) -> Option<V> {
+        self.committed
+            .clone()
+            .or_else(|| self.multi_value.last().cloned())
+    }
+
+    pub fn notify_query_reset(&self, cx: &mut App) {
+        let had_pending = self
+            .query_scheduler
+            .as_ref()
+            .map(|scheduler| scheduler.read(cx).cancel())
+            .unwrap_or(false);
+        if had_pending || !self.query.get().is_empty() {
+            if let Some(on_query_change) = &self.on_query_change {
+                on_query_change("", cx);
+            }
+        }
     }
 
     pub fn scroll_to(&self, rows: &[VisibleRow], item: Option<usize>) {
@@ -178,6 +312,7 @@ impl<V: Clone + PartialEq + 'static> Interaction<V> {
         if !self.open.get() {
             return;
         }
+        self.notify_query_reset(cx);
         self.set_open.set(cx, false);
         self.set_query.set(cx, String::new());
         self.set_cursor.set(cx, cursor);
@@ -189,14 +324,14 @@ impl<V: Clone + PartialEq + 'static> Interaction<V> {
 
     pub fn toggle(&self, window: &mut Window, cx: &mut App) {
         if self.open.get() {
-            self.close(self.committed.clone(), window, cx);
+            self.close(self.resting_cursor(), window, cx);
         } else {
             self.open(window, cx);
         }
     }
 
     pub fn cancel(&self, window: &mut Window, cx: &mut App) {
-        self.close(self.committed.clone(), window, cx);
+        self.close(self.resting_cursor(), window, cx);
     }
 
     pub fn confirm(&self, index: usize, window: &mut Window, cx: &mut App) {
@@ -207,6 +342,14 @@ impl<V: Clone + PartialEq + 'static> Interaction<V> {
             return;
         }
         let value = item.value.clone();
+        if let Some(on_multi_change) = &self.on_multi_change {
+            let Some(next) = toggled_values(&self.multi_value, &value, self.max_selected) else {
+                return;
+            };
+            on_multi_change(next, cx);
+            self.set_cursor.set(cx, Some(value));
+            return;
+        }
         (self.on_change)(Some(value.clone()), cx);
         self.close(Some(value), window, cx);
     }
@@ -235,7 +378,13 @@ impl<V: Clone + PartialEq + 'static> Interaction<V> {
             return;
         }
         self.set_cursor.set(cx, None);
-        (self.on_change)(None, cx);
+        if let Some(on_multi_change) = &self.on_multi_change {
+            if !self.multi_value.is_empty() {
+                on_multi_change(Vec::new(), cx);
+            }
+        } else {
+            (self.on_change)(None, cx);
+        }
     }
 }
 
@@ -303,6 +452,43 @@ mod tests {
             vec![VisibleRow::Item(0)]
         );
         assert!(filtered_rows(&items, "other", Some(&matcher)).is_empty());
+    }
+
+    #[test]
+    fn multi_toggle_preserves_order_and_enforces_the_limit_only_for_additions() {
+        let current = vec![1, 3];
+        assert_eq!(toggled_values(&current, &2, Some(3)), Some(vec![1, 3, 2]));
+        assert_eq!(toggled_values(&current, &2, Some(2)), None);
+        assert_eq!(toggled_values(&current, &3, Some(2)), Some(vec![1]));
+        assert_eq!(toggled_values(&current, &1, None), Some(vec![3]));
+        assert_eq!(toggled_values(&[], &1, Some(0)), None);
+    }
+
+    #[test]
+    fn selected_title_prefers_current_items_then_the_async_cache() {
+        let items = SelectItems::flat(vec![SelectItem::new("Current", 1u8)]);
+        let cached = vec![
+            SelectItem::new("Cached one", 1u8),
+            SelectItem::new("Cached two", 2u8),
+        ];
+        assert_eq!(
+            title_for_value(&1, &items, &cached).map(|item| item.title()),
+            Some("Current")
+        );
+        assert_eq!(
+            title_for_value(&2, &items, &cached).map(|item| item.title()),
+            Some("Cached two")
+        );
+        assert!(title_for_value(&3, &items, &cached).is_none());
+    }
+
+    #[test]
+    #[should_panic(expected = "MultiSelect values must be unique")]
+    fn duplicate_multi_select_values_are_rejected_in_debug_builds() {
+        assert_unique_values(&SelectItems::flat(vec![
+            SelectItem::new("One", 1u8),
+            SelectItem::new("Again", 1u8),
+        ]));
     }
 
     #[test]

@@ -1,0 +1,51 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "取消",
+      "Close": "關閉",
+      "Search": "搜尋",
+      "NoData": "暫無資料",
+      "Loading": "載入中…",
+      "Retry": "重試",
+      "Remove": "移除",
+      "Save": "儲存",
+      "Reset": "重設",
+      "Previous": "上一頁",
+      "Next": "下一頁",
+      "Finish": "完成",
+      "Back": "返回",
+      "JumpToLatest": "跳至最新"
+    },
+    "Table": {
+      "NoData": "暫無資料",
+      "Loading": "載入中…",
+      "Retry": "重試",
+      "SelectAll": "全選",
+      "ClearSelection": "清除選取",
+      "SelectedRows": {
+        "other": "已選取 %{count} 列"
+      }
+    },
+    "Pagination": {
+      "previous": "上一頁",
+      "next": "下一頁"
+    },
+    "Questionnaire": {
+      "back": "上一題",
+      "next": "下一題",
+      "finish": "完成"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "跳至最新訊息"
+    },
+    "Attachment": {
+      "Remove": "移除",
+      "Retry": "重試"
+    },
+    "Dialog": {
+      "cancel": "取消",
+      "close": "關閉",
+      "save": "儲存"
+    }
+  }
+}

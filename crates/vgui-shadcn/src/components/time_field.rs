@@ -24,6 +24,10 @@ pub fn time_field(
     base_time_field(TimeFieldProps {
         with_seconds,
         on_change,
+        value: None,
+        use_12_hour: false,
+        disabled: false,
+        accessibility_label: None,
         styles: TimeFieldStyles {
             root: css! {
                 display: flex;

@@ -1,28 +1,28 @@
 ---
-title: Tooltip（工具提示）
-description: 在锚定元素下方显示由应用控制的文本。
+title: Tooltip
+description: 显示受控或悬停触发的锚定文本提示。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`tooltip` 模块导出生成的 `Tooltip` 组件，它本身不管理悬停或焦点。
+`tooltip` 模块提供受控 `tooltip` 组件，以及自行管理悬停状态的 `hover_tooltip`。
 
-<LiveRustExample example="tooltip" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控锚定工具提示" />
+<LiveRustExample example="tooltip" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="受控锚定文字提示" />
 
 ## API
 
-`Tooltip` 没有 `Default`，必须提供全部字段。
-
-| 字段 | 类型与行为 |
+| 构造函数或字段 | 行为 |
 | --- | --- |
-| `open` | `bool`，控制可见性。 |
-| `anchor` | `NodeRef`，绑定到用于定位的同一个触发器元素。 |
-| `text` | `String`，作为提示的唯一内容。 |
+| `tooltip(open, anchor, text)` / `<Tooltip>` | 受控显示；所有字段均需提供。 |
+| `hover_tooltip(trigger, text)` | 包装 `trigger`，指针位于其中时显示。 |
+| `open: bool` | 受控可见性。 |
+| `anchor: NodeRef` | 绑定到用于定位的同一触发器。 |
+| `text: String` | 提示文本。 |
 
 ## 行为与限制
 
-打开和关闭均由应用控制，没有内置悬停、焦点、延迟、Escape 或外部关闭行为，也不支持富内容子元素或 `aria-describedby` 关联。
+受控形式不自行处理悬停或焦点。`hover_tooltip` 在指针进入时打开、离开时关闭，不提供焦点触发或可交互提示内容。
 
-提示使用锚点上一帧边界定位到其下方，支持 8 px 窗口吸附；锚点尚未绑定时回退到窗口原点。浮动表面具有 tooltip role，但不会建立它与触发器之间的关联。
+定位使用锚点已完成的布局边界并显示在下方，在窗口内以 8 px 边距吸附；锚点尚未绑定时回退到窗口原点。浮层具有 tooltip 角色，但不会与触发器建立 `aria-describedby` 关系。不提供悬停延迟、富文本内容或键盘快捷键。
 
-[返回浮层与反馈分类](../)
+[返回浮层与反馈](../)

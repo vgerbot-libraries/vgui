@@ -1,9 +1,9 @@
 ---
 title: Sidebar
-description: 使用固定宽度的导航区域和受控选择项构建侧边栏。
+description: 构建支持分组、徽标、折叠状态和移动抽屉的受控导航。
 ---
 
-`sidebar` 提供生成的 `Sidebar` 和 `SidebarItem` 组件。
+`sidebar` 提供基础组件，以及受控折叠、分组、分隔线、移动端展示和项目选项。
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
@@ -11,17 +11,23 @@ import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
 ## API
 
-两个生成组件都没有 `Default`；必须提供全部字段。
-
-| 组件 | 字段 |
+| 构造函数或类型 | 行为 |
 | --- | --- |
-| `Sidebar` | `children: Vec<AnyElement>`。表面固定宽 240 px、高度填满父容器。 |
-| `SidebarItem` | `label: String`、`icon: String`、`active: bool`、`on_click: Box<dyn Fn(&mut App)>`。 |
+| `sidebar(children)` / `<Sidebar>` | 宽 240 px、占满高度的 Navigation 地标。 |
+| `sidebar_item(label, icon, active, on_click)` / `<SidebarItem>` | 带文本或字符图标的受控项目。 |
+| `sidebar_item_with_options(label, icon, active, options, on_click)` | 增加 `SidebarItemOptions { disabled, badge, tooltip }`。 |
+| `sidebar_collapsible(collapsed, on_toggle, children)` | 受控地在 240 px 与 56 px 宽度间切换，并提供切换按钮。 |
+| `SidebarOptions` | 为自定义组合配置 `width`、`collapsed_width` 和 `collapsible`；默认值为 240、56、`true`。 |
+| `sidebar_group(label, children)` | 包含应用项目的带标签分组。 |
+| `sidebar_separator()` | 分组之间的水平分隔线。 |
+| `sidebar_mobile(open, on_close, children)` | 窄布局使用的左侧模态抽屉。 |
 
-`icon` 是显示在标签旁的文本或字符，不是图标名称查询。
+`icon` 作为标签旁的文本渲染，不进行图标名称查找。禁用项目不会调用点击处理器；`badge` 是可选的尾部文本，`tooltip` 在悬停项目时显示。
 
 ## 行为与限制
 
-选择完全受控：请在 `on_click` 中更新各项 `active` 使用的状态。侧边栏是 Navigation 地标，项目会暴露选中状态。没有路由器集成、自动选择、折叠按钮、响应式移动抽屉或嵌套 API。溢出内容会被隐藏。
+选中和折叠状态均由应用控制。请在对应回调中更新 `active` 和 `collapsed` 使用的状态。侧边栏提供 Navigation 地标，项目暴露选中状态。移动端关闭复用抽屉的 Escape、背景点击和焦点行为。
+
+不提供路由器集成、自动选择、折叠状态持久化或嵌套树行为。溢出内容会被隐藏；项目列表超过可用高度时，由应用添加滚动。
 
 [返回导航与布局](../)

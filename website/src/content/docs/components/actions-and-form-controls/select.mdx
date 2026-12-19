@@ -5,7 +5,7 @@ description: Choose one value from a searchable, optionally grouped and clearabl
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `select` module exports `select(props)`, `ShadcnSelectProps`, item and group builders, and `SelectSize`.
+The `select` module exports single and multiple selection through `select(props)`, `multi_select(props)`, `ShadcnSelectProps`, `ShadcnMultiSelectProps`, item and group builders, async load state, and `SelectSize`.
 
 <LiveRustExample example="language_select" previewTitle="Searchable and clearable language select" />
 
@@ -26,8 +26,12 @@ The `select` module exports `select(props)`, `ShadcnSelectProps`, item and group
 | `.accessibility_label(...)`, `.id(...)`, `.focus_ring(bool)`, `.appearance(bool)` | Configure accessible name, element ID, focus ring, and shadcn appearance. |
 | `.on_dismiss(...)` | Run `Rc<dyn Fn(&mut App)>` when the popup closes. |
 
+## Multiple selection and async loading
+
+`ShadcnMultiSelectProps::new(items, value, on_change)` takes `Vec<V>` and a `Rc<dyn Fn(Vec<V>, &mut App)>`; the same values must be unique. Clicking an option toggles it while keeping the popup open. Selected values appear as removable chips, and `.max_selected(n)` prevents additions beyond the limit. `.selected_items(items)` supplies titles for selected values not present in the current async result. `.load_state(SelectLoadState::Ready/Loading/Error(message))` renders status rows, while `.on_query_change` and `.on_retry` delegate remote fetching to the application. Optional query debounce delays those host callbacks; no HTTP request is made by the component.
+
 ## Behavior and limitations
 
-Selection is single and controlled. Confirming an enabled option publishes `Some(value)` before `on_dismiss`; dismissing without confirmation leaves the committed value unchanged. Disabled options may receive keyboard highlight but cannot be confirmed. There is no multi-select mode, asynchronous option loader, or creatable option.
+Single selection remains controlled as `Option<V>`. Confirming an enabled option publishes `Some(value)` before `on_dismiss`; dismissing without confirmation leaves the committed value unchanged. Disabled options may receive keyboard highlight but cannot be confirmed. Filtering, keyboard navigation, grouped items, custom rows, clear and retry behavior are shared by both modes. There is no creatable option or embedded remote data client.
 
 [Back to Actions and Form Controls](../)

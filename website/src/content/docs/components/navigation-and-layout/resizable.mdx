@@ -15,9 +15,12 @@ import LiveRustExample from '../../../../components/LiveRustExample.astro';
 | --- | --- |
 | `h_resizable` | `(left: AnyElement, right: AnyElement, initial_left: f32, total_width: f32) -> AnyElement` |
 | `v_resizable` | `(top: AnyElement, bottom: AnyElement, initial_top: f32, total_height: f32) -> AnyElement` |
+| `h_resizable_with_options` / `v_resizable_with_options` | Same geometry plus `ResizableOptions { min_first, on_resize_end }`. |
+| `ResizableState` | Reactive extent, drag anchor, `nudge`, and `end` for custom compositions. |
+| `nudge_pane` / `nudge_pane_min` | Pure keyboard-delta clamping helpers. |
 
 ## Behavior and limitations
 
-The first pane starts at the supplied size and the second fills the remainder. Dragging the 6 px divider updates an internal signal; movement is clamped with a 48 px minimum pane size, and overflow is hidden in both panes. `total_width` and `total_height` are fixed pixels, not measured from a responsive parent. There is no persistent controlled size, keyboard resize, collapse button, or automatic orientation switching.
+The first pane starts at the supplied size and the second fills the remainder. Dragging the 6 px divider updates an internal signal; the default minimum first-pane size is 48 px and can be changed through `ResizableOptions`. Overflow is hidden in both panes. Focus the divider and use the orientation's arrow keys for an 8 px adjustment, Shift for 48 px, or Home/End for the clamped limits. `on_resize_end(f32, cx)` fires once when a pointer drag ends and after each keyboard adjustment. `total_width` and `total_height` are fixed pixels, not measured from a responsive parent. There is no persistent controlled size, collapse button, or automatic orientation switching.
 
 [Back to Navigation & Layout](../)

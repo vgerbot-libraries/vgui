@@ -77,15 +77,13 @@ fn nav_stack_push_and_pop() {
                             .w(px(120.))
                             .h(px(30.))
                             .cursor_pointer()
-                            .on_click(
-                                move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
-                                    if s.can_pop() {
-                                        s.pop(cx);
-                                    } else {
-                                        s.push(cx, 1);
-                                    }
-                                },
-                            );
+                            .on_click(move |_: &ClickEvent, _w: &mut Window, cx: &mut App| {
+                                if s.can_pop() {
+                                    s.pop(cx);
+                                } else {
+                                    s.push(cx, 1);
+                                }
+                            });
                         row = if *page == 0 {
                             row.child("open detail")
                         } else {
@@ -177,7 +175,11 @@ fn combobox_filters_and_picks() {
     draw(&mut cx);
     click(&mut cx, 30., 56., MouseButton::Left);
     draw(&mut cx);
-    assert_eq!(*picked.borrow(), "Alpha", "picking first option fills value");
+    assert_eq!(
+        *picked.borrow(),
+        "Alpha",
+        "picking first option fills value"
+    );
 }
 
 #[test]
@@ -245,7 +247,11 @@ fn command_palette_ctrl_k_runs_command() {
     draw(&mut cx);
     key(&mut cx, "enter", false);
     draw(&mut cx);
-    assert_eq!(ran.get(), 1, "Ctrl+K opens, Enter runs the highlighted command");
+    assert_eq!(
+        ran.get(),
+        1,
+        "Ctrl+K opens, Enter runs the highlighted command"
+    );
 }
 
 #[test]
@@ -261,7 +267,8 @@ fn text_entry_widgets_draw_without_panic() {
             );
             let time = time_field(
                 true,
-                Rc::new(|_h: u32, _m: u32, _s: u32, _cx: &mut App| {}) as Rc<dyn Fn(u32, u32, u32, &mut App)>,
+                Rc::new(|_h: u32, _m: u32, _s: u32, _cx: &mut App| {})
+                    as Rc<dyn Fn(u32, u32, u32, &mut App)>,
             );
             let back = nav_back_button(NavStack::<u32>::new(0), "Back");
             vgui::view! {

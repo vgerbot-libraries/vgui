@@ -1,6 +1,7 @@
+use gpui::prelude::FluentBuilder;
 use gpui::{
-    anchored, deferred, Display, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent,
-    ParentElement, Pixels, Point, StatefulInteractiveElement, Styled, Window,
+    anchored, deferred, Anchor, Display, FocusHandle, InteractiveElement, IntoElement,
+    KeyDownEvent, ParentElement, Pixels, Point, StatefulInteractiveElement, Styled, Window,
 };
 use std::sync::Arc;
 
@@ -9,6 +10,7 @@ use std::sync::Arc;
 /// clones and read/mutate the shared state.
 struct DialogFocusState {
     content_handle: FocusHandle,
+    registration: std::cell::RefCell<Option<crate::focus_trap::FocusTrapRegistration>>,
     saved_focus: std::cell::RefCell<Option<FocusHandle>>,
     was_open: std::cell::RefCell<bool>,
 }
@@ -23,11 +25,22 @@ pub fn portal(content: impl gpui::IntoElement, priority: usize) -> gpui::AnyElem
 }
 
 /// Semantic and dismissal behavior for a modal dialog.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DialogAlignment {
+    #[default]
+    Center,
+    Start,
+    End,
+    Top,
+    Bottom,
+}
+
 #[derive(Clone, Copy)]
 pub struct DialogOptions {
     pub role: gpui::accesskit::Role,
     pub close_on_escape: bool,
     pub close_on_backdrop: bool,
+    pub alignment: DialogAlignment,
 }
 
 impl Default for DialogOptions {
@@ -36,6 +49,7 @@ impl Default for DialogOptions {
             role: gpui::accesskit::Role::Dialog,
             close_on_escape: true,
             close_on_backdrop: true,
+            alignment: DialogAlignment::Center,
         }
     }
 }
@@ -72,14 +86,13 @@ pub fn dialog_with_options(
     let state = crate::reactive::get_or_create_slot(|cx| {
         Arc::new(DialogFocusState {
             content_handle: cx.focus_handle(),
+            registration: std::cell::RefCell::new(None),
             saved_focus: std::cell::RefCell::new(None),
             was_open: std::cell::RefCell::new(false),
         })
     });
 
-    // Detect open/close transitions and schedule deferred focus moves. The
-    // window is on the update stack during render, so `with_window` returns
-    // `None` if called directly — deferring runs after the update cycle.
+    // Render-time focus changes are deferred until after the update cycle.
     let was_open = *state.was_open.borrow();
     if open && !was_open {
         *state.was_open.borrow_mut() = true;
@@ -95,6 +108,11 @@ pub fn dialog_with_options(
         });
     } else if !open && was_open {
         *state.was_open.borrow_mut() = false;
+        if let Some(registration) = state.registration.borrow_mut().take() {
+            crate::reactive::with_root_cx(|cx| {
+                crate::focus_trap::unregister(cx, registration);
+            });
+        }
         crate::reactive::with_root_cx(|cx| {
             let entity_id = cx.entity_id();
             let state = state.clone();
@@ -116,6 +134,30 @@ pub fn dialog_with_options(
 
     let on_close = Arc::new(on_close);
     let content_handle = state.content_handle.clone();
+    let window = crate::reactive::get_window_handle()
+        .expect("dialog must render in a window")
+        .window_id();
+    let restore = state.saved_focus.borrow().clone();
+    let close_on_escape = options.close_on_escape;
+    let escape_close = {
+        let on_close = on_close.clone();
+        std::rc::Rc::new(move |cx: &mut gpui::App| {
+            if close_on_escape {
+                on_close(cx);
+            }
+        })
+    };
+    let registration = crate::reactive::with_root_cx(|cx| {
+        crate::focus_trap::register(
+            window,
+            cx,
+            *state.registration.borrow(),
+            &content_handle,
+            restore.as_ref(),
+            escape_close,
+        )
+    });
+    *state.registration.borrow_mut() = Some(registration);
 
     deferred(
         anchored().position(Point::default()).child(
@@ -124,38 +166,22 @@ pub fn dialog_with_options(
                 .size_full()
                 .bg(gpui::hsla(0., 0., 0., 0.5))
                 .flex()
-                .items_center()
-                .justify_center()
-                .occlude()
-                .on_key_down({
-                    let on_close = on_close.clone();
-                    let content_handle = content_handle.clone();
-                    move |event: &KeyDownEvent, window: &mut Window, cx: &mut gpui::App| {
-                        if event.keystroke.key == "escape" {
-                            if options.close_on_escape {
-                                on_close(cx);
-                            }
-                        } else if event.keystroke.key == "tab" {
-                            // Focus trap: cycle within dialog content. Call
-                            // focus_next/prev; if it escaped the content
-                            // handle, refocus the content and wrap around.
-                            if event.keystroke.modifiers.shift {
-                                window.focus_prev(cx);
-                                if !content_handle.contains_focused(window, cx) {
-                                    content_handle.focus(window, cx);
-                                    window.focus_prev(cx);
-                                }
-                            } else {
-                                window.focus_next(cx);
-                                if !content_handle.contains_focused(window, cx) {
-                                    content_handle.focus(window, cx);
-                                    window.focus_next(cx);
-                                }
-                            }
-                            cx.stop_propagation();
-                        }
-                    }
+                .when(options.alignment == DialogAlignment::Center, |el| {
+                    el.items_center().justify_center()
                 })
+                .when(options.alignment == DialogAlignment::Start, |el| {
+                    el.items_start().justify_start()
+                })
+                .when(options.alignment == DialogAlignment::End, |el| {
+                    el.items_end().justify_end()
+                })
+                .when(options.alignment == DialogAlignment::Top, |el| {
+                    el.items_center().justify_start()
+                })
+                .when(options.alignment == DialogAlignment::Bottom, |el| {
+                    el.items_center().justify_end()
+                })
+                .occlude()
                 .child({
                     let mut dialog_content = gpui::div()
                         .id("vgui-dialog-content")
@@ -180,32 +206,121 @@ pub fn dialog_with_options(
 /// past the window edge, it snaps inside with an 8px margin. Paints on a
 /// deferred layer at priority 50 (below `dialog`'s 100). No built-in dismissal
 /// — add `on:mouse_down_out` to the content for click-outside behavior.
-pub fn floating(position: Point<Pixels>, content: impl gpui::IntoElement) -> gpui::AnyElement {
+/// Preferred side and alignment for a floating layer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Placement {
+    #[default]
+    BottomStart,
+    BottomEnd,
+    TopStart,
+    TopEnd,
+    LeftStart,
+    RightStart,
+}
+
+/// Shared positioning and stacking options for floating content.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FloatingOptions {
+    pub placement: Placement,
+    pub offset: Point<Pixels>,
+    pub margin: Pixels,
+    pub priority: usize,
+}
+
+impl Default for FloatingOptions {
+    fn default() -> Self {
+        Self {
+            placement: Placement::BottomStart,
+            offset: Point {
+                x: gpui::px(0.),
+                y: gpui::px(4.),
+            },
+            margin: gpui::px(8.),
+            priority: 50,
+        }
+    }
+}
+
+fn placement_anchor(placement: Placement) -> Anchor {
+    match placement {
+        Placement::BottomStart => Anchor::TopLeft,
+        Placement::BottomEnd => Anchor::TopRight,
+        Placement::TopStart => Anchor::BottomLeft,
+        Placement::TopEnd => Anchor::BottomRight,
+        Placement::LeftStart => Anchor::TopRight,
+        Placement::RightStart => Anchor::TopLeft,
+    }
+}
+
+/// Render floating content at a window point with explicit placement options.
+pub fn floating_with_options(
+    position: Point<Pixels>,
+    content: impl gpui::IntoElement,
+    options: FloatingOptions,
+) -> gpui::AnyElement {
     deferred(
         anchored()
             .position(position)
-            .snap_to_window_with_margin(gpui::px(8.))
+            .anchor(placement_anchor(options.placement))
+            .offset(options.offset)
+            .snap_to_window_with_margin(options.margin)
             .child(content),
     )
-    .priority(50)
+    .priority(options.priority)
     .into_any_element()
 }
 
-/// Render a floating element anchored below a [`crate::NodeRef`].
+/// Render floating content below a point using the default placement.
+pub fn floating(position: Point<Pixels>, content: impl gpui::IntoElement) -> gpui::AnyElement {
+    floating_with_options(position, content, FloatingOptions::default())
+}
+
+/// Position floating content relative to a bound anchor.
 ///
-/// Uses the bound element's previous-frame bounds. If the ref is not yet
-/// bound (first frame), falls back to the origin.
-pub fn floating_at(anchor: &crate::NodeRef, content: impl gpui::IntoElement) -> gpui::AnyElement {
-    let position = if anchor.is_bound() {
-        let bounds = anchor.bounds();
-        Point {
-            x: bounds.origin.x,
+/// Returns `None` before the anchor's first bounds are available; callers must
+/// keep rendering their trigger and retry on the next frame.
+pub fn floating_at_with_options(
+    anchor: &crate::NodeRef,
+    content: impl gpui::IntoElement,
+    options: FloatingOptions,
+) -> Option<gpui::AnyElement> {
+    if !anchor.is_bound() {
+        return None;
+    }
+    let bounds = anchor.bounds();
+    let point = match options.placement {
+        Placement::BottomStart | Placement::BottomEnd => Point {
+            x: if options.placement == Placement::BottomEnd {
+                bounds.origin.x + bounds.size.width
+            } else {
+                bounds.origin.x
+            },
             y: bounds.origin.y + bounds.size.height,
-        }
-    } else {
-        Point::default()
+        },
+        Placement::TopStart | Placement::TopEnd => Point {
+            x: if options.placement == Placement::TopEnd {
+                bounds.origin.x + bounds.size.width
+            } else {
+                bounds.origin.x
+            },
+            y: bounds.origin.y,
+        },
+        Placement::LeftStart => bounds.origin,
+        Placement::RightStart => Point {
+            x: bounds.origin.x + bounds.size.width,
+            y: bounds.origin.y,
+        },
     };
-    floating(position, content)
+    Some(floating_with_options(point, content, options))
+}
+
+/// Render a floating element anchored below a [`crate::NodeRef`].
+pub fn floating_at(anchor: &crate::NodeRef, content: impl gpui::IntoElement) -> gpui::AnyElement {
+    if !anchor.is_bound() {
+        return floating(Point::default(), content);
+    }
+    floating_at_with_options(anchor, content, FloatingOptions::default())
+        .expect("bound anchor became unavailable")
 }
 
 #[cfg(test)]
@@ -326,6 +441,7 @@ mod tests {
                             role: gpui::accesskit::Role::AlertDialog,
                             close_on_escape: true,
                             close_on_backdrop: false,
+                            alignment: DialogAlignment::Center,
                         },
                     ))
                     .into_any_element()

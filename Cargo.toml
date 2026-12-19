@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/shortcuts", "crates/vgui-css", "crates/vgui-view", "crates/vgui-tailwind-core", "crates/vgui-tailwind", "crates/vgui", "crates/vgui-base", "crates/vgui-shadcn"]
+members = ["crates/shortcuts", "crates/vgui-css", "crates/vgui-view", "crates/vgui-tailwind-core", "crates/vgui-tailwind", "crates/vgui", "crates/vgui-base", "crates/vgui-shadcn", "crates/vgui-webview", "crates/vgui-speech"]
 
 [workspace.package]
 version = "0.1.0"
@@ -26,6 +26,16 @@ shortcuts = { path = "crates/shortcuts" }
 syn = { version = "2", features = ["full", "extra-traits"] }
 quote = "1"
 proc-macro2 = "1"
+ropey = "1.6"
+similar = { version = "2.7", default-features = false, features = ["text", "inline", "unicode"] }
+pulldown-cmark = "0.13"
+html5ever = "0.27"
+markup5ever_rcdom = "0.3"
+icu_plurals = "2.3"
+icu_locale_core = "2.3"
+fixed_decimal = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [profile.dev]
 debug = 0

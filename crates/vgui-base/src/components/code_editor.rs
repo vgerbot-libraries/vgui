@@ -7,6 +7,19 @@
 
 use std::ops::Range;
 
+mod buffer;
+mod provider;
+mod selection;
+mod state;
+
+pub use buffer::{BufferPosition, TextBuffer};
+pub use provider::*;
+pub use selection::{find_matches, SearchOptions, Selection};
+pub use state::{
+    editor_entity, CodeActionState, CompletionState, EditorSnapshot, EditorState, HoverState,
+    SearchFocus, SearchState,
+};
+
 /// Languages the lexer has keyword/comment rules for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Language {
@@ -289,6 +302,63 @@ impl Highlighter {
 pub fn tokenize(source: &str, lang: Language) -> Vec<Vec<Token>> {
     let mut hl = Highlighter::new(lang);
     source.lines().map(|line| hl.tokenize_line(line)).collect()
+}
+
+#[cfg(test)]
+mod editor_state_tests {
+    use super::*;
+    use gpui::{AppContext, Context, Entity, TestAppContext};
+
+    fn state(cx: &mut TestAppContext) -> Entity<EditorState> {
+        cx.new(|cx| EditorState::new(cx).with_text("one two\nthree\n"))
+    }
+
+    #[test]
+    fn search_replace_is_one_transaction_and_undo_restores_selection() {
+        let mut app = TestAppContext::single();
+        let entity = state(&mut app);
+        app.update(|cx| {
+            entity.update(cx, |state, cx| {
+                state.set_query("o", cx);
+                state.search.replacement = "0".into();
+                state.replace_all(cx);
+                assert_eq!(state.text(), "0ne tw0\nthree\n");
+                state.undo(cx);
+                assert_eq!(state.text(), "one two\nthree\n");
+                state.redo(cx);
+                assert_eq!(state.text(), "0ne tw0\nthree\n");
+            });
+        });
+    }
+
+    #[test]
+    fn multicursor_edits_apply_descending_and_group_undo() {
+        let mut app = TestAppContext::single();
+        let entity = state(&mut app);
+        app.update(|cx| {
+            entity.update(cx, |state, cx| {
+                state.selections = vec![Selection::caret(0), Selection::caret(4)];
+                state.insert("X", cx);
+                assert_eq!(state.text(), "Xone Xtwo\nthree\n");
+                state.undo(cx);
+                assert_eq!(state.text(), "one two\nthree\n");
+            });
+        });
+    }
+
+    #[test]
+    fn fold_mapping_skips_collapsed_body() {
+        let mut app = TestAppContext::single();
+        let entity = app.new(|cx| EditorState::new(cx).with_text("fn a() {\n    x();\n}\n"));
+        app.update(|cx| {
+            entity.update(cx, |state, cx| {
+                state.toggle_fold(0, cx);
+                assert_eq!(state.visible_line_indices(), vec![0, 2, 3]);
+                state.toggle_fold(0, cx);
+                assert_eq!(state.visible_line_indices(), vec![0, 1, 2, 3]);
+            });
+        });
+    }
 }
 
 #[cfg(test)]

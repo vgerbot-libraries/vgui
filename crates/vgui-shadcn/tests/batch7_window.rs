@@ -95,8 +95,8 @@ fn settings_toggle_and_choice_update_store() {
         handle.borrow().as_ref().unwrap().get().toggle("wifi"),
         "toggle pill click must flip the wifi preference"
     );
-    // "Dark" option (verified coordinate).
-    click(&mut cx, 78., 124.);
+    // "Dark" option.
+    click(&mut cx, 90., 138.);
     draw(&mut cx);
     assert_eq!(
         handle.borrow().as_ref().unwrap().get().choice("theme"),
@@ -196,7 +196,10 @@ fn touch_selection_drag_reports_ordered_range() {
     draw(&mut cx);
     let (s, e) = last.get();
     assert_eq!(s, 0, "start caret stays at 0");
-    assert!((8..=12).contains(&e), "end caret lands near index 10, got {e}");
+    assert!(
+        (8..=12).contains(&e),
+        "end caret lands near index 10, got {e}"
+    );
     assert!(s <= e, "range stays ordered");
 }
 

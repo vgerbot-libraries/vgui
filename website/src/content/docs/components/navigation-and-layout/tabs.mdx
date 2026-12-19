@@ -1,9 +1,9 @@
 ---
 title: Tabs
-description: Build a tab list and controlled triggers while rendering panels in application code.
+description: Build controlled tabs with roving focus, disabled values, and associated panels.
 ---
 
-`tabs` provides `Tabs`, `TabsList`, and `TabsTrigger`; there is no `TabsContent`.
+`tabs` provides `tabs`, `tabs_list`, `tabs_trigger`, value-aware trigger options, and `tabs_content`. Selection remains controlled by application state.
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
@@ -11,16 +11,21 @@ import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
 ## API
 
-All generated components require their listed fields and have no generated `Default`.
-
-| Component | Fields |
+| Constructor or component | Behavior |
 | --- | --- |
-| `Tabs` | `children: Vec<AnyElement>`; lays out the list and application-supplied panel vertically. |
-| `TabsList` | `children: Vec<AnyElement>`; horizontal trigger row. |
-| `TabsTrigger` | `active: bool`, `on_click: Box<dyn Fn(&mut App)>`, `children: Vec<AnyElement>`. |
+| `tabs(children)` / `<Tabs>` | Vertical container for the list and panels. |
+| `tabs_list(children)` / `<TabsList>` | Horizontal trigger row with arrow, Home, and End navigation. |
+| `tabs_trigger(active, on_click, children)` / `<TabsTrigger>` | Controlled trigger without an explicit value. |
+| `tabs_trigger_with_options(active, on_click, options, children)` | Adds `TabsTriggerOptions { value, disabled }`. |
+| `tabs_trigger_with_value(active, value, disabled, on_click, children)` | Convenience form with an explicit panel value. |
+| `tabs_content(value, active, children)` / `<TabsContent>` | Value-associated panel; inactive panels remain mounted but hidden. |
+
+`TabsRegistry`, `provide_tabs`, `use_tabs`, and `next_enabled_tab` are exported for custom tab-list compositions. `TabsContent` accepts `value: String`, `active: bool`, and `children: Vec<AnyElement>` as public fields.
 
 ## Behavior and limitations
 
-Each trigger is independently controlled. Store the selected value in application state, set `active`, and conditionally render the desired panel. There is no value-based registry, automatic selection, `TabsContent`, or arrow-key navigation. Mounting and preserving panel state are also controlled by application code.
+Arrow keys wrap and skip disabled triggers. Home and End select the first or last enabled trigger; navigation activates the target and moves focus. Enter and Space activate the focused trigger. The registry associates triggers with matching panel values and exposes tab, tab-list, and tab-panel roles with selected state and `aria-controls`.
+
+Update the selected value in `on_click` and pass the corresponding `active` flag to triggers and content. Explicit `provide_tabs` contexts support nested or custom layouts; ordinary `tabs` layouts create their own registry. Panel visibility is controlled by the `active` argument, and inactive panel state remains mounted.
 
 [Back to Navigation & Layout](../)

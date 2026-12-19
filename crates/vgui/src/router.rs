@@ -79,12 +79,7 @@ impl Router {
     ///
     /// Each handler receives a `&HashMap<String, String>` of extracted params.
     /// If no route matches, the fallback is called.
-    pub fn render<F, E>(
-        &self,
-        cx: &App,
-        routes: &[(&str, F)],
-        fallback: impl Fn() -> E,
-    ) -> E
+    pub fn render<F, E>(&self, cx: &App, routes: &[(&str, F)], fallback: impl Fn() -> E) -> E
     where
         F: Fn(&HashMap<String, String>) -> E,
     {

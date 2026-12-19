@@ -1,0 +1,54 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "Скасувати",
+      "Close": "Закрити",
+      "Search": "Пошук",
+      "NoData": "Немає даних",
+      "Loading": "Завантаження…",
+      "Retry": "Повторити",
+      "Remove": "Видалити",
+      "Save": "Зберегти",
+      "Reset": "Скинути",
+      "Previous": "Попередня",
+      "Next": "Наступна",
+      "Finish": "Готово",
+      "Back": "Назад",
+      "JumpToLatest": "До останніх"
+    },
+    "Table": {
+      "NoData": "Немає даних",
+      "Loading": "Завантаження…",
+      "Retry": "Повторити",
+      "SelectAll": "Вибрати всі",
+      "ClearSelection": "Зняти виділення",
+      "SelectedRows": {
+        "one": "Вибрано %{count} рядок",
+        "few": "Вибрано %{count} рядки",
+        "many": "Вибрано %{count} рядків",
+        "other": "Вибрано %{count} рядка"
+      }
+    },
+    "Pagination": {
+      "previous": "Попередня",
+      "next": "Наступна"
+    },
+    "Questionnaire": {
+      "back": "Назад",
+      "next": "Далі",
+      "finish": "Готово"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "До останніх повідомлень"
+    },
+    "Attachment": {
+      "Remove": "Видалити",
+      "Retry": "Повторити"
+    },
+    "Dialog": {
+      "cancel": "Скасувати",
+      "close": "Закрити",
+      "save": "Зберегти"
+    }
+  }
+}

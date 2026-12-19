@@ -1,0 +1,27 @@
+---
+title: Grid
+description: Arrange dashboard items on a 12-column grid with pointer and keyboard layout editing.
+---
+
+import LiveRustExample from '../../../../components/LiveRustExample.astro';
+
+`grid_layout` renders a controlled `GridController` and its item children. `grid_layout_props` applies the shadcn surface, selection, drag, placeholder, and resize styling.
+
+<LiveRustExample example="grid" previewTitle="Editable dashboard grid" />
+
+## API
+
+| API | Description |
+| --- | --- |
+| `GridLayout::new(columns)` | Creates an empty layout with at least one column. |
+| `GridArea::new(id, col, row)` | Places an item; chain `col_span`, `row_span`, `min_spans`, `max_spans`, and `locked`. |
+| `GridItem::new(id, element)` | Supplies the child for an area; optional accessibility label and drag-handle-only mode. |
+| `GridController::new(layout)` | Creates controller state in the current component render scope. |
+| `grid_layout_props(controller, items)` | Builds styled props; configure `row_height`, gaps, editability, reflow, and `on_event` on the struct. |
+| `GridEvent` | Reports selection, move/resize start and end, cancellation, and committed layout changes. |
+
+## Interaction
+
+Drag an unlocked item to move it. Drag its bottom-right handle to resize. Arrow keys move the focused item and Shift+Arrow keys resize it; Home and End move between the start and end of a row. Escape restores the layout captured when the gesture began. Pointer release commits the preview once. `reflow_columns` produces a compact, read-only responsive presentation rather than enabling editing at a different column count.
+
+[Back to Navigation & Layout](../)

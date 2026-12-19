@@ -4,8 +4,8 @@ use quote::quote;
 use crate::keywords::emit_font_weight;
 use crate::parse::{hyphen_keyword, is_interp, keyword, unsupported};
 use crate::value::{
-    emit_as_absolute, emit_as_definite, emit_length, LengthKind, number_value, parse_length, parse_number,
-    parse_suffixed_length,
+    emit_as_absolute, emit_as_definite, emit_length, number_value, parse_length, parse_number,
+    parse_suffixed_length, LengthKind,
 };
 
 pub(crate) fn emit(
@@ -52,6 +52,8 @@ pub(crate) fn emit(
                 "left" => quote! { ::gpui::TextAlign::Left },
                 "center" => quote! { ::gpui::TextAlign::Center },
                 "right" => quote! { ::gpui::TextAlign::Right },
+                "start" => quote! { ::vgui::__resolve_logical_text_align("start") },
+                "end" => quote! { ::vgui::__resolve_logical_text_align("end") },
                 other => {
                     return Err(syn::Error::new(
                         span,
@@ -122,76 +124,92 @@ pub(crate) fn emit(
                 s.text.line_height = Some(#v);
             }))
         }
-"font-family" => {
-    let fam = if let Some(kw) = keyword(tokens) {
-        kw
-    } else if let Some(expr) = is_interp(tokens) {
-        return Ok(Some(quote! {
-            s.text.font_family =
-                ::std::option::Option::Some(::gpui::SharedString::from(#expr));
-        }));
-    } else if tokens.len() == 1 {
-        if let TokenTree::Literal(lit) = &tokens[0] {
-            if let Ok(s) = syn::parse2::<syn::LitStr>(TokenStream2::from(TokenTree::Literal(lit.clone()))) {
-                s.value()
+        "font-family" => {
+            let fam = if let Some(kw) = keyword(tokens) {
+                kw
+            } else if let Some(expr) = is_interp(tokens) {
+                return Ok(Some(quote! {
+                    s.text.font_family =
+                        ::std::option::Option::Some(::gpui::SharedString::from(#expr));
+                }));
+            } else if tokens.len() == 1 {
+                if let TokenTree::Literal(lit) = &tokens[0] {
+                    if let Ok(s) = syn::parse2::<syn::LitStr>(TokenStream2::from(
+                        TokenTree::Literal(lit.clone()),
+                    )) {
+                        s.value()
+                    } else {
+                        return Err(unsupported(prop, tokens, span));
+                    }
+                } else {
+                    return Err(unsupported(prop, tokens, span));
+                }
             } else {
                 return Err(unsupported(prop, tokens, span));
-            }
-        } else {
-            return Err(unsupported(prop, tokens, span));
+            };
+            Ok(Some(quote! {
+                s.text.font_family =
+                    ::std::option::Option::Some(::gpui::SharedString::from(#fam));
+            }))
         }
-    } else {
-        return Err(unsupported(prop, tokens, span));
-    };
-    Ok(Some(quote! {
-        s.text.font_family =
-            ::std::option::Option::Some(::gpui::SharedString::from(#fam));
-    }))
-}
-"text-overflow" => {
-    let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
-    let v = match kw.as_str() {
-        "ellipsis" => quote! { ::gpui::TextOverflow::Truncate(::gpui::SharedString::new_static("…")) },
-        "clip" => quote! { ::gpui::TextOverflow::Truncate(::gpui::SharedString::new_static("")) },
-        other => return Err(syn::Error::new(span, format!("unsupported text-overflow: {other}"))),
-    };
-    Ok(Some(quote! {
-        s.text.text_overflow = Some(#v);
-    }))
-}
-"text-decoration-color" => {
-    let c = crate::color::emit_color(tokens, span)?;
-    Ok(Some(quote! {
-        s.text
-            .underline.get_or_insert_with(::core::default::Default::default).color = Some((#c).into());
-    }))
-}
-"text-decoration-thickness" => {
-    let len = parse_length(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
-    let v = emit_length(&len);
-    Ok(Some(quote! {
-        s.text
-            .underline.get_or_insert_with(::core::default::Default::default).thickness = #v;
-    }))
-}
-"text-decoration-style" => {
-    let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
-    let wavy = match kw.as_str() {
-        "solid" => quote! { false },
-        "wavy" => quote! { true },
-        other => return Err(syn::Error::new(span, format!("unsupported text-decoration-style: {other}"))),
-    };
-    Ok(Some(quote! {
-        s.text
-            .underline.get_or_insert_with(::core::default::Default::default).wavy = #wavy;
-    }))
-}
-"text-background" | "text-background-color" => {
-    let c = crate::color::emit_color(tokens, span)?;
-    Ok(Some(quote! {
-        s.text.background_color = Some((#c).into());
-    }))
-}
+        "text-overflow" => {
+            let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
+            let v = match kw.as_str() {
+                "ellipsis" => {
+                    quote! { ::gpui::TextOverflow::Truncate(::gpui::SharedString::new_static("…")) }
+                }
+                "clip" => {
+                    quote! { ::gpui::TextOverflow::Truncate(::gpui::SharedString::new_static("")) }
+                }
+                other => {
+                    return Err(syn::Error::new(
+                        span,
+                        format!("unsupported text-overflow: {other}"),
+                    ))
+                }
+            };
+            Ok(Some(quote! {
+                s.text.text_overflow = Some(#v);
+            }))
+        }
+        "text-decoration-color" => {
+            let c = crate::color::emit_color(tokens, span)?;
+            Ok(Some(quote! {
+                s.text
+                    .underline.get_or_insert_with(::core::default::Default::default).color = Some((#c).into());
+            }))
+        }
+        "text-decoration-thickness" => {
+            let len = parse_length(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
+            let v = emit_length(&len);
+            Ok(Some(quote! {
+                s.text
+                    .underline.get_or_insert_with(::core::default::Default::default).thickness = #v;
+            }))
+        }
+        "text-decoration-style" => {
+            let kw = keyword(tokens).ok_or_else(|| unsupported(prop, tokens, span))?;
+            let wavy = match kw.as_str() {
+                "solid" => quote! { false },
+                "wavy" => quote! { true },
+                other => {
+                    return Err(syn::Error::new(
+                        span,
+                        format!("unsupported text-decoration-style: {other}"),
+                    ))
+                }
+            };
+            Ok(Some(quote! {
+                s.text
+                    .underline.get_or_insert_with(::core::default::Default::default).wavy = #wavy;
+            }))
+        }
+        "text-background" | "text-background-color" => {
+            let c = crate::color::emit_color(tokens, span)?;
+            Ok(Some(quote! {
+                s.text.background_color = Some((#c).into());
+            }))
+        }
         "line-clamp" => {
             let n = number_value(tokens, prop, span)? as usize;
             Ok(Some(quote! {
@@ -211,20 +229,20 @@ pub(crate) fn emit_interp(
         "line-height" => Ok(Some(quote! {
             s.text.line_height = Some(::core::convert::Into::<::gpui::DefiniteLength>::into(#expr));
         })),
-"font-family" => Ok(Some(quote! {
-    s.text.font_family =
-        ::std::option::Option::Some(::gpui::SharedString::from(#expr));
-})),
-"text-overflow" => Ok(Some(quote! {
-    s.text.text_overflow = Some(#expr);
-})),
-"text-decoration-color" => Ok(Some(quote! {
-    s.text
-        .underline.get_or_insert_with(::core::default::Default::default).color = Some((#expr).into());
-})),
-"text-background" | "text-background-color" => Ok(Some(quote! {
-    s.text.background_color = Some((#expr).into());
-})),
+        "font-family" => Ok(Some(quote! {
+            s.text.font_family =
+                ::std::option::Option::Some(::gpui::SharedString::from(#expr));
+        })),
+        "text-overflow" => Ok(Some(quote! {
+            s.text.text_overflow = Some(#expr);
+        })),
+        "text-decoration-color" => Ok(Some(quote! {
+            s.text
+                .underline.get_or_insert_with(::core::default::Default::default).color = Some((#expr).into());
+        })),
+        "text-background" | "text-background-color" => Ok(Some(quote! {
+            s.text.background_color = Some((#expr).into());
+        })),
         "line-clamp" => Ok(Some(quote! {
             s.text.line_clamp = Some(#expr as usize);
         })),
@@ -240,22 +258,23 @@ pub(crate) fn emit_var(
 ) -> syn::Result<Option<TokenStream2>> {
     use crate::value::opt_default;
     // Helper: resolve default tokens to a keyword SharedString literal.
-    let kw_default = |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
-        match tokens {
-            None => Ok(None),
-            Some(t) => {
-                if let Some(kw) = keyword(t).or_else(|| hyphen_keyword(t)) {
-                    let kw_lit = kw.as_str();
-                    Ok(Some(quote! { ::gpui::SharedString::from(#kw_lit) }))
-                } else {
-                    Err(syn::Error::new(
-                        span,
-                        format!("var(--{name}) default is not a valid keyword for '{prop}'"),
-                    ))
+    let kw_default =
+        |tokens: Option<&[TokenTree]>, prop: &str| -> syn::Result<Option<TokenStream2>> {
+            match tokens {
+                None => Ok(None),
+                Some(t) => {
+                    if let Some(kw) = keyword(t).or_else(|| hyphen_keyword(t)) {
+                        let kw_lit = kw.as_str();
+                        Ok(Some(quote! { ::gpui::SharedString::from(#kw_lit) }))
+                    } else {
+                        Err(syn::Error::new(
+                            span,
+                            format!("var(--{name}) default is not a valid keyword for '{prop}'"),
+                        ))
+                    }
                 }
             }
-        }
-    };
+        };
     match prop {
         "font-size" => {
             let default = match default_tokens {
@@ -375,7 +394,9 @@ pub(crate) fn emit_var(
                         Some(quote! { ::gpui::SharedString::from(#kw) })
                     } else if t.len() == 1 {
                         if let TokenTree::Literal(lit) = &t[0] {
-                            if let Ok(s) = syn::parse2::<syn::LitStr>(TokenStream2::from(TokenTree::Literal(lit.clone()))) {
+                            if let Ok(s) = syn::parse2::<syn::LitStr>(TokenStream2::from(
+                                TokenTree::Literal(lit.clone()),
+                            )) {
                                 let v = s.value();
                                 Some(quote! { ::gpui::SharedString::from(#v) })
                             } else {

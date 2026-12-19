@@ -2,10 +2,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use gpui::{AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Render, WeakEntity, Window};
+use gpui::{
+    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
+    Render, WeakEntity, Window,
+};
 
 use crate::event::KeyboardEvent;
-use crate::reactive::{enter_scope, exit_scope, set_viewport_width};
+use crate::reactive::{enter_scope, exit_scope, set_viewport_size};
 
 pub struct Scope {
     pub(crate) host: WeakEntity<VguiRoot>,
@@ -31,8 +34,7 @@ pub struct Scope {
         Vec<Rc<dyn Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App)>>,
     /// `use_key_up` handlers registered during the current render. Cleared
     /// and refilled on every render, then invoked by the root `on_key_up`.
-    pub(crate) key_up_handlers:
-        Vec<Rc<dyn Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App)>>,
+    pub(crate) key_up_handlers: Vec<Rc<dyn Fn(&KeyboardEvent, &mut gpui::Window, &mut gpui::App)>>,
     /// Named child scopes (e.g. one per route). Persisted across renders so
     /// state created inside a child scope survives route switches; each child
     /// has its own independent slot sequence, so different branches can
@@ -176,7 +178,6 @@ pub struct VguiRoot {
     pub(crate) window_handle: Option<gpui::AnyWindowHandle>,
 }
 impl VguiRoot {
-
     pub fn new<R: IntoElement + 'static>(
         cx: &mut Context<Self>,
         window_handle: gpui::AnyWindowHandle,
@@ -268,12 +269,12 @@ impl Render for VguiRoot {
         if self.key_sub.is_none() {
             self.key_sub = Some(cx.intercept_keystrokes(move |event, window, cx| {
                 let ks = &event.keystroke;
-                if ks.key == "tab" {
-                    if ks.modifiers.shift {
-                        window.focus_prev(cx);
-                    } else {
-                        window.focus_next(cx);
-                    }
+                if ks.key == "tab" && crate::focus_trap::handle_tab(window, cx, ks.modifiers.shift)
+                {
+                    return;
+                }
+                if ks.key == "escape" && crate::focus_trap::handle_escape(window, cx) {
+                    return;
                 }
                 let ke = KeyboardEvent::from_keystroke(ks, false);
                 let handlers = collect_all_key_down_handlers(&scope_for_keys);
@@ -287,7 +288,8 @@ impl Render for VguiRoot {
             }));
         }
         enter_scope(self.scope.clone(), cx);
-        set_viewport_width(f32::from(window.viewport_size().width));
+        let viewport = window.viewport_size();
+        set_viewport_size(f32::from(viewport.width), f32::from(viewport.height));
         if let Some(h) = self.window_handle {
             crate::reactive::set_window_handle(h);
         }
@@ -295,17 +297,19 @@ impl Render for VguiRoot {
         exit_scope();
         let scope_for_up = self.scope.clone();
         gpui::div()
-            .on_key_up(move |event: &gpui::KeyUpEvent, window: &mut Window, cx: &mut App| {
-                let ke = KeyboardEvent::from_keystroke(&event.keystroke, false);
-                let handlers = collect_all_key_up_handlers(&scope_for_up);
-                for h in handlers {
-                    h(&ke, window, cx);
-                    if ke.is_propagation_stopped() {
-                        cx.stop_propagation();
-                        break;
+            .on_key_up(
+                move |event: &gpui::KeyUpEvent, window: &mut Window, cx: &mut App| {
+                    let ke = KeyboardEvent::from_keystroke(&event.keystroke, false);
+                    let handlers = collect_all_key_up_handlers(&scope_for_up);
+                    for h in handlers {
+                        h(&ke, window, cx);
+                        if ke.is_propagation_stopped() {
+                            cx.stop_propagation();
+                            break;
+                        }
                     }
-                }
-            })
+                },
+            )
             .child(el)
     }
 }

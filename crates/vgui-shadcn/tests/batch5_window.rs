@@ -43,8 +43,9 @@ fn up(cx: &mut VisualTestContext, x: f32, y: f32) {
 }
 
 fn click(cx: &mut VisualTestContext, x: f32, y: f32) {
-    down(cx, x, y);
-    up(cx, x, y);
+    cx.simulate_mouse_move(point(px(x), px(y)), None, Modifiers::default());
+    cx.simulate_click(point(px(x), px(y)), Modifiers::default());
+    cx.run_until_parked();
 }
 
 fn drag(cx: &mut VisualTestContext, x0: f32, y0: f32, x1: f32, y1: f32) {
@@ -142,7 +143,7 @@ fn attachment_remove_fires() {
         }
     });
     draw(&mut cx);
-    click(&mut cx, 256., 20.);
+    click(&mut cx, 256., 36.);
     draw(&mut cx);
     assert_eq!(removed.get(), 1, "remove button fires on_remove");
 }
@@ -198,10 +199,10 @@ fn canvas_and_chat_widgets_draw() {
                 120.,
             );
             let transcript = message_scroller(vec![
-                Message::new("Ada", "hello", "10:01", BubbleSide::Received),
-                Message::new("You", "hi", "10:02", BubbleSide::Sent),
+                ChatMessage::new("Ada", "hello", "10:01", BubbleSide::Received),
+                ChatMessage::new("You", "hi", "10:02", BubbleSide::Sent),
             ]);
-            let single = bubble(Message::new("You", "yo", "10:03", BubbleSide::Sent));
+            let single = bubble(ChatMessage::new("You", "yo", "10:03", BubbleSide::Sent));
             vgui::view! {
                 <div>
                     {spin}

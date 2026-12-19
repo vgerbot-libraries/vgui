@@ -20,8 +20,16 @@ fn icon_grid_draws_real_svgs() {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             // A spread of genuine bundled icons, drawn as a wrapped row.
             let names = [
-                "bell", "check", "chevron_right", "close", "file", "folder", "settings", "star",
-                "archive", "bookmark",
+                "bell",
+                "check",
+                "chevron_right",
+                "close",
+                "file",
+                "folder",
+                "settings",
+                "star",
+                "archive",
+                "bookmark",
             ];
             let mut row = gpui::div().flex().flex_row().flex_wrap();
             for name in names {

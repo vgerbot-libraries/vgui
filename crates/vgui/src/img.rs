@@ -9,9 +9,7 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use gpui::{
-    img, App, ImageCacheError, ImageSource, Img, ImgResourceLoader, RenderImage, Window,
-};
+use gpui::{img, App, ImageCacheError, ImageSource, Img, ImgResourceLoader, RenderImage, Window};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ImgLoadState {
@@ -62,13 +60,14 @@ pub fn __img_with_events(
         // Render images are immediately available — fire `on_load` on first
         // access and return the data unchanged.
         ImageSource::Render(data) => {
-            let source = ImageSource::Custom(Arc::new(move |_window: &mut Window, cx: &mut App| {
-                let old = state.replace(ImgLoadState::Loaded);
-                if old != ImgLoadState::Loaded {
-                    on_load(cx);
-                }
-                Some(Ok(data.clone()))
-            }));
+            let source =
+                ImageSource::Custom(Arc::new(move |_window: &mut Window, cx: &mut App| {
+                    let old = state.replace(ImgLoadState::Loaded);
+                    if old != ImgLoadState::Loaded {
+                        on_load(cx);
+                    }
+                    Some(Ok(data.clone()))
+                }));
             img(source)
         }
         // `Image(Arc<Image>)` sources are decoded by `AssetLogger<ImageDecoder>`,

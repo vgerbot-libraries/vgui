@@ -152,9 +152,18 @@ fn repeated_closure_calls_get_distinct_ids() {
     assert_ne!(id1, id2, "buttons 1 and 2 must differ");
 
     // Verify the ids are the expected sequential values.
-    assert_eq!(id0, ElementId::NamedInteger(SharedString::from("button"), 0));
-    assert_eq!(id1, ElementId::NamedInteger(SharedString::from("button"), 1));
-    assert_eq!(id2, ElementId::NamedInteger(SharedString::from("button"), 2));
+    assert_eq!(
+        id0,
+        ElementId::NamedInteger(SharedString::from("button"), 0)
+    );
+    assert_eq!(
+        id1,
+        ElementId::NamedInteger(SharedString::from("button"), 1)
+    );
+    assert_eq!(
+        id2,
+        ElementId::NamedInteger(SharedString::from("button"), 2)
+    );
 }
 
 #[test]
@@ -177,7 +186,10 @@ fn for_each_items_get_distinct_ids() {
     // into its private children, but we can verify the build succeeded without
     // panic and that the parent itself has no id (it's a plain Div, not
     // stateful).
-    assert!(element_id(&parent).is_none(), "for_each wrapper should not be stateful");
+    assert!(
+        element_id(&parent).is_none(),
+        "for_each wrapper should not be stateful"
+    );
 }
 
 #[test]
@@ -242,5 +254,8 @@ fn tabindex_negative_one_compiles() {
     let el = view! {
         <div tabindex={-1}>{"skip"}</div>
     };
-    assert!(element_id(&el).is_some(), "tabindex=-1 div should be stateful");
+    assert!(
+        element_id(&el).is_some(),
+        "tabindex=-1 div should be stateful"
+    );
 }

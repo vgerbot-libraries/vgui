@@ -1,11 +1,11 @@
 ---
 title: Dock
-description: Build fixed-size tabbed panels and draggable nested split layouts.
+description: Build persistent multi-instance workbenches with tabs, splits, edge docks, and zoom.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-`dock` exports `dock`, `dock_area`, `DockNode`, `PanelView`, and the related area types.
+`dock` separates persisted panel instances from transient view state. `PanelState { id, name, info }` stores a stable instance ID, a registry type key, and panel-owned JSON. `PanelView` is the factory product containing the title, body, and closable flag.
 
 <LiveRustExample example="dock" previewTitle="Tabbed dock panel with a draggable vertical divider" />
 
@@ -13,15 +13,22 @@ import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
 | Constructor or method | Signature / behavior |
 | --- | --- |
-| `PanelView::new(title, body)` | Takes `impl Into<String>` and `Rc<dyn Fn() -> AnyElement>`; returns `Rc<PanelView>`. |
-| `DockNode::leaf(panels)` | Creates a tabbed leaf from `Vec<Rc<PanelView>>`, initially selecting index 0. |
-| `DockNode::split_horizontal(left, right, ratio)` | Left/right split; `ratio` is the first side's initial fraction. |
-| `DockNode::split_vertical(top, bottom, ratio)` | Top/bottom split with the same ratio semantics. |
-| `dock_area(root, width, height)` | Describes a fixed-pixel region; `root` is `Rc<DockNode>`. |
-| `dock(area)` | Returns the interactive `AnyElement`. |
+| `DockNode::leaf(id, panels)` | Creates a tabbed leaf with stable node and panel-instance IDs. |
+| `DockNode::horizontal(id, first, second, ratio)` | Left/right split; `ratio` is the first side's fraction. |
+| `DockNode::vertical(id, first, second, ratio)` | Top/bottom split with the same ratio semantics. |
+| `DockLayout::new(center)` | Creates a layout with left, right, and bottom edges closed by default. |
+| `DockController::new(layout)` | Creates the reactive runtime in the current `VguiRoot` render scope; retain and clone it from the application state used by later frames. |
+| `DockPanelRegistry::register(name, factory)` | Maps a persisted type key to a factory receiving `PanelBuildContext { id, name, info }` and returning `Rc<PanelView>`. |
+| `PanelView::new(title, body)` | Creates a closable factory product; `.closable(false)` hides the close control. |
+| `dock_area(controller, registry, width, height)` | Describes a fixed-pixel dock. `.on_change(handler)` receives each committed document edit; `.on_detach_request(handler)` handles the detach action. |
+| `dock(area)` | Returns the interactive dock element. |
+
+`DockLayout` and `DockNode` support JSON through `to_json_string`, `to_json_pretty_string`, and `from_json_str`. The host owns storage; the dock does not access files or browser storage. Use `controller.snapshot()` to read the current document and `set_layout(layout, cx)` to replace it.
 
 ## Behavior and limitations
 
-Each leaf keeps its active tab internally, and each split retains its dragged ratio across repaints. Ratios are clamped to 0.1–0.9 and the divider hit region is 6 px. The tree shape and initial active tab/ratio come from the supplied descriptor; the example constructs that stable shape in its render scope. There is no docking, undocking, panel closing, overflow menu, or layout persistence. Width and height are explicit pixels rather than responsive measurements.
+Tabs activate on click and support Left/Right, Home/End, Delete to close, and Alt+Left/Right to reorder. Drag tabs onto another tab strip or a body drop zone to reorder, merge, or split; dragging between separate dock instances is rejected. Dividers support pointer dragging and arrow keys, with Shift for larger steps and Home/End to reach the bounds. F6 moves focus between leaves; Ctrl+Alt+Left/Right moves the active panel to an adjacent leaf.
+
+Left, right, and bottom `EdgeDock` regions are configured with `open`, `size`, and `root`. Rails reopen edges, and closing an empty edge collapses it without marking the layout document as changed. Double-click a tab or use `toggle_zoom` for transient leaf zoom. Unknown registry types remain as panels with an `Unavailable: {name}` body until explicitly closed. Detach requests are delegated to `on_detach_request`; the component does not create operating-system windows. Width and height are explicit pixels rather than responsive measurements.
 
 [Back to Navigation & Layout](../)

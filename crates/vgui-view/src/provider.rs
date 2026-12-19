@@ -50,9 +50,8 @@ pub(crate) fn emit_provider(el: &Element) -> syn::Result<TokenStream2> {
     let context = context.ok_or_else(|| {
         syn::Error::new(el.tag.span(), "<Provider> requires a `context` attribute")
     })?;
-    let value = value.ok_or_else(|| {
-        syn::Error::new(el.tag.span(), "<Provider> requires a `value` attribute")
-    })?;
+    let value = value
+        .ok_or_else(|| syn::Error::new(el.tag.span(), "<Provider> requires a `value` attribute"))?;
 
     // Provider is a logical node: it must not introduce a rendered element.
     // 0 children → Empty; 1 child → the child verbatim; >1 → compile error.
@@ -103,9 +102,8 @@ pub(crate) fn emit_provider_into(el: &Element, parent: &Ident) -> syn::Result<To
     let context = context.ok_or_else(|| {
         syn::Error::new(el.tag.span(), "<Provider> requires a `context` attribute")
     })?;
-    let value = value.ok_or_else(|| {
-        syn::Error::new(el.tag.span(), "<Provider> requires a `value` attribute")
-    })?;
+    let value = value
+        .ok_or_else(|| syn::Error::new(el.tag.span(), "<Provider> requires a `value` attribute"))?;
     let child_stmts = emit_children_into(parent, &el.children)?;
     Ok(quote! {{
         let __ctx = #context;

@@ -12,8 +12,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    point, px, InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
-    ParentElement, Styled, TestAppContext, VisualTestContext,
+    point, px, InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent,
+    MouseUpEvent, ParentElement, Styled, TestAppContext, VisualTestContext,
 };
 use vgui_shadcn::prelude::*;
 
@@ -57,9 +57,15 @@ fn dropdown_open_pick_and_dismiss() {
         let picked = picked.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
-                let trigger = gpui::div().id("trigger").w(px(100.)).h(px(28.)).child("Open");
-                let dropdown =
-                    dropdown_menu(trigger.into_any_element(), vec![item("Pick", picked.clone())]);
+                let trigger = gpui::div()
+                    .id("trigger")
+                    .w(px(100.))
+                    .h(px(28.))
+                    .child("Open");
+                let dropdown = dropdown_menu(
+                    trigger.into_any_element(),
+                    vec![item("Pick", picked.clone())],
+                );
                 vgui::view! { <div>{dropdown}</div> }
             })
         }
@@ -99,9 +105,15 @@ fn context_menu_opens_at_cursor_and_picks() {
         let picked = picked.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
-                let content = gpui::div().id("content").w(px(100.)).h(px(28.)).child("Area");
-                let menu =
-                    context_menu(content.into_any_element(), vec![item("Pick", picked.clone())]);
+                let content = gpui::div()
+                    .id("content")
+                    .w(px(100.))
+                    .h(px(28.))
+                    .child("Area");
+                let menu = context_menu(
+                    content.into_any_element(),
+                    vec![item("Pick", picked.clone())],
+                );
                 vgui::view! { <div>{menu}</div> }
             })
         }

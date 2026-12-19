@@ -64,6 +64,16 @@ impl<T: Clone> UndoHistory<T> {
         }
     }
 
+    /// Replace only the current state without adding a past snapshot or
+    /// clearing the redo branch.
+    ///
+    /// This is intended for successive snapshots belonging to one continuous
+    /// edit group (for example, characters typed in one run). Callers must end
+    /// the group before starting an independent edit.
+    pub fn amend(&mut self, next: T) {
+        self.present = next;
+    }
+
     /// Move one step backward, returning the restored state. Returns `None`
     /// (without changing the history) when there is nothing to undo.
     pub fn undo(&mut self) -> Option<&T> {
@@ -125,6 +135,21 @@ mod tests {
         assert!(!h.can_redo(), "redo branch must be discarded on new edit");
         assert_eq!(h.present(), "d");
         assert_eq!(h.undo(), Some(&"b".to_string()));
+    }
+
+    #[test]
+    fn amend_updates_only_present_and_new_push_clears_redo() {
+        let mut h = UndoHistory::new("".to_string());
+        h.push("A".to_string());
+        h.amend("Ab".to_string());
+        h.amend("Abc".to_string());
+        assert_eq!(h.undo(), Some(&String::new()));
+        assert_eq!(h.redo(), Some(&"Abc".to_string()));
+
+        h.undo();
+        h.push("Ab".to_string());
+        assert!(!h.can_redo());
+        assert_eq!(h.present(), "Ab");
     }
 
     #[test]

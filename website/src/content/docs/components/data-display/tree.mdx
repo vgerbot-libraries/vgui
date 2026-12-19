@@ -1,11 +1,11 @@
 ---
 title: Tree
-description: Display hierarchical nodes with expandable branches and controlled selection.
+description: Display hierarchical nodes with expandable branches, keyboard navigation, and optional virtualization.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `tree` module exports `tree()` and `TreeNodeData`.
+The `tree` module exports `tree()`, `tree_with_renderer()`, `tree_virtual()`, `TreeNodeData`, `TreeController`, and `TreeExpansion`.
 
 <LiveRustExample example="tree" previewTitle="Expandable file tree with selected node readout" />
 
@@ -16,10 +16,14 @@ The `tree` module exports `tree()` and `TreeNodeData`.
 | `TreeNodeData::leaf(id, label)` | Creates a childless node from a `u64` ID and label. |
 | `TreeNodeData::branch(id, label, children)` | Creates a branch from an ID, label, and `Vec<TreeNodeData>`. |
 | `TreeNodeData` fields | Public `id: u64`, `label: String`, and `children: Vec<TreeNodeData>`. |
-| `tree(nodes, selected, on_select)` | Takes the node forest, currently selected ID, and `Rc<dyn Fn(u64, &mut App)>`, returning `AnyElement`. |
+| `tree(nodes, selected, on_select)` | Takes the node forest, currently selected ID, and `Rc<dyn Fn(u64, &mut App)>`. |
+| `tree_with_renderer(...)` | Replaces row content while retaining tree interaction and semantics. |
+| `tree_virtual(nodes, selected, on_select, controller, height, on_toggle)` | Windowed rendering with persistent expansion/focus and an optional expansion callback. |
 
-## Behavior and limitations
+## Behavior
 
-Branches start collapsed. Their chevrons toggle expansion and stop propagation, while clicking a row reports its ID through `on_select`. Selection is controlled by the caller; use an ID absent from the tree for no selection. Expansion is internal to the rendered tree. There is no keyboard navigation, checkbox/multi-selection, drag and drop, editing, asynchronous loading, or selection callback for expansion alone.
+Branches start collapsed with a new `TreeExpansion`; its controller methods can expand, collapse, and query IDs across repaints. Chevrons stop propagation, while row activation reports an ID through `on_select`. Selection is controlled by the caller; use an ID absent from the forest for no selection.
+
+Focused rows support Up/Down navigation, Left/Right collapse and expand, Home/End movement, and Enter/Space activation. Virtual mode materializes only rows near the viewport and preserves measured row interaction. Checkbox and multi-selection, drag and drop, inline editing, and built-in asynchronous child loading are not included; an application can load children and update the node forest itself.
 
 [Back to Data Display](../)

@@ -1,23 +1,49 @@
 ---
 title: date_picker
-description: Choose a single date from a popover calendar.
+description: Choose a single date or an inclusive date range with constrained dates, custom formatting, clearing, and popover placement.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `date_picker` module exports `date_picker(value, on_change)`.
+The shadcn `date_picker` module retains the simple `date_picker(value, on_change)` entry point. The base module exposes `DatePickerProps`, `DatePickerOptions`, `DatePickerStyles`, `range_date_picker`, `RangeDatePickerProps`, and `DateRange` for extended configurations.
 
 <LiveRustExample example="date_picker" previewTitle="Date picker selection" />
 
-## API
+## Single-date API
 
-| Argument | Description |
+| API | Description |
 | --- | --- |
-| `value: Option<(i32, u32, u32)>` | Selected `(year, month, day)`; `None` displays `Pick a date`. |
-| `on_change` | `Rc<dyn Fn(i32, u32, u32, &mut App)>` called after choosing a day. |
+| `date_picker(value, on_change)` | The themed simple entry point. `value` is `Option<(i32, u32, u32)>` in `(year, month, day)` form; `None` displays `Pick a date`. |
+| `on_change` | `Rc<dyn Fn(i32, u32, u32, &mut App)>` called after choosing an enabled day. |
+| `DatePickerProps::new(value, on_change, styles, calendar_styles)` | Creates the full base props with default options. Set `placeholder`, `options`, and styles directly or with struct-update syntax. |
+| `date_picker_with_options(props)` | Equivalent to `date_picker(props)`; both render the full option-aware base component. |
+
+`DatePickerOptions` supports the following fields and chainable builders:
+
+| Option | Behavior |
+| --- | --- |
+| `placeholder` / `.placeholder(text)` | Trigger text when no date is selected. |
+| `disabled` / `.disabled(bool)` | Prevents opening and removes the trigger from the tab order. |
+| `clearable` / `.clearable(bool)` | Shows a clear control when a value exists. The host must also provide `on_clear`; the picker does not clear its caller's controlled value by itself. |
+| `on_clear` / `.on_clear(callback)` | Invoked by the clear control. |
+| `constraints`, `min`, `max`, `is_date_disabled` | Inclusive minimum and maximum dates plus an arbitrary `Fn(Date) -> bool` disabled-date predicate. Outside-range and predicate-disabled days cannot be selected. |
+| `initial_month` / `.initial_month(year, month)` | Chooses the first visible month when there is no selected date. |
+| `first_day_of_week` / `.first_day_of_week(weekday)` | Rotates the weekday header and grid; `0` is Sunday, `1` Monday, through `6` Saturday. Values above 6 are clamped. |
+| `placement` / `.placement(placement)` | Selects floating placement. The separate `floating: FloatingOptions` field configures offset, margin, and priority. |
+| `format` / `.format(formatter)` | Formats the selected date in the trigger; the default is `YYYY-MM-DD`. |
+
+## Date ranges
+
+`range_date_picker(RangeDatePickerProps)` provides a two-click inclusive range calendar. `RangeDatePickerProps::new(value, on_change, styles, calendar_styles)` accepts `Option<DateRange>` and an `Rc<dyn Fn(DateRange, &mut App)>`. Set `on_start` to observe the first endpoint and use the same `options` as the single picker.
+
+The first click starts a new draft and clears the previous end; it invokes `on_start`, not the completed-range `on_change`. The second valid click completes the range. If the second date is earlier, `DateRange::new` swaps the endpoints. Hovering after the first click previews the end of the range. Disabled dates cannot become either endpoint.
+
+There is currently no additional shadcn wrapper function for ranges or advanced options: construct the base props with the desired `DatePickerStyles` and `CalendarStyles`.
 
 ## Behavior and limitations
 
-The component owns its open state and outside-dismissal handling, and closes after selection. The calendar's visible month is initialized from the current value when first constructed; it is not continuously moved by external value updates. There is no text entry, range selection, time selection, or disabled-date predicate.
+The component owns open state, positions the popover relative to its trigger, and closes after a completed selection. Escape and outside mouse-down close the popover and restore trigger focus; pressing Enter or Space on the trigger toggles it. The controlled `value` controls selection highlighting. The visible month is initialized from the selected value or `initial_month` when the calendar state is created, and is not continuously moved by later external value changes.
+
+There is no text-date entry, time selection, multi-date selection, timezone model, or manual range input. Calendar labels and month names are currently English. The host owns the selected value and applies clearing or updates in its callback.
 
 [Back to Actions and Form Controls](../)

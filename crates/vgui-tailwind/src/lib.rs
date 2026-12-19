@@ -8,7 +8,9 @@ mod colors {
     pub use vgui_tailwind_core::color_rgb;
 }
 mod spacing {
-    pub use vgui_tailwind_core::{spacing_value, font_size_value, border_radius_value, border_width_value};
+    pub use vgui_tailwind_core::{
+        border_radius_value, border_width_value, font_size_value, spacing_value,
+    };
 }
 use vgui_tailwind_core::{parse_class, ParsedClass, Variant};
 
@@ -338,7 +340,6 @@ fn parse_rust_string(s: &str) -> String {
     out
 }
 
-
 fn emit_class(cls: &ParsedClass) -> syn::Result<TokenStream2> {
     let util = cls.utility.as_str();
     let arb = cls.arbitrary.as_deref();
@@ -601,6 +602,12 @@ fn emit_exact(util: &str) -> Option<TokenStream2> {
         "text-right" => {
             quote! { s.text.text_align = Some(::gpui::TextAlign::Right); }
         }
+        "text-start" => {
+            quote! { s.text.text_align = Some(::vgui::__resolve_logical_text_align("start")); }
+        }
+        "text-end" => {
+            quote! { s.text.text_align = Some(::vgui::__resolve_logical_text_align("end")); }
+        }
 
         // Text size
         "text-xs" => emit_font_size(12.0),
@@ -778,8 +785,8 @@ fn emit_prefixed(util: &str, opacity: Option<u8>) -> Option<TokenStream2> {
         "pr" => emit_padding_edge("right", rest, true)?,
         "pb" => emit_padding_edge("bottom", rest, true)?,
         "pl" => emit_padding_edge("left", rest, true)?,
-        "ps" => emit_padding_edge("left", rest, true)?,
-        "pe" => emit_padding_edge("right", rest, true)?,
+        "ps" => emit_logical_padding_edge("start", rest, true)?,
+        "pe" => emit_logical_padding_edge("end", rest, true)?,
 
         "m" => emit_margin_box(rest)?,
         "mx" => emit_margin_inline(rest)?,
@@ -788,8 +795,8 @@ fn emit_prefixed(util: &str, opacity: Option<u8>) -> Option<TokenStream2> {
         "mr" => emit_margin_edge("right", rest)?,
         "mb" => emit_margin_edge("bottom", rest)?,
         "ml" => emit_margin_edge("left", rest)?,
-        "ms" => emit_margin_edge("left", rest)?,
-        "me" => emit_margin_edge("right", rest)?,
+        "ms" => emit_logical_margin_edge("start", rest)?,
+        "me" => emit_logical_margin_edge("end", rest)?,
 
         "gap" => emit_gap(rest)?,
         "w" => emit_width(rest)?,
@@ -1009,6 +1016,17 @@ fn emit_padding_edge(edge: &str, rest: &str, _is_def: bool) -> Option<TokenStrea
     Some(quote! { s.padding.#field = Some(#v); })
 }
 
+fn emit_logical_padding_edge(edge: &str, rest: &str, _is_def: bool) -> Option<TokenStream2> {
+    let n = spacing::spacing_value(rest)?;
+    let v = def_px(n);
+    let setter = format_ident(if edge == "start" {
+        "__tw_padding_start"
+    } else {
+        "__tw_padding_end"
+    });
+    Some(quote! { ::vgui::#setter(s, ::vgui::direction(), #v); })
+}
+
 fn emit_margin_box(rest: &str) -> Option<TokenStream2> {
     if rest == "auto" {
         return Some(quote! {
@@ -1067,6 +1085,21 @@ fn emit_margin_edge(edge: &str, rest: &str) -> Option<TokenStream2> {
     let v = len_px(n);
     let field = format_ident(edge);
     Some(quote! { s.margin.#field = Some(#v); })
+}
+
+fn emit_logical_margin_edge(edge: &str, rest: &str) -> Option<TokenStream2> {
+    let value = if rest == "auto" {
+        quote! { ::gpui::Length::Auto }
+    } else {
+        let n = spacing::spacing_value(rest)?;
+        len_px(n)
+    };
+    let setter = format_ident(if edge == "start" {
+        "__tw_margin_start"
+    } else {
+        "__tw_margin_end"
+    });
+    Some(quote! { ::vgui::#setter(s, ::vgui::direction(), #value); })
 }
 
 fn emit_gap(rest: &str) -> Option<TokenStream2> {
@@ -1129,26 +1162,10 @@ fn emit_background(rest: &str, opacity: Option<u8>) -> Option<TokenStream2> {
 fn emit_text(rest: &str, opacity: Option<u8>) -> Option<TokenStream2> {
     // Text align
     match rest {
-        "left" => {
-            return Some(
-                quote! { s.text.text_align = Some(::gpui::TextAlign::Left); },
-            )
-        }
-        "center" => {
-            return Some(
-                quote! { s.text.text_align = Some(::gpui::TextAlign::Center); },
-            )
-        }
-        "right" => {
-            return Some(
-                quote! { s.text.text_align = Some(::gpui::TextAlign::Right); },
-            )
-        }
-        "justify" => {
-            return Some(
-                quote! { s.text.text_align = Some(::gpui::TextAlign::Left); },
-            )
-        }
+        "left" => return Some(quote! { s.text.text_align = Some(::gpui::TextAlign::Left); }),
+        "center" => return Some(quote! { s.text.text_align = Some(::gpui::TextAlign::Center); }),
+        "right" => return Some(quote! { s.text.text_align = Some(::gpui::TextAlign::Right); }),
+        "justify" => return Some(quote! { s.text.text_align = Some(::gpui::TextAlign::Left); }),
         _ => {}
     }
 
@@ -1159,9 +1176,7 @@ fn emit_text(rest: &str, opacity: Option<u8>) -> Option<TokenStream2> {
 
     // Text color
     if let Some(color) = emit_color_value(rest, opacity) {
-        return Some(
-            quote! { s.text.color = Some((#color).into()); },
-        );
+        return Some(quote! { s.text.color = Some((#color).into()); });
     }
 
     None
@@ -1524,9 +1539,7 @@ fn emit_arbitrary(util: &str, arb: &str, _opacity: Option<u8>) -> syn::Result<To
             if util == "bg" {
                 return Ok(quote! { s.background = Some((#color).into()); });
             } else if util == "text" {
-                return Ok(
-                    quote! { s.text.color = Some((#color).into()); },
-                );
+                return Ok(quote! { s.text.color = Some((#color).into()); });
             } else {
                 return Ok(quote! { s.border_color = Some((#color).into()); });
             }

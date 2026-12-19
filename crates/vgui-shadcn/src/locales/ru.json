@@ -1,0 +1,54 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "Отмена",
+      "Close": "Закрыть",
+      "Search": "Поиск",
+      "NoData": "Нет данных",
+      "Loading": "Загрузка…",
+      "Retry": "Повторить",
+      "Remove": "Удалить",
+      "Save": "Сохранить",
+      "Reset": "Сбросить",
+      "Previous": "Назад",
+      "Next": "Далее",
+      "Finish": "Готово",
+      "Back": "Назад",
+      "JumpToLatest": "К последним"
+    },
+    "Table": {
+      "NoData": "Нет данных",
+      "Loading": "Загрузка…",
+      "Retry": "Повторить",
+      "SelectAll": "Выбрать все",
+      "ClearSelection": "Снять выделение",
+      "SelectedRows": {
+        "one": "Выбрана %{count} строка",
+        "few": "Выбрано %{count} строки",
+        "many": "Выбрано %{count} строк",
+        "other": "Выбрано %{count} строки"
+      }
+    },
+    "Pagination": {
+      "previous": "Назад",
+      "next": "Далее"
+    },
+    "Questionnaire": {
+      "back": "Назад",
+      "next": "Далее",
+      "finish": "Готово"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "К последним сообщениям"
+    },
+    "Attachment": {
+      "Remove": "Удалить",
+      "Retry": "Повторить"
+    },
+    "Dialog": {
+      "cancel": "Отмена",
+      "close": "Закрыть",
+      "save": "Сохранить"
+    }
+  }
+}

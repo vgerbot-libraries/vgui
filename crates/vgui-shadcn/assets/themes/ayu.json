@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "name": "Ayu Light",
+      "mode": "light",
+      "tokens": {
+        "accent": "#dadadc",
+        "accent-foreground": "#5C6773",
+        "background": "#FCFCFC",
+        "border": "#cfd1d2ff",
+        "card": "oklch(1 0 0)",
+        "card-foreground": "oklch(0.145 0 0)",
+        "destructive": "oklch(0.577 0.245 27.325)",
+        "foreground": "#5c6166",
+        "input": "#D9DCE3",
+        "muted": "#F4F4F5",
+        "muted-foreground": "#99a0a6",
+        "popover": "#ECECED",
+        "popover-foreground": "#5C6773",
+        "primary": "#55b4d3",
+        "primary-foreground": "#FAFAFA",
+        "radius": "10px",
+        "ring": "#FF9940",
+        "secondary": "#ECECED",
+        "secondary-foreground": "#5C6773",
+        "sidebar": "oklch(0.985 0 0)",
+        "sidebar-accent": "oklch(0.97 0 0)",
+        "sidebar-accent-foreground": "oklch(0.205 0 0)",
+        "sidebar-border": "oklch(0.922 0 0)",
+        "sidebar-foreground": "oklch(0.145 0 0)",
+        "sidebar-primary": "oklch(0.205 0 0)",
+        "sidebar-primary-foreground": "oklch(0.985 0 0)",
+        "sidebar-ring": "oklch(0.708 0 0)"
+      }
+    },
+    {
+      "name": "Ayu Dark",
+      "mode": "dark",
+      "tokens": {
+        "accent": "#20242b",
+        "accent-foreground": "#B3B1AD",
+        "background": "#0D1016",
+        "border": "#292a2c",
+        "card": "oklch(0.205 0 0)",
+        "card-foreground": "oklch(0.985 0 0)",
+        "destructive": "oklch(0.704 0.191 22.216)",
+        "foreground": "#B3B1AD",
+        "input": "#2D2F34",
+        "muted": "#16191F",
+        "muted-foreground": "#52514f",
+        "popover": "#0D1016",
+        "popover-foreground": "#B3B1AD",
+        "primary": "#5ac1fe",
+        "primary-foreground": "#1F2430",
+        "radius": "10px",
+        "ring": "#FFB454",
+        "secondary": "#1F2127",
+        "secondary-foreground": "#B3B1AD",
+        "sidebar": "oklch(0.205 0 0)",
+        "sidebar-accent": "oklch(0.269 0 0)",
+        "sidebar-accent-foreground": "oklch(0.985 0 0)",
+        "sidebar-border": "oklch(1 0 0 / 10%)",
+        "sidebar-foreground": "oklch(0.985 0 0)",
+        "sidebar-primary": "oklch(0.488 0.243 264.376)",
+        "sidebar-primary-foreground": "oklch(0.985 0 0)",
+        "sidebar-ring": "oklch(0.556 0 0)"
+      }
+    }
+  ]
+}

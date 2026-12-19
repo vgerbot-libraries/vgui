@@ -1,9 +1,9 @@
 use proc_macro2::{Ident, Span, TokenStream as TokenStream2};
 use quote::quote;
 
+use crate::control::looks_like_closure;
 use crate::emit::{attr_tokens, emit_children_into, string_lit_static};
 use crate::{Attr, AttrKind, AttrValue, Element, Node};
-use crate::control::looks_like_closure;
 
 pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
     let name = el.tag.to_string();
@@ -97,7 +97,8 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                             "value" | "max" | "min" | "low" | "high" | "optimum"
                         ))
                     || (name == "details" && id_name == "open")
-                    || ((name == "td" || name == "th") && (id_name == "colspan" || id_name == "rowspan"))
+                    || ((name == "td" || name == "th")
+                        && (id_name == "colspan" || id_name == "rowspan"))
                     || (name == "img" && id_name == "alt")
                 {
                     // ignore — consumed in the tag match
@@ -108,7 +109,10 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 }
             }
             AttrKind::Type => {
-                return Err(syn::Error::new(attr.span, "`type` attribute is only valid on <input>"))
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`type` attribute is only valid on <input>",
+                ))
             }
             AttrKind::Spread => {
                 if !spreads.is_empty() {
@@ -138,10 +142,9 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
     }
     let mut ctor = match name.as_str() {
         // Pure div aliases (semantic containers)
-        "div" | "span" | "p" | "output" | "option" | "optgroup"
-        | "header" | "footer" | "nav" | "main" | "section" | "article" | "aside"
-        | "address" | "fieldset" | "legend" | "figure" | "figcaption"
-        | "pre" | "blockquote" | "q" => quote! { ::gpui::div() },
+        "div" | "span" | "p" | "output" | "option" | "optgroup" | "header" | "footer" | "nav"
+        | "main" | "section" | "article" | "aside" | "address" | "fieldset" | "legend"
+        | "figure" | "figcaption" | "pre" | "blockquote" | "q" => quote! { ::gpui::div() },
         // Headings h1-h6 with default font-size (rem) and font-weight
         "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
             let (size, weight) = match name.as_str() {
@@ -166,9 +169,13 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
         "cite" | "abbr" | "dfn" | "bdi" | "bdo" | "time" => quote! { ::gpui::div() },
         // Void elements
         "br" => quote! { ::gpui::div().h(::gpui::px(1. * 16.)) },
-        "hr" => quote! { ::gpui::div().w_full().h(::gpui::px(1.)).bg(::gpui::hsla(0., 0., 0.5, 1.)) },
+        "hr" => {
+            quote! { ::gpui::div().w_full().h(::gpui::px(1.)).bg(::gpui::hsla(0., 0., 0.5, 1.)) }
+        }
         // Link
-        "a" => quote! { ::gpui::div().cursor_pointer().text_color(::gpui::hsla(220./360., 1., 0.5, 1.)) },
+        "a" => {
+            quote! { ::gpui::div().cursor_pointer().text_color(::gpui::hsla(220./360., 1., 0.5, 1.)) }
+        }
         // Lists
         "ul" | "ol" => quote! { ::gpui::div().flex_col() },
         "li" => quote! { ::gpui::div() },
@@ -189,11 +196,18 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
         "img" => {
             let src = src.ok_or_else(|| syn::Error::new(el.tag.span(), "<img> requires src"))?;
             let v = attr_tokens(&src.value);
-            let on_load = events.iter().find(|(ev, _, _)| ev.to_string() == "load").map(|(_, h, _)| h.clone());
-            let on_error = events.iter().find(|(ev, _, _)| ev.to_string() == "error").map(|(_, h, _)| h.clone());
+            let on_load = events
+                .iter()
+                .find(|(ev, _, _)| ev.to_string() == "load")
+                .map(|(_, h, _)| h.clone());
+            let on_error = events
+                .iter()
+                .find(|(ev, _, _)| ev.to_string() == "error")
+                .map(|(_, h, _)| h.clone());
             if on_load.is_some() || on_error.is_some() {
                 let on_load = on_load.unwrap_or_else(|| quote! { move |_cx: &mut ::gpui::App| {} });
-                let on_error = on_error.unwrap_or_else(|| quote! { move |_cx: &mut ::gpui::App| {} });
+                let on_error =
+                    on_error.unwrap_or_else(|| quote! { move |_cx: &mut ::gpui::App| {} });
                 quote! { ::vgui::__img_with_events(#v, #on_load, #on_error) }
             } else {
                 quote! { ::gpui::img(#v) }
@@ -207,68 +221,122 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
         }
         // Progress bar
         "progress" => {
-            let value = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "value" { return Some(attr_tokens(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { 0f64 });
-            let max = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "max" { return Some(attr_tokens(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { 1f64 });
+            let value = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "value" {
+                            return Some(attr_tokens(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { 0f64 });
+            let max = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "max" {
+                            return Some(attr_tokens(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { 1f64 });
             quote! { ::vgui::progress(#value, #max) }
         }
         // Meter
         "meter" => {
-            let value = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "value" { return Some(attr_tokens(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { 0f64 });
-            let min = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "min" { return Some(attr_tokens(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { 0f64 });
-            let max = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "max" { return Some(attr_tokens(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { 1f64 });
-            let low = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "low" { return Some(f64_opt_expr(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { ::std::option::Option::None });
-            let high = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "high" { return Some(f64_opt_expr(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { ::std::option::Option::None });
-            let optimum = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "optimum" { return Some(f64_opt_expr(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { ::std::option::Option::None });
+            let value = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "value" {
+                            return Some(attr_tokens(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { 0f64 });
+            let min = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "min" {
+                            return Some(attr_tokens(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { 0f64 });
+            let max = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "max" {
+                            return Some(attr_tokens(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { 1f64 });
+            let low = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "low" {
+                            return Some(f64_opt_expr(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { ::std::option::Option::None });
+            let high = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "high" {
+                            return Some(f64_opt_expr(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { ::std::option::Option::None });
+            let optimum = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "optimum" {
+                            return Some(f64_opt_expr(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { ::std::option::Option::None });
             quote! { ::vgui::meter(#value, #min, #max, #low, #high, #optimum) }
         }
         // Details/summary collapsible container
         "details" => {
-            let open = el.attrs.iter().find_map(|a| {
-                if let AttrKind::Ident(id) = &a.kind {
-                    if id.to_string() == "open" { return Some(attr_tokens(&a.value)); }
-                }
-                None
-            }).unwrap_or(quote! { false });
+            let open = el
+                .attrs
+                .iter()
+                .find_map(|a| {
+                    if let AttrKind::Ident(id) = &a.kind {
+                        if id.to_string() == "open" {
+                            return Some(attr_tokens(&a.value));
+                        }
+                    }
+                    None
+                })
+                .unwrap_or(quote! { false });
             let child_stmts = emit_children_into(&Ident::new("__p", el.tag.span()), &el.children)?;
             quote! { ::vgui::details(#open, ::gpui::div(), {
                 let mut __p = ::gpui::div().flex_col();
@@ -297,13 +365,22 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
     // Apply object-fit to img elements
     if name == "img" {
         if let Some(of) = object_fit {
-            let v = match string_lit_static(&of.value).and_then(|ts| syn::parse2::<syn::LitStr>(ts).ok()).map(|s| s.value()).as_deref() {
+            let v = match string_lit_static(&of.value)
+                .and_then(|ts| syn::parse2::<syn::LitStr>(ts).ok())
+                .map(|s| s.value())
+                .as_deref()
+            {
                 Some("fill") => quote! { ::gpui::ObjectFit::Fill },
                 Some("contain") => quote! { ::gpui::ObjectFit::Contain },
                 Some("cover") => quote! { ::gpui::ObjectFit::Cover },
                 Some("scale-down") => quote! { ::gpui::ObjectFit::ScaleDown },
                 Some("none") => quote! { ::gpui::ObjectFit::None },
-                _ => return Err(syn::Error::new(of.span, "invalid object-fit value; expected fill/contain/cover/scale-down/none")),
+                _ => {
+                    return Err(syn::Error::new(
+                        of.span,
+                        "invalid object-fit value; expected fill/contain/cover/scale-down/none",
+                    ))
+                }
             };
             ctor = quote! { #ctor.object_fit(#v) };
         }
@@ -356,9 +433,12 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
             || role_attr.is_some()
             || !aria_attrs.is_empty()
             || drag.is_some()
-            || events
-                .iter()
-                .any(|(ev, _, _)| matches!(ev.to_string().as_str(), "click" | "hover" | "mouseenter" | "mouseleave" | "dblclick")));
+            || events.iter().any(|(ev, _, _)| {
+                matches!(
+                    ev.to_string().as_str(),
+                    "click" | "hover" | "mouseenter" | "mouseleave" | "dblclick"
+                )
+            }));
 
     if let Some(id_attr) = id {
         let v = if let Some(lit) = string_lit_static(&id_attr.value) {
@@ -465,17 +545,25 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
         let pred = attr_tokens(&cd.value);
         ctor = quote! { #ctor.can_drop(#pred) };
     }
-    // Apply role attribute via gpui's .role() method
     if let Some(role_attr) = role_attr {
         let v = attr_tokens(&role_attr.value);
-        ctor = quote! { #ctor.role(::vgui::__resolve_aria_role(#v)) };
+        ctor = quote! {{
+            let mut __el = #ctor;
+            if let ::std::option::Option::Some(__role) = ::vgui::__resolve_aria_role(#v) {
+                __el = ::gpui::StatefulInteractiveElement::role(__el, __role);
+            }
+            __el
+        }};
     }
-    // Apply aria:* attributes via gpui's StatefulInteractiveElement methods
+    let mut extensions = quote! { ::vgui::a11y::A11yExtensions::new() };
     for (aria_name, aria_value) in &aria_attrs {
-        let method = aria_method(aria_name, aria_value);
-        if let Some(ts) = method {
-            ctor = quote! { #ctor.#ts };
-        }
+        let method = aria_method(aria_name, aria_value)?;
+        extensions = quote! { #extensions.#method };
+    }
+    if !aria_attrs.is_empty() {
+        ctor = quote! {
+            ::vgui::a11y::with_a11y_extensions(#ctor, #extensions)
+        };
     }
     let is_void = matches!(name.as_str(), "br" | "hr");
     let handles_children = matches!(name.as_str(), "details");
@@ -596,7 +684,6 @@ fn emit_event(
 
 // ── <input> dispatch ─────────────────────────────────────────────────
 
-
 /// Return the `AttrKind::Type` attribute's value.
 fn type_attr_value<'a>(el: &'a Element) -> Option<&'a AttrValue> {
     for attr in &el.attrs {
@@ -674,9 +761,12 @@ fn chain_div_extras(
             || tabindex.is_some()
             || class.is_some()
             || class_needs_id
-            || events
-                .iter()
-                .any(|(ev, _, _)| matches!(ev.to_string().as_str(), "click" | "hover" | "mouseenter" | "mouseleave" | "dblclick")));
+            || events.iter().any(|(ev, _, _)| {
+                matches!(
+                    ev.to_string().as_str(),
+                    "click" | "hover" | "mouseenter" | "mouseleave" | "dblclick"
+                )
+            }));
 
     if let Some(id_attr) = id {
         let v = if let Some(lit) = string_lit_static(&id_attr.value) {
@@ -777,8 +867,9 @@ fn emit_input(el: &Element) -> syn::Result<TokenStream2> {
             match string_lit_static(v) {
                 Some(ts) => {
                     // ts is a TokenStream containing a LitStr; parse it.
-                    let lit: syn::LitStr = syn::parse2(ts.clone())
-                        .map_err(|_| syn::Error::new(el.tag.span(), "`type` must be a string literal"))?;
+                    let lit: syn::LitStr = syn::parse2(ts.clone()).map_err(|_| {
+                        syn::Error::new(el.tag.span(), "`type` must be a string literal")
+                    })?;
                     lit.value()
                 }
                 None => {
@@ -872,19 +963,34 @@ fn emit_input(el: &Element) -> syn::Result<TokenStream2> {
                 return Err(syn::Error::new(attr.span, "`for` is not valid on <input>"));
             }
             AttrKind::Animate => {
-                return Err(syn::Error::new(attr.span, "`animate` is not supported on <input>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`animate` is not supported on <input>",
+                ));
             }
             AttrKind::Spread => {
-                return Err(syn::Error::new(attr.span, "spread attributes are not supported on <input>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "spread attributes are not supported on <input>",
+                ));
             }
             AttrKind::Role => {
-                return Err(syn::Error::new(attr.span, "`role` is not supported on <input>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`role` is not supported on <input>; use a wrapper element",
+                ));
             }
             AttrKind::Aria(_) => {
-                return Err(syn::Error::new(attr.span, "`aria:` attributes are not supported on <input>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`aria:` attributes are not supported on <input>; use a wrapper element",
+                ));
             }
             AttrKind::Drag | AttrKind::DragPreview | AttrKind::CanDrop => {
-                return Err(syn::Error::new(attr.span, "drag/drop attributes are not supported on <input>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "drag/drop attributes are not supported on <input>; use a wrapper element",
+                ));
             }
         }
     }
@@ -1055,6 +1161,8 @@ fn emit_input(el: &Element) -> syn::Result<TokenStream2> {
                     maxlength: #maxlength_expr,
                     list: #list_expr,
                     rows: ::std::option::Option::None,
+                    aria: ::std::default::Default::default(),
+                    role: ::std::option::Option::None,
                 })
             })
         }
@@ -1326,7 +1434,12 @@ fn emit_select(el: &Element) -> syn::Result<TokenStream2> {
                 let handler = attr_tokens(&attr.value);
                 match ev_name.as_str() {
                     "change" => on_change = Some(handler),
-                    other => return Err(syn::Error::new(attr.span, format!("unsupported event `on:{other}` on <select>"))),
+                    other => {
+                        return Err(syn::Error::new(
+                            attr.span,
+                            format!("unsupported event `on:{other}` on <select>"),
+                        ))
+                    }
                 }
             }
             AttrKind::Ident(id2) => {
@@ -1350,32 +1463,56 @@ fn emit_select(el: &Element) -> syn::Result<TokenStream2> {
                 return Err(syn::Error::new(attr.span, "src is not valid on <select>"));
             }
             AttrKind::Type => {
-                return Err(syn::Error::new(attr.span, "`type` is not valid on <select>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`type` is not valid on <select>",
+                ));
             }
             AttrKind::For => {
                 return Err(syn::Error::new(attr.span, "`for` is not valid on <select>"));
             }
             AttrKind::Tabindex => {} // accepted but unused
             AttrKind::Hover | AttrKind::Active | AttrKind::Focus => {
-                return Err(syn::Error::new(attr.span, "hover/active/focus are not supported on <select>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "hover/active/focus are not supported on <select>",
+                ));
             }
             AttrKind::Ref => {
-                return Err(syn::Error::new(attr.span, "ref is not supported on <select>; use a wrapping <div ref={...}> instead"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "ref is not supported on <select>; use a wrapping <div ref={...}> instead",
+                ));
             }
             AttrKind::Animate => {
-                return Err(syn::Error::new(attr.span, "`animate` is not supported on <select>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`animate` is not supported on <select>",
+                ));
             }
             AttrKind::Spread => {
-                return Err(syn::Error::new(attr.span, "spread attributes are not supported on <select>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "spread attributes are not supported on <select>",
+                ));
             }
             AttrKind::Role => {
-                return Err(syn::Error::new(attr.span, "`role` is not supported on <select>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`role` is not supported on <select>; use a wrapper element",
+                ));
             }
             AttrKind::Aria(_) => {
-                return Err(syn::Error::new(attr.span, "`aria:` attributes are not supported on <select>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`aria:` attributes are not supported on <select>; use a wrapper element",
+                ));
             }
             AttrKind::Drag | AttrKind::DragPreview | AttrKind::CanDrop => {
-                return Err(syn::Error::new(attr.span, "drag/drop attributes are not supported on <select>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "drag/drop attributes are not supported on <select>; use a wrapper element",
+                ));
             }
         }
     }
@@ -1488,7 +1625,12 @@ fn emit_textarea(el: &Element) -> syn::Result<TokenStream2> {
                 match ev_name.as_str() {
                     "input" => on_input = Some(handler),
                     "change" => on_change = Some(handler),
-                    _ => return Err(syn::Error::new(attr.span, format!("unsupported event `on:{ev_name}` on <textarea>"))),
+                    _ => {
+                        return Err(syn::Error::new(
+                            attr.span,
+                            format!("unsupported event `on:{ev_name}` on <textarea>"),
+                        ))
+                    }
                 }
             }
             AttrKind::Ident(id2) => {
@@ -1512,31 +1654,58 @@ fn emit_textarea(el: &Element) -> syn::Result<TokenStream2> {
                 return Err(syn::Error::new(attr.span, "src is not valid on <textarea>"));
             }
             AttrKind::Type => {
-                return Err(syn::Error::new(attr.span, "`type` is not valid on <textarea>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`type` is not valid on <textarea>",
+                ));
             }
             AttrKind::For => {
-                return Err(syn::Error::new(attr.span, "`for` is not valid on <textarea>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`for` is not valid on <textarea>",
+                ));
             }
             AttrKind::Hover | AttrKind::Active | AttrKind::Focus => {
-                return Err(syn::Error::new(attr.span, "hover/active/focus are not supported on <textarea>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "hover/active/focus are not supported on <textarea>",
+                ));
             }
             AttrKind::Ref => {
-                return Err(syn::Error::new(attr.span, "ref is not supported on <textarea>; use a wrapping <div ref={...}> instead"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "ref is not supported on <textarea>; use a wrapping <div ref={...}> instead",
+                ));
             }
             AttrKind::Animate => {
-                return Err(syn::Error::new(attr.span, "`animate` is not supported on <textarea>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`animate` is not supported on <textarea>",
+                ));
             }
             AttrKind::Spread => {
-                return Err(syn::Error::new(attr.span, "spread attributes are not supported on <textarea>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "spread attributes are not supported on <textarea>",
+                ));
             }
             AttrKind::Role => {
-                return Err(syn::Error::new(attr.span, "`role` is not supported on <textarea>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`role` is not supported on <textarea>; use a wrapper element",
+                ));
             }
             AttrKind::Aria(_) => {
-                return Err(syn::Error::new(attr.span, "`aria:` attributes are not supported on <textarea>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`aria:` attributes are not supported on <textarea>; use a wrapper element",
+                ));
             }
             AttrKind::Drag | AttrKind::DragPreview | AttrKind::CanDrop => {
-                return Err(syn::Error::new(attr.span, "drag/drop attributes are not supported on <textarea>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "drag/drop attributes are not supported on <textarea>; use a wrapper element",
+                ));
             }
         }
     }
@@ -1653,23 +1822,36 @@ fn emit_label(el: &Element) -> syn::Result<TokenStream2> {
             AttrKind::Type => {
                 return Err(syn::Error::new(attr.span, "`type` is not valid on <label>"))
             }
-            AttrKind::Src => {
-                return Err(syn::Error::new(attr.span, "src is not valid on <label>"))
-            }
+            AttrKind::Src => return Err(syn::Error::new(attr.span, "src is not valid on <label>")),
             AttrKind::Animate => {
-                return Err(syn::Error::new(attr.span, "`animate` is not supported on <label>"))
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`animate` is not supported on <label>",
+                ))
             }
             AttrKind::Spread => {
-                return Err(syn::Error::new(attr.span, "spread attributes are not supported on <label>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "spread attributes are not supported on <label>",
+                ));
             }
             AttrKind::Role => {
-                return Err(syn::Error::new(attr.span, "`role` is not supported on <label>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`role` is not supported on <label>; use a wrapper element",
+                ));
             }
             AttrKind::Aria(_) => {
-                return Err(syn::Error::new(attr.span, "`aria:` attributes are not supported on <label>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`aria:` attributes are not supported on <label>; use a wrapper element",
+                ));
             }
             AttrKind::Drag | AttrKind::DragPreview | AttrKind::CanDrop => {
-                return Err(syn::Error::new(attr.span, "drag/drop attributes are not supported on <label>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "drag/drop attributes are not supported on <label>; use a wrapper element",
+                ));
             }
         }
     }
@@ -1682,7 +1864,9 @@ fn emit_label(el: &Element) -> syn::Result<TokenStream2> {
 
     // Label always needs an id because on_mouse_down requires Stateful.
     let mut ctor = quote! { ::gpui::div().cursor_pointer() };
-    ctor = chain_div_extras(ctor, el, style, class, hover, active, focus, ref_attr, id, tabindex, true, &events);
+    ctor = chain_div_extras(
+        ctor, el, style, class, hover, active, focus, ref_attr, id, tabindex, true, &events,
+    );
 
     let child_stmts = emit_children_into(&Ident::new("el", el.tag.span()), &el.children)?;
 
@@ -1765,16 +1949,28 @@ fn emit_form(el: &Element) -> syn::Result<TokenStream2> {
             AttrKind::Tabindex => tabindex = Some(attr),
             AttrKind::Ref => ref_attr = Some(attr),
             AttrKind::Spread => {
-                return Err(syn::Error::new(attr.span, "spread attributes are not supported on <form>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "spread attributes are not supported on <form>",
+                ));
             }
             AttrKind::Animate => {
-                return Err(syn::Error::new(attr.span, "`animate` is not supported on <form>"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`animate` is not supported on <form>",
+                ));
             }
             AttrKind::Role => {
-                return Err(syn::Error::new(attr.span, "`role` is not supported on <form>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`role` is not supported on <form>; use a wrapper element",
+                ));
             }
             AttrKind::Aria(_) => {
-                return Err(syn::Error::new(attr.span, "`aria:` attributes are not supported on <form>; use a wrapper element"));
+                return Err(syn::Error::new(
+                    attr.span,
+                    "`aria:` attributes are not supported on <form>; use a wrapper element",
+                ));
             }
             _ => {
                 return Err(syn::Error::new(
@@ -1950,9 +2146,8 @@ fn emit_datalist(el: &Element) -> syn::Result<TokenStream2> {
             }
         }
     }
-    let id_attr = id.ok_or_else(|| {
-        syn::Error::new(el.tag.span(), "<datalist> requires an `id` attribute")
-    })?;
+    let id_attr =
+        id.ok_or_else(|| syn::Error::new(el.tag.span(), "<datalist> requires an `id` attribute"))?;
     let id_expr = if let Some(lit) = string_lit_static(&id_attr.value) {
         quote! { #lit }
     } else {
@@ -1989,10 +2184,16 @@ fn emit_canvas(el: &Element) -> syn::Result<TokenStream2> {
         }
     }
     if !el.children.is_empty() {
-        return Err(syn::Error::new(el.tag.span(), "<canvas> cannot have children"));
+        return Err(syn::Error::new(
+            el.tag.span(),
+            "<canvas> cannot have children",
+        ));
     }
     let paint_value = paint.ok_or_else(|| {
-        syn::Error::new(el.tag.span(), "<canvas> requires a `paint={|ctx| ...}` attribute")
+        syn::Error::new(
+            el.tag.span(),
+            "<canvas> requires a `paint={|ctx| ...}` attribute",
+        )
     })?;
     let paint_tokens = attr_tokens(paint_value);
     let mut ctor = quote! {
@@ -2046,13 +2247,22 @@ fn emit_virtual_list(el: &Element) -> syn::Result<TokenStream2> {
         }
     }
     if !el.children.is_empty() {
-        return Err(syn::Error::new(el.tag.span(), "<uniform_list> cannot have children"));
+        return Err(syn::Error::new(
+            el.tag.span(),
+            "<uniform_list> cannot have children",
+        ));
     }
     let count_value = count.ok_or_else(|| {
-        syn::Error::new(el.tag.span(), "<uniform_list> requires a `count={usize}` attribute")
+        syn::Error::new(
+            el.tag.span(),
+            "<uniform_list> requires a `count={usize}` attribute",
+        )
     })?;
     let render_value = render.ok_or_else(|| {
-        syn::Error::new(el.tag.span(), "<uniform_list> requires a `render={|range, window, cx| ...}` attribute")
+        syn::Error::new(
+            el.tag.span(),
+            "<uniform_list> requires a `render={|range, window, cx| ...}` attribute",
+        )
     })?;
     let count_tokens = attr_tokens(count_value);
     let render_tokens = attr_tokens(render_value);
@@ -2080,21 +2290,79 @@ fn emit_virtual_list(el: &Element) -> syn::Result<TokenStream2> {
     Ok(quote! { ::gpui::IntoElement::into_any_element(#ctor) })
 }
 
-/// Map an `aria:name` attribute to the corresponding gpui method call token stream.
-/// Returns `None` for unsupported aria attributes (silently ignored).
-fn aria_method(name: &Ident, value: &TokenStream2) -> Option<TokenStream2> {
+/// Map an `aria:name` attribute to an [`A11yExtensions`] builder method.
+fn aria_method(name: &Ident, value: &TokenStream2) -> syn::Result<TokenStream2> {
     let n = name.to_string();
-    match n.as_str() {
-        "label" => Some(quote! { aria_label(::std::convert::Into::<::gpui::SharedString>::into(#value)) }),
-        "description" => Some(quote! { aria_description(::std::convert::Into::<::gpui::SharedString>::into(#value)) }),
-        "keyshortcuts" => Some(quote! { aria_keyshortcuts(::std::convert::Into::<::gpui::SharedString>::into(#value)) }),
-        "selected" => Some(quote! { aria_selected((#value) as bool) }),
-        "expanded" => Some(quote! { aria_expanded((#value) as bool) }),
-        "toggled" => Some(quote! { aria_toggled(::vgui::__resolve_toggled(#value)) }),
-        "valuenow" | "numeric_value" => Some(quote! { aria_numeric_value((#value) as f64) }),
-        "value" => Some(quote! { aria_value(::std::convert::Into::<::gpui::SharedString>::into(#value)) }),
-        "placeholder" => Some(quote! { aria_placeholder(::std::convert::Into::<::gpui::SharedString>::into(#value)) }),
-        "numeric_value_step" => Some(quote! { aria_numeric_value_step((#value) as f64) }),
-        _ => None,
-    }
+    let tokens = match n.as_str() {
+        "label" => quote! { label(::std::string::ToString::to_string(&(#value))) },
+        "description" => quote! { description(::std::string::ToString::to_string(&(#value))) },
+        "keyshortcuts" => quote! { keyshortcuts(::std::string::ToString::to_string(&(#value))) },
+        "selected" => quote! { selected((#value) as bool) },
+        "expanded" => quote! { expanded((#value) as bool) },
+        "toggled" => quote! { toggled(::vgui::__resolve_toggled(#value)) },
+        "valuenow" | "numeric_value" => quote! { numeric_value((#value) as f64) },
+        "valuemin" | "min_numeric_value" => {
+            quote! { min_numeric_value((#value) as f64) }
+        }
+        "valuemax" | "max_numeric_value" => {
+            quote! { max_numeric_value((#value) as f64) }
+        }
+        "value" => quote! { value(::std::string::ToString::to_string(&(#value))) },
+        "placeholder" => quote! { placeholder(::std::string::ToString::to_string(&(#value))) },
+        "valuetext" => quote! { value(::std::string::ToString::to_string(&(#value))) },
+        "numeric_value_step" => quote! { numeric_value_step((#value) as f64) },
+        "orientation" => quote! { orientation(::vgui::__resolve_orientation(#value)) },
+        "level" => quote! { level((#value) as usize) },
+        "posinset" | "position_in_set" => quote! { position_in_set((#value) as usize) },
+        "setsize" | "size_of_set" => quote! { size_of_set((#value) as usize) },
+        "rowindex" | "row_index" => quote! { row_index((#value) as usize) },
+        "colindex" | "column_index" => quote! { column_index((#value) as usize) },
+        "rowcount" | "row_count" => quote! { row_count((#value) as usize) },
+        "colcount" | "column_count" => quote! { column_count((#value) as usize) },
+        "rowspan" | "row_span" => quote! { row_span((#value) as usize) },
+        "colspan" | "column_span" => quote! { column_span((#value) as usize) },
+        "live" => quote! { live(::vgui::__resolve_live(#value)) },
+        "atomic" | "live_atomic" => quote! { live_atomic((#value) as bool) },
+        "busy" => quote! { busy((#value) as bool) },
+        "modal" => quote! { modal((#value) as bool) },
+        "hidden" => quote! { hidden((#value) as bool) },
+        "required" => quote! { required((#value) as bool) },
+        "readonly" | "read_only" => quote! { read_only((#value) as bool) },
+        "disabled" => quote! { disabled((#value) as bool) },
+        "invalid" => quote! { invalid(::vgui::__resolve_invalid(#value)) },
+        "multiselectable" => quote! { multiselectable((#value) as bool) },
+        "autocomplete" => {
+            quote! { auto_complete(::vgui::__resolve_autocomplete(#value).unwrap_or(::gpui::accesskit::AutoComplete::List)) }
+        }
+        "haspopup" | "has_popup" => {
+            quote! { has_popup(::vgui::__resolve_has_popup(#value).unwrap_or(::gpui::accesskit::HasPopup::Menu)) }
+        }
+        "language" => quote! { language(::std::string::ToString::to_string(&(#value))) },
+        "roledescription" | "role_description" => {
+            quote! { role_description(::std::string::ToString::to_string(&(#value))) }
+        }
+        "tooltip" => quote! { tooltip(::std::string::ToString::to_string(&(#value))) },
+        "sort" | "sort_direction" => {
+            quote! { sort_direction(::vgui::__resolve_sort_direction(#value)) }
+        }
+        "active_descendant" | "activedescendant" => {
+            return Err(syn::Error::new(
+                name.span(),
+                "`aria-activedescendant` is set with the child's `.aria_active_descendant()` GPUI method",
+            ));
+        }
+        "accessibility_id" => {
+            return Err(syn::Error::new(
+                name.span(),
+                "use the element id for GPUI accessibility identity",
+            ));
+        }
+        _ => {
+            return Err(syn::Error::new(
+                name.span(),
+                format!("unknown `aria:{n}` attribute"),
+            ));
+        }
+    };
+    Ok(tokens)
 }

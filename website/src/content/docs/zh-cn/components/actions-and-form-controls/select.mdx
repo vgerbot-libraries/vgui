@@ -5,7 +5,7 @@ description: 从可搜索、可分组且可清空的列表中选择一个值。
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`select` 模块导出 `select(props)`、`ShadcnSelectProps`、选项和分组构建器以及 `SelectSize`。
+`select` 模块通过 `select(props)`、`multi_select(props)`、`ShadcnSelectProps`、`ShadcnMultiSelectProps`、选项和分组构建器、异步加载状态以及 `SelectSize` 支持单选和多选。
 
 <LiveRustExample example="language_select" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可搜索和清空的语言选择器" />
 
@@ -26,8 +26,12 @@ import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 | `.accessibility_label(...)`、`.id(...)`、`.focus_ring(bool)`、`.appearance(bool)` | 配置无障碍名称、元素 ID、焦点环和 shadcn 外观。 |
 | `.on_dismiss(...)` | 弹层关闭时运行 `Rc<dyn Fn(&mut App)>`。 |
 
+## 多选与异步加载
+
+`ShadcnMultiSelectProps::new(items, value, on_change)` 接收 `Vec<V>` 和 `Rc<dyn Fn(Vec<V>, &mut App)>`，所有值必须唯一。点击选项会切换选中状态并保持弹层打开；已选值显示为可删除 Chip，`.max_selected(n)` 限制新增数量。`.selected_items(items)` 为当前异步结果中不存在的已选值提供标题。`.load_state(SelectLoadState::Ready/Loading/Error(message))` 显示状态行，`.on_query_change` 和 `.on_retry` 将远程加载交给应用；查询防抖只延迟宿主回调，组件自身不会发起 HTTP 请求。
+
 ## 行为与限制
 
-选择器是受控单选组件。确认可用选项会先发布 `Some(value)`，再调用 `on_dismiss`；未确认便关闭不会改变已提交值。禁用选项可以获得键盘高亮，但不能被确认。没有多选、异步选项加载或创建新选项模式。
+单选仍使用受控 `Option<V>`。确认可用选项会先发布 `Some(value)`，再调用 `on_dismiss`；未确认便关闭不会改变已提交值。禁用选项可以获得键盘高亮，但不能被确认。两种模式共享过滤、键盘导航、分组、自定义行、清空和重试行为；不提供创建新选项或内置远程数据客户端。
 
 [返回操作与表单控件](../)

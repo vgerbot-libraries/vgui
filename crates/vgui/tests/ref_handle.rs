@@ -69,10 +69,7 @@ fn ref_on_button_works() {
         <button ref={r.clone()}>{"click"}</button>
     };
     let id = element_id(&el).expect("ref= on button should force an auto id");
-    assert_eq!(
-        id,
-        ElementId::NamedInteger(SharedString::from("button"), 0),
-    );
+    assert_eq!(id, ElementId::NamedInteger(SharedString::from("button"), 0),);
 }
 
 #[test]
@@ -84,10 +81,7 @@ fn ref_on_checkbox_works() {
     };
     let id = element_id(&el).expect("ref= on checkbox should force an auto id");
     // checkbox() internally consumes one auto-id, so the wrapper gets 1.
-    assert_eq!(
-        id,
-        ElementId::NamedInteger(SharedString::from("input"), 1),
-    );
+    assert_eq!(id, ElementId::NamedInteger(SharedString::from("input"), 1),);
 }
 
 #[test]
@@ -98,10 +92,7 @@ fn ref_on_label_works() {
         <label ref={r.clone()}>{"text"}</label>
     };
     let id = element_id(&el).expect("ref= on label should force an auto id");
-    assert_eq!(
-        id,
-        ElementId::NamedInteger(SharedString::from("input"), 0),
-    );
+    assert_eq!(id, ElementId::NamedInteger(SharedString::from("input"), 0),);
 }
 
 #[test]
@@ -112,10 +103,7 @@ fn ref_with_click_event_still_works() {
         <button ref={r.clone()} on:click={vgui::click(|_cx| {})}>{"x"}</button>
     };
     let id = element_id(&el).expect("element should have an id");
-    assert_eq!(
-        id,
-        ElementId::NamedInteger(SharedString::from("button"), 0),
-    );
+    assert_eq!(id, ElementId::NamedInteger(SharedString::from("button"), 0),);
 }
 
 #[test]
@@ -124,9 +112,14 @@ fn noderef_new_unbound_panics() {
     let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
         r.bounds();
     }));
-    assert!(result.is_err(), "NodeRef::new() should panic on method calls before binding");
+    assert!(
+        result.is_err(),
+        "NodeRef::new() should panic on method calls before binding"
+    );
     let msg = result.unwrap_err();
-    let msg = msg.downcast_ref::<String>().map(|s| s.as_str())
+    let msg = msg
+        .downcast_ref::<String>()
+        .map(|s| s.as_str())
         .or_else(|| msg.downcast_ref::<&str>().copied())
         .unwrap_or("");
     assert!(
@@ -141,7 +134,10 @@ fn noderef_new_focus_handle_panics() {
     let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
         let _ = r.focus_handle();
     }));
-    assert!(result.is_err(), "focus_handle() should panic before binding");
+    assert!(
+        result.is_err(),
+        "focus_handle() should panic before binding"
+    );
 }
 
 #[test]

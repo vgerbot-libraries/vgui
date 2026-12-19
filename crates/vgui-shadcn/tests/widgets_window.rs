@@ -10,8 +10,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    point, px, InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
-    ParentElement, Styled, TestAppContext, VisualTestContext,
+    point, px, InteractiveElement, IntoElement, Modifiers, MouseButton, MouseDownEvent,
+    MouseUpEvent, ParentElement, Styled, TestAppContext, VisualTestContext,
 };
 use vgui_shadcn::prelude::*;
 
@@ -102,7 +102,6 @@ fn tree_expands_then_selects_child() {
     });
     draw(cx);
 
-    // Parent row occupies y 0..26; its chevron sits at the row's left edge.
     click(cx, 12., 13., MouseButton::Left);
     draw(cx);
 
@@ -142,7 +141,7 @@ fn date_picker_opens_and_selects_day() {
 
     // Default month is Jan 2026; the 1st (Thursday) cell sits in the first
     // day row of the calendar anchored below the trigger.
-    click(&mut cx, 152., 120., MouseButton::Left);
+    click(&mut cx, 152., 96., MouseButton::Left);
     draw(&mut cx);
     assert_eq!(
         picked.get(),

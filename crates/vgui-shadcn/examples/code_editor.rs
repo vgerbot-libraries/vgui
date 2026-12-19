@@ -10,11 +10,13 @@ use vgui_shadcn::prelude::*;
 
 fn code_editor() -> impl gpui::IntoElement {
     apply_theme(false);
-    let source = "// Read-only Rust source\nfn greet(name: &str) -> String {\n    format!(\"Hello, {name}!\")\n}\n";
+    let source = "// Edit this Rust source\nfn greet(name: &str) -> String {\n    format!(\"Hello, {name}!\")\n}\n";
+    let state = code_editor_entity(source, Language::Rust);
+    let editor = editable_code_editor(EditorProps::new(state).height(240.0));
 
     view! {
         <div class="w-full max-w-md">
-            {vgui_shadcn::components::code_editor::code_editor(source, Language::Rust)}
+            {editor}
         </div>
     }
 }

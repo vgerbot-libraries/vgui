@@ -6,8 +6,8 @@
 //! the `paint` closure runs every frame during gpui's paint phase.
 
 use gpui::{
-    px, App, Bounds, Canvas, FontStyle, FontWeight, Hsla, Pixels, Point,
-    SharedString, TextAlign, Window, canvas, point,
+    canvas, point, px, App, Bounds, Canvas, FontStyle, FontWeight, Hsla, Pixels, Point,
+    SharedString, TextAlign, Window,
 };
 
 // ── Transform2D ───────────────────────────────────────────────────────
@@ -25,20 +25,48 @@ struct Transform2D {
 
 impl Transform2D {
     const fn identity() -> Self {
-        Transform2D { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0 }
+        Transform2D {
+            a: 1.0,
+            b: 0.0,
+            c: 0.0,
+            d: 1.0,
+            e: 0.0,
+            f: 0.0,
+        }
     }
 
     fn translate(tx: f32, ty: f32) -> Self {
-        Transform2D { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: tx, f: ty }
+        Transform2D {
+            a: 1.0,
+            b: 0.0,
+            c: 0.0,
+            d: 1.0,
+            e: tx,
+            f: ty,
+        }
     }
 
     fn rotate(angle: f32) -> Self {
         let (s, c) = angle.sin_cos();
-        Transform2D { a: c, b: s, c: -s, d: c, e: 0.0, f: 0.0 }
+        Transform2D {
+            a: c,
+            b: s,
+            c: -s,
+            d: c,
+            e: 0.0,
+            f: 0.0,
+        }
     }
 
     fn scale(sx: f32, sy: f32) -> Self {
-        Transform2D { a: sx, b: 0.0, c: 0.0, d: sy, e: 0.0, f: 0.0 }
+        Transform2D {
+            a: sx,
+            b: 0.0,
+            c: 0.0,
+            d: sy,
+            e: 0.0,
+            f: 0.0,
+        }
     }
 
     /// Post-multiply: `self * other`.
@@ -54,7 +82,10 @@ impl Transform2D {
     }
 
     fn apply_point(&self, x: f32, y: f32) -> (f32, f32) {
-        (self.a * x + self.c * y + self.e, self.b * x + self.d * y + self.f)
+        (
+            self.a * x + self.c * y + self.e,
+            self.b * x + self.d * y + self.f,
+        )
     }
 }
 
@@ -91,9 +122,28 @@ impl Default for CanvasState {
 enum PathCommand {
     MoveTo(f32, f32),
     LineTo(f32, f32),
-    QuadraticCurveTo { cpx: f32, cpy: f32, x: f32, y: f32 },
-    BezierCurveTo { cp1x: f32, cp1y: f32, cp2x: f32, cp2y: f32, x: f32, y: f32 },
-    Arc { x: f32, y: f32, radius: f32, start: f32, end: f32, ccw: bool },
+    QuadraticCurveTo {
+        cpx: f32,
+        cpy: f32,
+        x: f32,
+        y: f32,
+    },
+    BezierCurveTo {
+        cp1x: f32,
+        cp1y: f32,
+        cp2x: f32,
+        cp2y: f32,
+        x: f32,
+        y: f32,
+    },
+    Arc {
+        x: f32,
+        y: f32,
+        radius: f32,
+        start: f32,
+        end: f32,
+        ccw: bool,
+    },
     ClosePath,
 }
 
@@ -132,8 +182,16 @@ pub struct Context2D<'a> {
 impl<'a> Context2D<'a> {
     fn new(bounds: Bounds<Pixels>, window: &'a mut Window, cx: &'a mut App) -> Self {
         let mut state = CanvasState::default();
-        state.transform = Transform2D::translate(f32::from(bounds.origin.x), f32::from(bounds.origin.y));
-        Context2D { bounds, window, cx, state, saved: Vec::new(), path: Vec::new() }
+        state.transform =
+            Transform2D::translate(f32::from(bounds.origin.x), f32::from(bounds.origin.y));
+        Context2D {
+            bounds,
+            window,
+            cx,
+            state,
+            saved: Vec::new(),
+            path: Vec::new(),
+        }
     }
 
     // ── State / styles ────────────────────────────────────────────────
@@ -203,7 +261,10 @@ impl<'a> Context2D<'a> {
     }
 
     pub fn rotate(&mut self, angle_radians: f32) {
-        self.state.transform = self.state.transform.multiply(Transform2D::rotate(angle_radians));
+        self.state.transform = self
+            .state
+            .transform
+            .multiply(Transform2D::rotate(angle_radians));
     }
 
     pub fn scale(&mut self, sx: f32, sy: f32) {
@@ -211,13 +272,18 @@ impl<'a> Context2D<'a> {
     }
 
     pub fn set_transform(&mut self, a: f32, b: f32, c: f32, d: f32, e: f32, f: f32) {
-        let origin = Transform2D::translate(f32::from(self.bounds.origin.x), f32::from(self.bounds.origin.y));
+        let origin = Transform2D::translate(
+            f32::from(self.bounds.origin.x),
+            f32::from(self.bounds.origin.y),
+        );
         self.state.transform = origin.multiply(Transform2D { a, b, c, d, e, f });
     }
 
     pub fn reset_transform(&mut self) {
-        self.state.transform =
-            Transform2D::translate(f32::from(self.bounds.origin.x), f32::from(self.bounds.origin.y));
+        self.state.transform = Transform2D::translate(
+            f32::from(self.bounds.origin.x),
+            f32::from(self.bounds.origin.y),
+        );
     }
 
     // ── Rectangles ────────────────────────────────────────────────────
@@ -227,12 +293,7 @@ impl<'a> Context2D<'a> {
         if w <= 0.0 || h <= 0.0 {
             return;
         }
-        let corners = [
-            (x, y),
-            (x + w, y),
-            (x + w, y + h),
-            (x, y + h),
-        ];
+        let corners = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)];
         let pts: Vec<Point<Pixels>> = corners
             .iter()
             .map(|&(cx, cy)| {
@@ -288,15 +349,31 @@ impl<'a> Context2D<'a> {
     }
 
     pub fn quadratic_curve_to(&mut self, cpx: f32, cpy: f32, x: f32, y: f32) {
-        self.path.push(PathCommand::QuadraticCurveTo { cpx, cpy, x, y });
+        self.path
+            .push(PathCommand::QuadraticCurveTo { cpx, cpy, x, y });
     }
 
     pub fn bezier_curve_to(&mut self, cp1x: f32, cp1y: f32, cp2x: f32, cp2y: f32, x: f32, y: f32) {
-        self.path.push(PathCommand::BezierCurveTo { cp1x, cp1y, cp2x, cp2y, x, y });
+        self.path.push(PathCommand::BezierCurveTo {
+            cp1x,
+            cp1y,
+            cp2x,
+            cp2y,
+            x,
+            y,
+        });
     }
 
     /// Add an arc.  `anticlockwise` = `false` draws clockwise (the web default).
-    pub fn arc(&mut self, x: f32, y: f32, radius: f32, start_angle: f32, end_angle: f32, anticlockwise: bool) {
+    pub fn arc(
+        &mut self,
+        x: f32,
+        y: f32,
+        radius: f32,
+        start_angle: f32,
+        end_angle: f32,
+        anticlockwise: bool,
+    ) {
         self.path.push(PathCommand::Arc {
             x,
             y,
@@ -359,7 +436,14 @@ impl<'a> Context2D<'a> {
                     }
                     builder.curve_to(point(px(tx), px(ty)), point(px(tcx), px(tcy)));
                 }
-                PathCommand::BezierCurveTo { cp1x, cp1y, cp2x, cp2y, x, y } => {
+                PathCommand::BezierCurveTo {
+                    cp1x,
+                    cp1y,
+                    cp2x,
+                    cp2y,
+                    x,
+                    y,
+                } => {
                     let (tc1x, tc1y) = t.apply_point(cp1x, cp1y);
                     let (tc2x, tc2y) = t.apply_point(cp2x, cp2y);
                     let (tx, ty) = t.apply_point(x, y);
@@ -373,7 +457,14 @@ impl<'a> Context2D<'a> {
                         point(px(tc2x), px(tc2y)),
                     );
                 }
-                PathCommand::Arc { x, y, radius, start, end, ccw } => {
+                PathCommand::Arc {
+                    x,
+                    y,
+                    radius,
+                    start,
+                    end,
+                    ccw,
+                } => {
                     let (mut start, mut end) = (start, end);
                     if !ccw && end < start {
                         std::mem::swap(&mut start, &mut end);
@@ -422,12 +513,10 @@ impl<'a> Context2D<'a> {
             underline: None,
             strikethrough: None,
         };
-        let line = self.window.text_system().shape_line(
-            SharedString::from(text),
-            px(size),
-            &[run],
-            None,
-        );
+        let line =
+            self.window
+                .text_system()
+                .shape_line(SharedString::from(text), px(size), &[run], None);
         let width = f32::from(line.width());
         let ascent = f32::from(line.ascent);
         let descent = f32::from(line.descent);
@@ -441,7 +530,14 @@ impl<'a> Context2D<'a> {
         // y is the baseline; origin.y is the top of the line.
         let (tx, ty) = self.state.transform.apply_point(origin_x, y - ascent);
         let origin = point(px(tx), px(ty));
-        let _ = line.paint(origin, px(line_height), TextAlign::Left, None, self.window, self.cx);
+        let _ = line.paint(
+            origin,
+            px(line_height),
+            TextAlign::Left,
+            None,
+            self.window,
+            self.cx,
+        );
     }
 
     /// Not supported — gpui has no text-outline API.  Method exists for API
@@ -465,20 +561,23 @@ impl<'a> Context2D<'a> {
             underline: None,
             strikethrough: None,
         };
-        let line = self.window.text_system().shape_line(
-            SharedString::from(text),
-            px(size),
-            &[run],
-            None,
-        );
-        TextMetrics { width: f32::from(line.width()) }
+        let line =
+            self.window
+                .text_system()
+                .shape_line(SharedString::from(text), px(size), &[run], None);
+        TextMetrics {
+            width: f32::from(line.width()),
+        }
     }
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
 fn with_alpha(color: Hsla, alpha: f32) -> Hsla {
-    Hsla { a: color.a * alpha, ..color }
+    Hsla {
+        a: color.a * alpha,
+        ..color
+    }
 }
 
 /// Parse a CSS font shorthand string into `(size_px, family, weight, style)`.
@@ -537,151 +636,298 @@ pub fn canvas_element(paint: impl 'static + FnOnce(&mut Context2D)) -> Canvas<Bo
 
 // ── Runtime CSS color parser ──────────────────────────────────────────
 
-/// Parse a CSS color string at runtime into an [`Hsla`].
+/// An error returned when a runtime CSS color cannot be parsed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ColorParseError(String);
+
+impl ColorParseError {
+    fn new(message: impl Into<String>) -> Self {
+        Self(message.into())
+    }
+}
+
+impl std::fmt::Display for ColorParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for ColorParseError {}
+
+/// Parse a CSS color string strictly into an [`Hsla`].
 ///
 /// Supports `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`,
 /// `hsl()`, `hsla()`, `oklch()`, named CSS colors, and `"transparent"`.
-/// Unrecognized strings fall back to black.
-pub fn color(s: &str) -> Hsla {
-    let s = s.trim();
-    if s.is_empty() {
-        return Hsla::default();
+/// Unlike [`color`], malformed values and unknown color names return an error.
+pub fn parse_color(s: &str) -> Result<Hsla, ColorParseError> {
+    let original = s.trim();
+    if original.is_empty() {
+        return Err(ColorParseError::new("empty color value"));
     }
-    if let Some(hex) = s.strip_prefix('#') {
-        return parse_hex(hex);
+    if let Some(hex) = original.strip_prefix('#') {
+        return parse_hex(hex).ok_or_else(|| {
+            ColorParseError::new(format!("invalid hexadecimal color '{original}'"))
+        });
     }
-    let lower = s.to_ascii_lowercase();
-    if let Some(rest) = lower.strip_prefix("rgba(").and_then(|r| r.strip_suffix(')')) {
-        return parse_rgba(rest);
+
+    let lower = original.to_ascii_lowercase();
+    let parse_function = |name: &str| -> Option<Result<&str, ColorParseError>> {
+        if !lower.starts_with(name) {
+            return None;
+        }
+        let rest = &original[name.len()..];
+        let Some(rest) = rest.strip_prefix('(') else {
+            return Some(Err(ColorParseError::new(format!(
+                "malformed {name}() color '{original}'"
+            ))));
+        };
+        let Some(rest) = rest.strip_suffix(')') else {
+            return Some(Err(ColorParseError::new(format!(
+                "unterminated {name}() color '{original}'"
+            ))));
+        };
+        Some(Ok(rest))
+    };
+
+    if let Some(rest) = parse_function("rgba") {
+        return parse_rgba(rest?);
     }
-    if let Some(rest) = lower.strip_prefix("rgb(").and_then(|r| r.strip_suffix(')')) {
-        return parse_rgb(rest);
+    if let Some(rest) = parse_function("rgb") {
+        return parse_rgb(rest?);
     }
-    if let Some(rest) = lower.strip_prefix("hsla(").and_then(|r| r.strip_suffix(')')) {
-        return parse_hsla(rest);
+    if let Some(rest) = parse_function("hsla") {
+        return parse_hsla(rest?);
     }
-    if let Some(rest) = lower.strip_prefix("hsl(").and_then(|r| r.strip_suffix(')')) {
-        return parse_hsl(rest);
+    if let Some(rest) = parse_function("hsl") {
+        return parse_hsl(rest?);
     }
-    if let Some(rest) = lower.strip_prefix("oklch(").and_then(|r| r.strip_suffix(')')) {
-        return parse_oklch(rest);
+    if let Some(rest) = parse_function("oklch") {
+        return parse_oklch(rest?);
     }
-    named_color(&lower).unwrap_or_default()
+    if lower.contains('(') {
+        return Err(ColorParseError::new(format!(
+            "unsupported color function '{original}'"
+        )));
+    }
+
+    named_color(&lower)
+        .ok_or_else(|| ColorParseError::new(format!("unknown color name '{original}'")))
 }
 
-fn parse_hex(hex: &str) -> Hsla {
-    let hex: String = hex.chars().filter(|c| *c != '_').collect();
-    let (val, has_alpha) = match hex.len() {
-        3 => {
-            let out: String = hex.chars().flat_map(|c| [c, c]).collect();
-            match u32::from_str_radix(&out, 16) {
-                Ok(v) => (v, false),
-                Err(_) => return Hsla::default(),
-            }
+/// Parse a CSS color string at runtime into an [`Hsla`].
+///
+/// This is the permissive canvas entry point. Empty values are transparent;
+/// malformed or unrecognized colors fall back to black.
+pub fn color(s: &str) -> Hsla {
+    if s.trim().is_empty() {
+        return Hsla::default();
+    }
+    parse_color(s).unwrap_or_else(|_| gpui::black())
+}
+
+fn parse_hex(hex: &str) -> Option<Hsla> {
+    let (expanded, has_alpha) = match hex.len() {
+        3 | 4 => {
+            let expanded: String = hex.chars().flat_map(|c| [c, c]).collect();
+            (expanded, hex.len() == 4)
         }
-        4 => {
-            let out: String = hex.chars().flat_map(|c| [c, c]).collect();
-            match u32::from_str_radix(&out, 16) {
-                Ok(v) => (v, true),
-                Err(_) => return Hsla::default(),
-            }
-        }
-        6 => match u32::from_str_radix(&hex, 16) {
-            Ok(v) => (v, false),
-            Err(_) => return Hsla::default(),
-        },
-        8 => match u32::from_str_radix(&hex, 16) {
-            Ok(v) => (v, true),
-            Err(_) => return Hsla::default(),
-        },
-        _ => return Hsla::default(),
+        6 => (hex.to_owned(), false),
+        8 => (hex.to_owned(), true),
+        _ => return None,
     };
-    if has_alpha {
+    if !expanded.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let val = u32::from_str_radix(&expanded, 16).ok()?;
+    Some(if has_alpha {
         Hsla::from(gpui::rgba(val))
     } else {
         Hsla::from(gpui::rgb(val))
-    }
+    })
 }
 
-fn parse_nums(s: &str) -> Vec<f32> {
-    s.split([',', ' '])
-        .filter(|p| !p.trim().is_empty())
-        .filter_map(|p| p.trim().parse::<f32>().ok())
+fn color_components(s: &str) -> Vec<&str> {
+    s.split([',', ' ', '/', '\t', '\n', '\r'])
+        .filter(|part| !part.is_empty())
         .collect()
 }
 
-fn parse_rgb(s: &str) -> Hsla {
-    let nums = parse_nums(s);
-    if nums.len() < 3 {
-        return Hsla::default();
+fn finite_number(token: &str) -> Result<f32, ColorParseError> {
+    let value = token
+        .parse::<f32>()
+        .map_err(|_| ColorParseError::new(format!("invalid number '{token}' in color function")))?;
+    if !value.is_finite() {
+        return Err(ColorParseError::new(format!(
+            "non-finite number '{token}' in color function"
+        )));
     }
-    let [r, g, b] = [nums[0], nums[1], nums[2]];
-    rgba_from_components(r, g, b, 1.0)
+    Ok(value)
 }
 
-fn parse_rgba(s: &str) -> Hsla {
-    let nums = parse_nums(s);
-    if nums.len() < 4 {
-        return Hsla::default();
+fn alpha_component(token: &str) -> Result<f32, ColorParseError> {
+    if let Some(percent) = token.strip_suffix('%') {
+        Ok(finite_number(percent)? / 100.0)
+    } else {
+        finite_number(token)
     }
-    let [r, g, b, a] = [nums[0], nums[1], nums[2], nums[3]];
-    rgba_from_components(r, g, b, a)
+}
+
+fn hue_component(token: &str) -> Result<f32, ColorParseError> {
+    if let Some(degrees) = token.strip_suffix("deg") {
+        finite_number(degrees)
+    } else if let Some(radians) = token.strip_suffix("rad") {
+        Ok(finite_number(radians)?.to_degrees())
+    } else if let Some(turns) = token.strip_suffix("turn") {
+        Ok(finite_number(turns)? * 360.0)
+    } else {
+        finite_number(token)
+    }
+}
+
+fn rgb_component(token: &str) -> Result<f32, ColorParseError> {
+    if let Some(percent) = token.strip_suffix('%') {
+        Ok(finite_number(percent)? * 2.55)
+    } else {
+        finite_number(token)
+    }
+}
+
+fn parse_rgb(s: &str) -> Result<Hsla, ColorParseError> {
+    let parts = color_components(s);
+    if !(3..=4).contains(&parts.len()) {
+        return Err(ColorParseError::new(
+            "rgb() expects three channels and an optional alpha",
+        ));
+    }
+    let rgb = [
+        rgb_component(parts[0])?,
+        rgb_component(parts[1])?,
+        rgb_component(parts[2])?,
+    ];
+    let alpha = if parts.len() == 4 {
+        alpha_component(parts[3])?
+    } else {
+        1.0
+    };
+    Ok(rgba_from_components(rgb[0], rgb[1], rgb[2], alpha))
+}
+
+fn parse_rgba(s: &str) -> Result<Hsla, ColorParseError> {
+    parse_rgb(s)
 }
 
 fn rgba_from_components(r: f32, g: f32, b: f32, a: f32) -> Hsla {
-    let hex = ((r.round() as u32 & 0xFF) << 24)
-        | ((g.round() as u32 & 0xFF) << 16)
-        | ((b.round() as u32 & 0xFF) << 8)
-        | ((a * 255.0).round() as u32 & 0xFF);
+    let channel = |value: f32| value.round().clamp(0.0, 255.0) as u32;
+    let alpha = (a.clamp(0.0, 1.0) * 255.0).round() as u32;
+    let hex = (channel(r) << 24) | (channel(g) << 16) | (channel(b) << 8) | alpha;
     Hsla::from(gpui::rgba(hex))
 }
 
-fn parse_hsl(s: &str) -> Hsla {
-    let nums = parse_nums(s);
-    if nums.len() < 3 {
-        return Hsla::default();
+fn percentage_or_number(token: &str) -> Result<f32, ColorParseError> {
+    if let Some(percent) = token.strip_suffix('%') {
+        finite_number(percent)
+    } else {
+        finite_number(token)
     }
-    hsla_from_components(nums[0], nums[1], nums[2], 1.0)
 }
 
-fn parse_hsla(s: &str) -> Hsla {
-    let nums = parse_nums(s);
-    if nums.len() < 4 {
-        return Hsla::default();
+fn parse_hsl(s: &str) -> Result<Hsla, ColorParseError> {
+    let parts = color_components(s);
+    if !(3..=4).contains(&parts.len()) {
+        return Err(ColorParseError::new(
+            "hsl() expects hue, saturation, lightness, and optional alpha",
+        ));
     }
-    hsla_from_components(nums[0], nums[1], nums[2], nums[3])
+    let hue = hue_component(parts[0])?;
+    let saturation = percentage_or_number(parts[1])?;
+    let lightness = percentage_or_number(parts[2])?;
+    let alpha = if parts.len() == 4 {
+        alpha_component(parts[3])?
+    } else {
+        1.0
+    };
+    Ok(hsla_from_components(hue, saturation, lightness, alpha))
+}
+
+fn parse_hsla(s: &str) -> Result<Hsla, ColorParseError> {
+    parse_hsl(s)
 }
 
 fn hsla_from_components(h: f32, s: f32, l: f32, a: f32) -> Hsla {
-    Hsla { h: (h % 360.0) / 360.0, s: s / 100.0, l: l / 100.0, a }
+    Hsla {
+        h: (h.rem_euclid(360.0)) / 360.0,
+        s: (s / 100.0).clamp(0.0, 1.0),
+        l: (l / 100.0).clamp(0.0, 1.0),
+        a: a.clamp(0.0, 1.0),
+    }
 }
 
-fn parse_oklch(s: &str) -> Hsla {
-    let mut nums = Vec::new();
-    let mut buf = String::new();
-    let mut pct = false;
-    let flush = |buf: &mut String, pct: &mut bool, nums: &mut Vec<f32>| {
-        if buf.is_empty() {
-            return;
-        }
-        if let Ok(n) = buf.parse::<f32>() {
-            nums.push(if *pct { n / 100.0 } else { n });
-        }
-        buf.clear();
-        *pct = false;
+fn parse_oklch(s: &str) -> Result<Hsla, ColorParseError> {
+    let parts = color_components(s);
+    if !(3..=4).contains(&parts.len()) {
+        return Err(ColorParseError::new(
+            "oklch() expects lightness, chroma, hue, and optional alpha",
+        ));
+    }
+    let lightness = if let Some(percent) = parts[0].strip_suffix('%') {
+        finite_number(percent)? / 100.0
+    } else {
+        finite_number(parts[0])?
     };
-    for ch in s.chars() {
-        match ch {
-            ',' | '/' | ' ' | '\t' => flush(&mut buf, &mut pct, &mut nums),
-            '%' => pct = true,
-            _ => buf.push(ch),
+    let chroma = finite_number(parts[1])?;
+    let hue = hue_component(parts[2])?;
+    let alpha = if parts.len() == 4 {
+        alpha_component(parts[3])?
+    } else {
+        1.0
+    };
+    if !lightness.is_finite() || !chroma.is_finite() {
+        return Err(ColorParseError::new("non-finite oklch() component"));
+    }
+    Ok(oklch_to_hsla(lightness, chroma, hue, alpha))
+}
+
+#[cfg(test)]
+mod color_parser_tests {
+    use super::*;
+
+    #[test]
+    fn parses_supported_colors_and_rejects_malformed_values() {
+        for value in [
+            "#abc",
+            "#abcd",
+            "#aabbcc",
+            "#aabbccdd",
+            "rgb(1 2 3)",
+            "rgba(1, 2, 3, 50%)",
+            "hsl(120 50% 50%)",
+            "hsla(120deg, 50%, 50%, .5)",
+            "oklch(0.7 0.1 200 / 40%)",
+            "transparent",
+            "rebeccapurple",
+        ] {
+            assert!(parse_color(value).is_ok(), "should parse {value}");
+        }
+        for value in [
+            "",
+            "#abcd5",
+            "#xyzxyz",
+            "rgb(1 2)",
+            "rgb(1 2 3 4 5)",
+            "hsl(no 50% 50%)",
+            "oklch(0.1 0.2)",
+            "lab(50% 0 0)",
+            "not-a-color",
+        ] {
+            assert!(parse_color(value).is_err(), "should reject {value}");
         }
     }
-    flush(&mut buf, &mut pct, &mut nums);
-    match nums.as_slice() {
-        [l, c, h] => oklch_to_hsla(*l, *c, *h, 1.0),
-        [l, c, h, a] => oklch_to_hsla(*l, *c, *h, *a),
-        _ => Hsla::default(),
+
+    #[test]
+    fn canvas_color_keeps_its_black_fallback() {
+        assert_eq!(color("not-a-color").a, 1.0);
+        assert_eq!(color("not-a-color").l, 0.0);
+        assert_eq!(color("").a, 0.0);
     }
 }
 
@@ -713,7 +959,12 @@ fn oklch_to_hsla(l: f32, c: f32, h_deg: f32, a: f32) -> Hsla {
     let min = r.min(g).min(b);
     let light = (max + min) / 2.0;
     if (max - min).abs() < 1e-6 {
-        return Hsla { h: 0.0, s: 0.0, l: light, a: a.clamp(0.0, 1.0) };
+        return Hsla {
+            h: 0.0,
+            s: 0.0,
+            l: light,
+            a: a.clamp(0.0, 1.0),
+        };
     }
     let d = max - min;
     let sat = if light > 0.5 {
@@ -728,7 +979,12 @@ fn oklch_to_hsla(l: f32, c: f32, h_deg: f32, a: f32) -> Hsla {
     } else {
         (r - g) / d + 4.0
     } / 6.0;
-    Hsla { h: hue, s: sat, l: light, a: a.clamp(0.0, 1.0) }
+    Hsla {
+        h: hue,
+        s: sat,
+        l: light,
+        a: a.clamp(0.0, 1.0),
+    }
 }
 
 /// Look up a CSS named color.  Returns `None` for unknown names.

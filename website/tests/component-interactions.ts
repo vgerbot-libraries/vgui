@@ -209,8 +209,6 @@ class CanvasHarness {
   async drag(from: Point, to: Point, region?: Box): Promise<Buffer> {
     const bounds = await this.move(from);
     const before = await this.pixels(region);
-    const startX = bounds.x + from.x;
-    const startY = bounds.y + from.y;
     await this.page.mouse.down();
     try {
       await this.page.mouse.move(bounds.x + to.x, bounds.y + to.y, { steps: 10 });
@@ -508,7 +506,7 @@ async function exerciseRating(h: CanvasHarness): Promise<void> {
 async function exerciseSetting(h: CanvasHarness): Promise<void> {
   const size = await h.size();
   const col = centeredColumn(size, 340, 219);
-  await h.click(point(col.x + 308, col.top + 82), box(col.x, col.top + 36, 340, 58));
+  await h.click(point(col.x + 308, col.top + 64), box(col.x, col.top + 36, 340, 58));
   await h.click(point(col.x + 80, col.top + 145), box(col.x, col.top + 112, 340, 80));
 }
 
@@ -593,6 +591,14 @@ async function exerciseInspector(h: CanvasHarness): Promise<void> {
   await h.click(point(col.x + 19, col.top + 95), whole);
 }
 
+async function exerciseCodeEditor(h: CanvasHarness): Promise<void> {
+  const size = await h.size();
+  const width = Math.min(448, size.width - 32);
+  const col = centeredColumn(size, width, 240);
+  const editor = box(col.x, col.top, width, 240);
+  await h.type(point(col.x + 100, col.top + 34), 'fn browser_edit() {}', editor);
+}
+
 async function exerciseTable(h: CanvasHarness): Promise<void> {
   await exerciseTeamTable(h);
 }
@@ -648,6 +654,22 @@ async function exerciseCollapsible(h: CanvasHarness): Promise<void> {
   const whole = box(col.x, col.top, 360, 170);
   await h.click(point(size.width / 2, col.top + 18), whole);
   await h.click(point(size.width / 2, col.top + 18), whole);
+}
+
+async function exerciseMultiSelect(h: CanvasHarness): Promise<void> {
+  const size = await h.size();
+  const col = centeredColumn(size, 360, 104);
+  const region = box(col.x, col.top, 360, Math.min(300, size.height - col.top));
+  await h.click(point(col.x + 150, col.top + 52), region);
+  await h.click(point(col.x + 90, col.top + 116), region);
+  await h.key('Escape', await h.pixels(region), region);
+}
+
+async function exerciseGrid(h: CanvasHarness): Promise<void> {
+  const size = await h.size();
+  const col = centeredColumn(size, 720, 220);
+  const region = box(0, 0, size.width, size.height);
+  await h.drag(point(col.x + 100, col.top + 90), point(col.x + 190, col.top + 90), region);
 }
 
 async function exerciseDock(h: CanvasHarness): Promise<void> {
@@ -787,6 +809,9 @@ export async function exerciseComponentExample(
     case 'calendar': await exerciseCalendar(h); break;
     case 'checkbox': await exerciseCheckbox(h); break;
     case 'clipboard': await exerciseClipboard(h); break;
+    case 'code_editor': await exerciseCodeEditor(h); break;
+    case 'multi_select': await exerciseMultiSelect(h); break;
+    case 'grid': await exerciseGrid(h); break;
     case 'combobox': await exerciseCombobox(h); break;
     case 'command_palette': await exerciseCommandPalette(h); break;
     case 'date_picker': await exerciseDatePicker(h); break;

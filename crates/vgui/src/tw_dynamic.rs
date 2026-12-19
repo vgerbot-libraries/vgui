@@ -6,14 +6,14 @@
 //! `IntoTwStyle` impls for `&str`/`String` to support runtime/composed classes.
 
 use gpui::{
-    point, px, relative, rems, AbsoluteLength, BoxShadow, CursorStyle, DefiniteLength, Display,
-    Fill, FlexDirection, FlexWrap, FontStyle, FontWeight, Hsla, Length, Overflow, Position,
-    SharedString, StyleRefinement, TextAlign, TextOverflow, WhiteSpace, black, hsla, rgb, rgba,
-    white,
+    black, hsla, point, px, relative, rems, rgb, rgba, white, AbsoluteLength, BoxShadow,
+    CursorStyle, DefiniteLength, Display, Fill, FlexDirection, FlexWrap, FontStyle, FontWeight,
+    Hsla, Length, Overflow, Position, SharedString, StyleRefinement, TextAlign, TextOverflow,
+    WhiteSpace,
 };
 use vgui_tailwind_core::{
-    border_radius_value, border_width_value, color_rgb, font_size_value, parse_class, spacing_value,
-    ParsedClass, Variant,
+    border_radius_value, border_width_value, color_rgb, font_size_value, parse_class,
+    spacing_value, ParsedClass, Variant,
 };
 
 use crate::TwStyle;
@@ -124,7 +124,8 @@ pub fn tw_dynamic(classes: &str) -> TwStyle {
             for cls in &sm {
                 apply_class(s, cls);
             }
-        }) as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
+        })
+            as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
     };
 
     let md_fn = if md.is_empty() {
@@ -134,7 +135,8 @@ pub fn tw_dynamic(classes: &str) -> TwStyle {
             for cls in &md {
                 apply_class(s, cls);
             }
-        }) as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
+        })
+            as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
     };
 
     let lg_fn = if lg.is_empty() {
@@ -144,7 +146,8 @@ pub fn tw_dynamic(classes: &str) -> TwStyle {
             for cls in &lg {
                 apply_class(s, cls);
             }
-        }) as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
+        })
+            as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
     };
 
     let xl_fn = if xl.is_empty() {
@@ -154,7 +157,8 @@ pub fn tw_dynamic(classes: &str) -> TwStyle {
             for cls in &xl {
                 apply_class(s, cls);
             }
-        }) as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
+        })
+            as Box<dyn FnOnce(&mut StyleRefinement) + 'static>)
     };
 
     let animation = animation_name.map(|name| {
@@ -468,6 +472,8 @@ fn apply_exact(s: &mut StyleRefinement, util: &str) -> bool {
         "text-left" => s.text.text_align = Some(TextAlign::Left),
         "text-center" => s.text.text_align = Some(TextAlign::Center),
         "text-right" => s.text.text_align = Some(TextAlign::Right),
+        "text-start" => s.text.text_align = Some(crate::__resolve_logical_text_align("start")),
+        "text-end" => s.text.text_align = Some(crate::__resolve_logical_text_align("end")),
 
         // Text size
         "text-xs" => apply_font_size(s, 12.0),
@@ -562,12 +568,10 @@ fn apply_exact(s: &mut StyleRefinement, util: &str) -> bool {
             s.overflow.x = Some(Overflow::Hidden);
             s.overflow.y = Some(Overflow::Hidden);
             s.text.white_space = Some(WhiteSpace::Nowrap);
-            s.text.text_overflow =
-                Some(TextOverflow::Truncate(SharedString::new_static("…")));
+            s.text.text_overflow = Some(TextOverflow::Truncate(SharedString::new_static("…")));
         }
         "text-ellipsis" => {
-            s.text.text_overflow =
-                Some(TextOverflow::Truncate(SharedString::new_static("…")));
+            s.text.text_overflow = Some(TextOverflow::Truncate(SharedString::new_static("…")));
         }
         "text-clip" => {
             s.text.text_overflow = Some(TextOverflow::Truncate(SharedString::new_static("")));
@@ -627,8 +631,8 @@ fn apply_prefixed(s: &mut StyleRefinement, util: &str, opacity: Option<u8>) -> b
         "pr" => apply_padding_edge(s, "right", rest),
         "pb" => apply_padding_edge(s, "bottom", rest),
         "pl" => apply_padding_edge(s, "left", rest),
-        "ps" => apply_padding_edge(s, "left", rest),
-        "pe" => apply_padding_edge(s, "right", rest),
+        "ps" => apply_logical_padding_edge(s, crate::LogicalEdge::Start, rest),
+        "pe" => apply_logical_padding_edge(s, crate::LogicalEdge::End, rest),
 
         "m" => apply_margin_box(s, rest),
         "mx" => apply_margin_inline(s, rest),
@@ -637,8 +641,8 @@ fn apply_prefixed(s: &mut StyleRefinement, util: &str, opacity: Option<u8>) -> b
         "mr" => apply_margin_edge(s, "right", rest),
         "mb" => apply_margin_edge(s, "bottom", rest),
         "ml" => apply_margin_edge(s, "left", rest),
-        "ms" => apply_margin_edge(s, "left", rest),
-        "me" => apply_margin_edge(s, "right", rest),
+        "ms" => apply_logical_margin_edge(s, crate::LogicalEdge::Start, rest),
+        "me" => apply_logical_margin_edge(s, crate::LogicalEdge::End, rest),
 
         "gap" => apply_gap(s, rest),
         "w" => apply_width(s, rest),
@@ -866,6 +870,18 @@ fn apply_padding_edge(s: &mut StyleRefinement, edge: &str, rest: &str) -> bool {
     true
 }
 
+fn apply_logical_padding_edge(
+    s: &mut StyleRefinement,
+    edge: crate::LogicalEdge,
+    rest: &str,
+) -> bool {
+    let Some(n) = spacing_value(rest) else {
+        return false;
+    };
+    crate::set_logical_padding(s, edge, def_px(n));
+    true
+}
+
 fn apply_margin_box(s: &mut StyleRefinement, rest: &str) -> bool {
     if rest == "auto" {
         s.margin.top = Some(Length::Auto);
@@ -941,6 +957,23 @@ fn apply_margin_edge(s: &mut StyleRefinement, edge: &str, rest: &str) -> bool {
         "left" => s.margin.left = Some(v),
         _ => return false,
     }
+    true
+}
+
+fn apply_logical_margin_edge(
+    s: &mut StyleRefinement,
+    edge: crate::LogicalEdge,
+    rest: &str,
+) -> bool {
+    let value = if rest == "auto" {
+        Length::Auto
+    } else {
+        let Some(n) = spacing_value(rest) else {
+            return false;
+        };
+        len_px(n)
+    };
+    crate::set_logical_margin(s, edge, value);
     true
 }
 
@@ -1792,4 +1825,3 @@ fn shadow_data(s: &str) -> Option<Vec<BoxShadow>> {
         _ => return None,
     })
 }
-

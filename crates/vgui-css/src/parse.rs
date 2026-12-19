@@ -23,7 +23,10 @@ pub(crate) fn parse_decls(input: TokenStream2) -> syn::Result<Vec<Decl>> {
             let (custom_name, _) = parse_custom_name(&tokens, &mut i);
             skip_separators(&tokens, &mut i);
             if i >= tokens.len() || !is_colon(&tokens[i]) {
-                return Err(syn::Error::new(span, "expected `:` after CSS custom property"));
+                return Err(syn::Error::new(
+                    span,
+                    "expected `:` after CSS custom property",
+                ));
             }
             i += 1;
             let value = take_until_semi_or_end(&tokens, &mut i);

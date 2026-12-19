@@ -38,13 +38,17 @@ fn widgets_compile_and_produce_elements() {
     let _ = img_events.into_any_element();
 
     // img with on:load only + object_fit (chaining still works)
-    assert_into_any(|| view! {
-        <img src={"x.png"} object_fit="contain" on:load={move |_cx: &mut App| {}} />
+    assert_into_any(|| {
+        view! {
+            <img src={"x.png"} object_fit="contain" on:load={move |_cx: &mut App| {}} />
+        }
     });
 
     // img with on:load + on:click (regular events still work)
-    assert_into_any(|| view! {
-        <img src={"x.png"} on:load={move |_cx: &mut App| {}} on:click={move |_e, _w, _cx| {}} />
+    assert_into_any(|| {
+        view! {
+            <img src={"x.png"} on:load={move |_cx: &mut App| {}} on:click={move |_e, _w, _cx| {}} />
+        }
     });
 
     // `text_area` needs a VguiRoot slot; type-check `rows` without constructing.
@@ -55,12 +59,14 @@ fn widgets_compile_and_produce_elements() {
     };
     let _ = meter.into_any_element();
 
-    assert_into_any(|| view! {
-        <form on:submit={move |_cx| {}} on:reset={move |_cx| {}}>
-            <input type="text" required={true} pattern={"abc"} minlength={1usize} />
-            <input type="submit" value="Go" />
-            <input type="reset" value="Clear" />
-        </form>
+    assert_into_any(|| {
+        view! {
+            <form on:submit={move |_cx| {}} on:reset={move |_cx| {}}>
+                <input type="text" required={true} pattern={"abc"} minlength={1usize} />
+                <input type="submit" value="Go" />
+                <input type="reset" value="Clear" />
+            </form>
+        }
     });
 
     // datalist + input with list
@@ -69,34 +75,40 @@ fn widgets_compile_and_produce_elements() {
     };
     let _ = datalist.into_any_element();
 
-    assert_into_any(|| view! {
-        <input type="text" list="fruits" />
+    assert_into_any(|| {
+        view! {
+            <input type="text" list="fruits" />
+        }
     });
 
     // select multiple
-    assert_into_any(|| view! {
-        <select
-            multiple={true}
-            options={vec![
-                ("a".to_string(), "Alpha".to_string()),
-                ("b".to_string(), "Beta".to_string()),
-            ]}
-            value={"a,b".to_string()}
-            on:change={move |_v: &str, _cx: &mut App| {}}
-        />
+    assert_into_any(|| {
+        view! {
+            <select
+                multiple={true}
+                options={vec![
+                    ("a".to_string(), "Alpha".to_string()),
+                    ("b".to_string(), "Beta".to_string()),
+                ]}
+                value={"a,b".to_string()}
+                on:change={move |_v: &str, _cx: &mut App| {}}
+            />
+        }
     });
 
     // select with groups
-    assert_into_any(|| view! {
-        <select
-            groups={vec![
-                ("Group 1".to_string(), vec![
-                    ("1a".to_string(), "Option 1A".to_string()),
-                ]),
-            ]}
-            value={"1a".to_string()}
-            on:change={move |_v: &str, _cx: &mut App| {}}
-        />
+    assert_into_any(|| {
+        view! {
+            <select
+                groups={vec![
+                    ("Group 1".to_string(), vec![
+                        ("1a".to_string(), "Option 1A".to_string()),
+                    ]),
+                ]}
+                value={"1a".to_string()}
+                on:change={move |_v: &str, _cx: &mut App| {}}
+            />
+        }
     });
 
     // output element
@@ -110,101 +122,127 @@ fn widgets_compile_and_produce_elements() {
     let _ = optgroup.into_any_element();
 
     // input type=color
-    assert_into_any(|| view! {
-        <input type="color" value={"#ff0000".to_string()} />
+    assert_into_any(|| {
+        view! {
+            <input type="color" value={"#ff0000".to_string()} />
+        }
     });
 
     // ARIA: role and aria:* attributes on div
-    assert_into_any(|| view! {
-        <div role="button" aria:label="Save" aria:expanded={false}>
-            {"Save"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div role="button" aria:label="Save" aria:expanded={false}>
+                {"Save"}
+            </div>
+        }
     });
 
     // ARIA: aria:selected, aria:toggled, aria:value
-    assert_into_any(|| view! {
-        <div role="checkbox" aria:label="Agree" aria:selected={true} aria:toggled="true">
-            {"Agree to terms"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div role="checkbox" aria:label="Agree" aria:selected={true} aria:toggled="true">
+                {"Agree to terms"}
+            </div>
+        }
     });
 
     // ARIA: aria:description, aria:keyshortcuts, aria:valuenow
-    assert_into_any(|| view! {
-        <div role="slider" aria:label="Volume" aria:description="Adjust volume" aria:keyshortcuts="Ctrl+Up" aria:valuenow={50f64}>
-            {"Volume"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div role="slider" aria:label="Volume" aria:description="Adjust volume" aria:keyshortcuts="Ctrl+Up" aria:valuenow={50f64}>
+                {"Volume"}
+            </div>
+        }
     });
 
     // ARIA: role on nav element
-    assert_into_any(|| view! {
-        <nav role="navigation" aria:label="Main">
-            <a href={"#home".to_string()}>{"Home"}</a>
-        </nav>
+    assert_into_any(|| {
+        view! {
+            <nav role="navigation" aria:label="Main">
+                <a href={"#home".to_string()}>{"Home"}</a>
+            </nav>
+        }
     });
 
     // ARIA: aria:placeholder
-    assert_into_any(|| view! {
-        <div role="textbox" aria:label="Search" aria:placeholder="Type here...">
-            {"Search"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div role="textbox" aria:label="Search" aria:placeholder="Type here...">
+                {"Search"}
+            </div>
+        }
     });
 
     // Responsive breakpoints: sm:/md:/lg:/xl: variant classes
-    assert_into_any(|| view! {
-        <div class="flex flex-col sm:flex-row md:flex-row lg:flex-row xl:flex-row p-2 sm:p-4 md:p-6 lg:p-8">
-            {"Responsive"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div class="flex flex-col sm:flex-row md:flex-row lg:flex-row xl:flex-row p-2 sm:p-4 md:p-6 lg:p-8">
+                {"Responsive"}
+            </div>
+        }
     });
 
     // Responsive breakpoints with hover combination
-    assert_into_any(|| view! {
-        <div class="bg-blue-500 sm:bg-red-500 md:bg-green-500 hover:bg-gray-500 sm:hover:bg-yellow-500">
-            {"Responsive + hover"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div class="bg-blue-500 sm:bg-red-500 md:bg-green-500 hover:bg-gray-500 sm:hover:bg-yellow-500">
+                {"Responsive + hover"}
+            </div>
+        }
     });
 
     // <Switch> with <Match> branches and fallback
-    assert_into_any(|| view! {
-        <Switch fallback={view! { <div>"none"</div> }}>
-            <Match when={true}>
-                <div>"yes"</div>
-            </Match>
-            <Match when={false}>
-                <div>"no"</div>
-            </Match>
-        </Switch>
+    assert_into_any(|| {
+        view! {
+            <Switch fallback={view! { <div>"none"</div> }}>
+                <Match when={true}>
+                    <div>"yes"</div>
+                </Match>
+                <Match when={false}>
+                    <div>"no"</div>
+                </Match>
+            </Switch>
+        }
     });
 
     // <Switch> without fallback (defaults to Empty)
-    assert_into_any(|| view! {
-        <Switch>
-            <Match when={false}>
-                <div>"a"</div>
-            </Match>
-            <Match when={true}>
-                <div>"b"</div>
-            </Match>
-        </Switch>
+    assert_into_any(|| {
+        view! {
+            <Switch>
+                <Match when={false}>
+                    <div>"a"</div>
+                </Match>
+                <Match when={true}>
+                    <div>"b"</div>
+                </Match>
+            </Switch>
+        }
     });
 
     // <Index> with closure
-    assert_into_any(|| view! {
-        <Index each={vec![1u32, 2, 3]}>
-            {|n, _i| view! { <div>{format!("{}", n)}</div> }}
-        </Index>
+    assert_into_any(|| {
+        view! {
+            <Index each={vec![1u32, 2, 3]}>
+                {|n, _i| view! { <div>{format!("{}", n)}</div> }}
+            </Index>
+        }
     });
 
     // <Index> with fallback
-    assert_into_any(|| view! {
-        <Index each={Vec::<u32>::new()} fallback={view! { <div>"empty"</div> }}>
-            {|n, _i| view! { <div>{format!("{}", n)}</div> }}
-        </Index>
+    assert_into_any(|| {
+        view! {
+            <Index each={Vec::<u32>::new()} fallback={view! { <div>"empty"</div> }}>
+                {|n, _i| view! { <div>{format!("{}", n)}</div> }}
+            </Index>
+        }
     });
 
     // on_cleanup compiles and is a no-op without scope
-    assert_into_any(|| view! {
-        <div on:click={click(move |_cx| { vgui::on_cleanup(|| {}); })}>
-            {"click"}
-        </div>
+    assert_into_any(|| {
+        view! {
+            <div on:click={click(move |_cx| { vgui::on_cleanup(|| {}); })}>
+                {"click"}
+            </div>
+        }
     });
 }

@@ -4,7 +4,9 @@ use quote::quote;
 use crate::color::emit_color;
 use crate::keywords::{emit_cursor, emit_shadow};
 use crate::parse::{hyphen_keyword, keyword, unsupported};
-use crate::value::{emit_as_absolute, emit_length, number_value, parse_length, split_values, LengthKind};
+use crate::value::{
+    emit_as_absolute, emit_length, number_value, parse_length, split_values, LengthKind,
+};
 
 pub(crate) fn emit(
     prop: &str,
@@ -102,7 +104,9 @@ pub(crate) fn emit_interp(
 ) -> syn::Result<Option<TokenStream2>> {
     match prop {
         "opacity" => Ok(Some(quote! { s.opacity = Some(#expr as f32); })),
-        "background" | "background-color" => Ok(Some(quote! { s.background = Some((#expr).into()); })),
+        "background" | "background-color" => {
+            Ok(Some(quote! { s.background = Some((#expr).into()); }))
+        }
         "border-color" => Ok(Some(quote! { s.border_color = Some((#expr).into()); })),
         "color" => Ok(Some(quote! {
             s.text.color = Some((#expr).into());
@@ -111,11 +115,7 @@ pub(crate) fn emit_interp(
     }
 }
 
-fn emit_border(
-    tokens: &[TokenTree],
-    span: Span,
-    side: Option<&str>,
-) -> syn::Result<TokenStream2> {
+fn emit_border(tokens: &[TokenTree], span: Span, side: Option<&str>) -> syn::Result<TokenStream2> {
     let parts = split_values(tokens);
     let mut width = None;
     let mut style = None;
@@ -260,7 +260,10 @@ fn corner(name: &str, tokens: &[TokenTree], span: Span) -> syn::Result<TokenStre
 
 /// Try to parse `linear-gradient(angle_or_dir, color1, color2)`.
 /// Returns `None` if tokens don't start with `linear-gradient(`.
-fn try_parse_linear_gradient(tokens: &[TokenTree], span: Span) -> syn::Result<Option<TokenStream2>> {
+fn try_parse_linear_gradient(
+    tokens: &[TokenTree],
+    span: Span,
+) -> syn::Result<Option<TokenStream2>> {
     // Must start with "linear-gradient(...)" or "linear_gradient(...)"
     // In token stream, "linear-gradient" is: Ident("linear"), Punct('-'), Ident("gradient"), Group('(...)')
     if tokens.is_empty() {
@@ -280,7 +283,9 @@ fn try_parse_linear_gradient(tokens: &[TokenTree], span: Span) -> syn::Result<Op
     } else {
         return Ok(None);
     };
-    let TokenTree::Group(g) = &tokens[group_idx] else { return Ok(None); };
+    let TokenTree::Group(g) = &tokens[group_idx] else {
+        return Ok(None);
+    };
     if g.delimiter() != proc_macro2::Delimiter::Parenthesis {
         return Ok(None);
     }
@@ -288,7 +293,10 @@ fn try_parse_linear_gradient(tokens: &[TokenTree], span: Span) -> syn::Result<Op
     // Split args by commas at top level
     let parts = split_values(&args);
     if parts.len() < 3 {
-        return Err(syn::Error::new(span, "linear-gradient requires at least 3 arguments: angle/dir, from-color, to-color"));
+        return Err(syn::Error::new(
+            span,
+            "linear-gradient requires at least 3 arguments: angle/dir, from-color, to-color",
+        ));
     }
     // Parse angle/direction from first arg
     let angle = parse_gradient_angle(&parts[0], span)?;
@@ -316,7 +324,12 @@ fn parse_gradient_angle(tokens: &[TokenTree], span: Span) -> syn::Result<TokenSt
                         "left" => quote! { 270f32 },
                         "top" => quote! { 0f32 },
                         "bottom" => quote! { 180f32 },
-                        _ => return Err(syn::Error::new(span, format!("unsupported gradient direction: to {}", dir))),
+                        _ => {
+                            return Err(syn::Error::new(
+                                span,
+                                format!("unsupported gradient direction: to {}", dir),
+                            ))
+                        }
                     });
                 }
             }
@@ -333,7 +346,10 @@ fn parse_gradient_angle(tokens: &[TokenTree], span: Span) -> syn::Result<TokenSt
             }
         }
     }
-    Err(syn::Error::new(span, "expected gradient angle (e.g. 90deg) or direction (e.g. to right)"))
+    Err(syn::Error::new(
+        span,
+        "expected gradient angle (e.g. 90deg) or direction (e.g. to right)",
+    ))
 }
 
 /// Try to parse `linear-gradient(angle, var(--a), var(--b))` where color args
@@ -362,7 +378,9 @@ pub(crate) fn try_emit_var_gradient(
     } else {
         return Ok(None);
     };
-    let TokenTree::Group(g) = &tokens[group_idx] else { return Ok(None); };
+    let TokenTree::Group(g) = &tokens[group_idx] else {
+        return Ok(None);
+    };
     if g.delimiter() != proc_macro2::Delimiter::Parenthesis {
         return Ok(None);
     }
@@ -370,14 +388,20 @@ pub(crate) fn try_emit_var_gradient(
     // Split args by top-level commas only (keep var(...) groups intact).
     let parts: Vec<Vec<TokenTree>> = split_top_level_commas(&args);
     if parts.len() < 3 {
-        return Err(syn::Error::new(span, "linear-gradient requires at least 3 arguments: angle/dir, from-color, to-color"));
+        return Err(syn::Error::new(
+            span,
+            "linear-gradient requires at least 3 arguments: angle/dir, from-color, to-color",
+        ));
     }
     let angle = parse_gradient_angle(&parts[0], span)?;
     // Each color arg: either a literal color (emit_color) or a var() reference.
     let resolve_color_arg = |arg: &[TokenTree]| -> syn::Result<TokenStream2> {
         if let Some(vref) = crate::parse::is_var(arg) {
             let vname = vref.name.clone();
-            let default_tokens = local_vars.get(&vref.name).or(vref.fallback.as_ref()).map(|v| v.as_slice());
+            let default_tokens = local_vars
+                .get(&vref.name)
+                .or(vref.fallback.as_ref())
+                .map(|v| v.as_slice());
             let default = match default_tokens {
                 None => None,
                 Some(t) => {

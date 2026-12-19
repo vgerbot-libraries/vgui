@@ -1,9 +1,9 @@
 ---
 title: Tabs
-description: 构建标签列表和受控触发器，由应用代码渲染对应面板。
+description: 构建具有漫游焦点、禁用项和关联面板的受控标签页。
 ---
 
-`tabs` 提供 `Tabs`、`TabsList` 和 `TabsTrigger`；没有 `TabsContent`。
+`tabs` 提供 `tabs`、`tabs_list`、`tabs_trigger`、带值的触发器选项和 `tabs_content`。选中状态仍由应用控制。
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
@@ -11,16 +11,21 @@ import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
 ## API
 
-所有生成组件都必须提供下列字段，且没有生成的 `Default`。
-
-| 组件 | 字段 |
+| 构造函数或组件 | 行为 |
 | --- | --- |
-| `Tabs` | `children: Vec<AnyElement>`；纵向排列标签列表和应用提供的面板。 |
-| `TabsList` | `children: Vec<AnyElement>`；水平触发器行。 |
-| `TabsTrigger` | `active: bool`、`on_click: Box<dyn Fn(&mut App)>`、`children: Vec<AnyElement>`。 |
+| `tabs(children)` / `<Tabs>` | 纵向排列标签列表和面板的容器。 |
+| `tabs_list(children)` / `<TabsList>` | 水平触发器行，支持方向键、Home 和 End。 |
+| `tabs_trigger(active, on_click, children)` / `<TabsTrigger>` | 不带显式值的受控触发器。 |
+| `tabs_trigger_with_options(active, on_click, options, children)` | 增加 `TabsTriggerOptions { value, disabled }`。 |
+| `tabs_trigger_with_value(active, value, disabled, on_click, children)` | 带面板值的便捷形式。 |
+| `tabs_content(value, active, children)` / `<TabsContent>` | 与值关联的面板；非活动面板保持挂载但隐藏。 |
+
+自定义标签组合可使用导出的 `TabsRegistry`、`provide_tabs`、`use_tabs` 和 `next_enabled_tab`。`TabsContent` 的公开字段为 `value: String`、`active: bool` 和 `children: Vec<AnyElement>`。
 
 ## 行为与限制
 
-每个触发器都独立受控。请在应用状态中保存选中值、设置 `active`，并按条件渲染所需面板。没有基于值的注册机制、自动选择、`TabsContent` 或方向键导航。面板的挂载和状态保留也由应用代码控制。
+方向键循环移动并跳过禁用触发器，Home 和 End 选择首个或末个可用触发器；导航会激活目标并移动焦点。Enter 和 Space 激活当前触发器。注册表将触发器与相同值的面板关联，并提供 tab、tab-list、tab-panel 角色、选中状态和 `aria-controls`。
+
+请在 `on_click` 中更新选中值，并把对应的 `active` 传给触发器和内容。显式 `provide_tabs` 上下文支持嵌套或自定义布局；普通 `tabs` 布局会创建自己的注册表。面板可见性由 `active` 参数控制，非活动面板的状态保持挂载。
 
 [返回导航与布局](../)

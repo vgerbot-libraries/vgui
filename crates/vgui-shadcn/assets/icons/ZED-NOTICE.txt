@@ -1,0 +1,12 @@
+Zed-derived icons
+================
+
+The icons listed in zed-icons.txt are from Zed:
+https://github.com/zed-industries/zed
+revision e3adf43f37d7a2a9c165a78b255d293b0848d2d0
+
+Copyright 2022 - 2025 Zed Industries, Inc.
+
+The Zed icons crate is licensed under GPL-3.0-or-later. The full license is
+provided in ../../LICENSE-GPL-3.0. Zed icons derived from Lucide or Feather
+also carry the attribution in LICENSE and LICENSE-LUCIDE.

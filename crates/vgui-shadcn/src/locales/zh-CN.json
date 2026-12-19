@@ -1,0 +1,51 @@
+{
+  "vgui": {
+    "Common": {
+      "Cancel": "取消",
+      "Close": "关闭",
+      "Search": "搜索",
+      "NoData": "暂无数据",
+      "Loading": "加载中…",
+      "Retry": "重试",
+      "Remove": "移除",
+      "Save": "保存",
+      "Reset": "重置",
+      "Previous": "上一页",
+      "Next": "下一页",
+      "Finish": "完成",
+      "Back": "返回",
+      "JumpToLatest": "跳到最新"
+    },
+    "Table": {
+      "NoData": "暂无数据",
+      "Loading": "加载中…",
+      "Retry": "重试",
+      "SelectAll": "全选",
+      "ClearSelection": "清除选择",
+      "SelectedRows": {
+        "other": "已选择 %{count} 行"
+      }
+    },
+    "Pagination": {
+      "previous": "上一页",
+      "next": "下一页"
+    },
+    "Questionnaire": {
+      "back": "上一题",
+      "next": "下一题",
+      "finish": "完成"
+    },
+    "MessageScroller": {
+      "jump_to_latest": "跳到最新消息"
+    },
+    "Attachment": {
+      "Remove": "移除",
+      "Retry": "重试"
+    },
+    "Dialog": {
+      "cancel": "取消",
+      "close": "关闭",
+      "save": "保存"
+    }
+  }
+}

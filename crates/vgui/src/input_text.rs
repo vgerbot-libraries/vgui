@@ -1,15 +1,17 @@
+use gpui::{
+    canvas, fill, hsla, px, size, App, AppContext, Bounds, ClipboardItem, Context,
+    ElementInputHandler, Entity, EntityInputHandler, Focusable, HighlightStyle, InteractiveElement,
+    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    ParentElement, Point, Render, SharedString, StatefulInteractiveElement, Styled, StyledText,
+    Task, TextLayout, UTF16Selection, UnderlineStyle, Window,
+};
 use std::ops::Range;
 use std::time::Duration;
-use gpui::{
-    canvas, fill, px, size, App, AppContext, Bounds, ClipboardItem, Context,
-    ElementInputHandler, Entity, EntityInputHandler, Focusable, HighlightStyle,
-    InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ParentElement, Point, Render, SharedString, StatefulInteractiveElement, Styled,
-    StyledText, Task, TextLayout, UTF16Selection, UnderlineStyle, Window, hsla,
-};
 
+use crate::a11y::{A11yElement, A11yExtensions};
 use crate::reactive::{get_or_create_view, with_root_cx};
 use crate::style::{Css, TwStyle};
+use crate::UndoHistory;
 
 /// Which kind of text-based `<input>` to render.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,12 +75,17 @@ pub struct TextInput {
     list: Option<String>,
     form_submit: Option<crate::form::FormHandler>,
     cursor: usize,
-    selection: Option<Range<usize>>,
+    anchor: usize,
     marked: Option<(Range<usize>, String)>,
     focused: bool,
     blink_on: bool,
     selecting: bool,
     last_committed: String,
+    last_props_value: String,
+    history: UndoHistory<TextSnapshot>,
+    history_group_open: bool,
+    aria: A11yExtensions,
+    role: Option<gpui::accesskit::Role>,
     focus_handle_field: gpui::FocusHandle,
     on_input: Option<Box<dyn FnMut(&str, &mut App)>>,
     on_change: Option<Box<dyn FnMut(&str, &mut App)>>,
@@ -97,6 +104,29 @@ pub struct TextInput {
     picker_val: f32,
     sv_scroll_handle: gpui::ScrollHandle,
     hue_scroll_handle: gpui::ScrollHandle,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct TextSnapshot {
+    value: String,
+    cursor: usize,
+    anchor: usize,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EditGroup {
+    Continuous,
+    Discrete,
+}
+
+impl TextSnapshot {
+    fn initial(value: String) -> Self {
+        Self {
+            value,
+            cursor: 0,
+            anchor: 0,
+        }
+    }
 }
 
 impl TextInput {
@@ -118,13 +148,18 @@ impl TextInput {
             maxlength: None,
             form_submit: None,
             cursor: 0,
-            selection: None,
+            anchor: 0,
             marked: None,
             focused: false,
             blink_on: false,
             selecting: false,
             last_committed: String::new(),
-            focus_handle_field: cx.focus_handle(),
+            last_props_value: String::new(),
+            history: UndoHistory::with_capacity(TextSnapshot::initial(String::new()), 500),
+            history_group_open: false,
+            aria: A11yExtensions::default(),
+            role: None,
+            focus_handle_field: cx.focus_handle().tab_index(0).tab_stop(true),
             on_input: None,
             on_change: None,
             style: None,
@@ -164,25 +199,63 @@ impl TextInput {
         self.required = props.required;
         self.pattern = props.pattern;
         self.minlength = props.minlength;
+        self.maxlength = props.maxlength;
         self.list = props.list;
-        self.form_submit = crate::form::current_form_submit();
-        if !self.focused && props.value != self.value {
-            self.value = props.value.clone();
-            self.cursor = self.value.len();
-            self.selection = None;
-            self.last_committed = props.value;
+        self.aria = props.aria;
+        self.role = props.role;
+        if props.value != self.value && (props.value != self.last_props_value || !self.focused) {
+            self.reset_text(props.value.clone());
+            self.last_committed = props.value.clone();
         }
+        self.last_props_value = props.value;
         self.style = props.style;
         self.class = props.class;
         self.on_input = props.on_input;
         self.on_change = props.on_change;
-        if let Some(idx) = props.tabindex {
-            if idx >= 0 {
-                self.focus_handle_field = self.focus_handle_field.clone().tab_index(idx).tab_stop(true);
-            } else {
-                self.focus_handle_field = self.focus_handle_field.clone().tab_stop(false);
-            }
-        }
+        let tab_index = props.tabindex.unwrap_or(0);
+        self.focus_handle_field = self
+            .focus_handle_field
+            .clone()
+            .tab_index(tab_index.max(0))
+            .tab_stop(tab_index >= 0);
+    }
+
+    fn reset_text(&mut self, value: String) {
+        self.value = value;
+        self.cursor = self.value.len();
+        self.anchor = self.cursor;
+        self.marked = None;
+        self.history = UndoHistory::with_capacity(
+            TextSnapshot {
+                value: self.value.clone(),
+                cursor: self.cursor,
+                anchor: self.anchor,
+            },
+            500,
+        );
+        self.history_group_open = false;
+    }
+
+    /// Current text as UTF-8 bytes.
+    pub fn text(&self) -> &str {
+        &self.value
+    }
+
+    /// Normalized selected byte range. An empty range represents a caret.
+    pub fn selection_range(&self) -> Range<usize> {
+        let start = self.anchor.min(self.cursor).min(self.value.len());
+        let end = self.anchor.max(self.cursor).min(self.value.len());
+        start..end
+    }
+
+    /// Byte offset of the caret/head.
+    pub fn cursor_offset(&self) -> usize {
+        self.cursor
+    }
+
+    /// Byte offset of the selection anchor.
+    pub fn anchor_offset(&self) -> usize {
+        self.anchor
     }
 
     // ── Displayed text ───────────────────────────────────────────────
@@ -199,7 +272,9 @@ impl TextInput {
     /// Map a byte offset in `self.value` to a byte offset in the displayed string.
     fn value_byte_to_display_byte(&self, value_byte: usize) -> usize {
         if self.kind.is_masked() {
-            let char_index = self.value[..value_byte.min(self.value.len())].chars().count();
+            let char_index = self.value[..value_byte.min(self.value.len())]
+                .chars()
+                .count();
             char_index * '\u{2022}'.len_utf8()
         } else {
             value_byte
@@ -246,41 +321,33 @@ impl TextInput {
 
     // ── Cursor / selection helpers ───────────────────────────────────
 
-    fn delete_selection(&mut self) {
-        if let Some(sel) = self.selection.take() {
-            let start = sel.start.min(sel.end);
-            let end = sel.start.max(sel.end);
-            self.value.replace_range(start..end, "");
-            self.cursor = start;
-        }
+    fn selected_text(&self) -> String {
+        let selection = self.selection_range();
+        self.value[selection].to_string()
     }
 
-    fn selected_text(&self) -> String {
-        match &self.selection {
-            Some(sel) => {
-                let start = sel.start.min(sel.end).min(self.value.len());
-                let end = sel.start.max(sel.end).min(self.value.len());
-                self.value[start..end].to_string()
-            }
-            None => String::new(),
-        }
+    fn collapse_selection(&mut self, offset: usize) {
+        self.cursor = offset;
+        self.anchor = offset;
+    }
+
+    fn end_history_group(&mut self) {
+        self.history_group_open = false;
     }
 
     // ── Blink ────────────────────────────────────────────────────────
 
     fn start_blink(&mut self, cx: &mut Context<Self>) {
         self.blink_on = true;
-        self.blink_task = Some(cx.spawn(async move |this, cx| {
-            loop {
-                cx.background_executor()
-                    .timer(Duration::from_millis(530))
-                    .await;
-                this.update(cx, |this, cx| {
-                    this.blink_on = !this.blink_on;
-                    cx.notify();
-                })
-                .ok();
-            }
+        self.blink_task = Some(cx.spawn(async move |this, cx| loop {
+            cx.background_executor()
+                .timer(Duration::from_millis(530))
+                .await;
+            this.update(cx, |this, cx| {
+                this.blink_on = !this.blink_on;
+                cx.notify();
+            })
+            .ok();
         }));
     }
 
@@ -325,11 +392,10 @@ impl TextInput {
     }
 
     fn select_color(&mut self, hex: &str, cx: &mut Context<Self>) {
-        self.value = hex.to_string();
-        self.cursor = self.value.len();
-        self.selection = None;
+        let value = hex.to_string();
+        let end = self.value.len();
+        self.apply_edit(0, end, &value, EditGroup::Discrete, cx);
         self.picker_open = false;
-        self.fire_on_input(cx);
         self.fire_on_change(cx);
     }
 
@@ -367,38 +433,33 @@ impl TextInput {
     }
 
     fn select_date(&mut self, year: i32, month: u32, day: u32, cx: &mut Context<Self>) {
-        if self.kind == TextKind::DateTime {
-            self.value = format!(
+        let value = if self.kind == TextKind::DateTime {
+            format!(
                 "{:04}-{:02}-{:02}T{:02}:{:02}",
                 year, month, day, self.picker_hour, self.picker_minute
-            );
+            )
         } else {
-            self.value = format!("{:04}-{:02}-{:02}", year, month, day);
-        }
-        self.cursor = self.value.len();
-        self.selection = None;
+            format!("{:04}-{:02}-{:02}", year, month, day)
+        };
+        let end = self.value.len();
+        self.apply_edit(0, end, &value, EditGroup::Discrete, cx);
         self.picker_open = false;
-        self.fire_on_input(cx);
         self.fire_on_change(cx);
     }
 
     fn select_time(&mut self, hour: u32, minute: u32, cx: &mut Context<Self>) {
-        if self.kind == TextKind::DateTime {
+        let value = if self.kind == TextKind::DateTime {
             if let Some((y, m, d)) = parse_date(&self.value) {
-                self.value = format!(
-                    "{:04}-{:02}-{:02}T{:02}:{:02}",
-                    y, m, d, hour, minute
-                );
+                format!("{:04}-{:02}-{:02}T{:02}:{:02}", y, m, d, hour, minute)
             } else {
-                self.value = format!("0000-01-01T{:02}:{:02}", hour, minute);
+                format!("0000-01-01T{:02}:{:02}", hour, minute)
             }
         } else {
-            self.value = format!("{:02}:{:02}", hour, minute);
-        }
-        self.cursor = self.value.len();
-        self.selection = None;
+            format!("{:02}:{:02}", hour, minute)
+        };
+        let end = self.value.len();
+        self.apply_edit(0, end, &value, EditGroup::Discrete, cx);
         self.picker_open = false;
-        self.fire_on_input(cx);
         self.fire_on_change(cx);
     }
 
@@ -447,50 +508,198 @@ impl TextInput {
         }
     }
 
-    fn replace_range(&mut self, range: Option<Range<usize>>, text: &str, cx: &mut Context<Self>) {
-        if self.disabled || self.readonly {
-            return;
+    fn apply_edit(
+        &mut self,
+        start: usize,
+        end: usize,
+        text: &str,
+        group: EditGroup,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.disabled || self.readonly || start > end || end > self.value.len() {
+            return false;
         }
-        // Ignore tab/newline — handled by on_key_down (Tab = focus traversal,
-        // Enter = commit).
-        // Ignore tab — handled by on_key_down (Tab = focus traversal).
-        // Newline: ignore for single-line (Enter = commit), allow for multiline.
-        if text == "\t" {
-            return;
-        }
-        if text == "\n" && !self.multiline {
-            return;
-        }
+        let start = floor_char_boundary(&self.value, start);
+        let end = ceil_char_boundary(&self.value, end);
         let filtered = self.filter_text(text);
-        let (start, end) = match range {
-            Some(r) => {
-                let s = self.utf16_to_value_byte(r.start.min(r.end));
-                let e = self.utf16_to_value_byte(r.start.max(r.end));
-                (s, e)
+        let filtered = self.fit_maxlength(start, end, filtered);
+        let mut next = self.value.clone();
+        next.replace_range(start..end, &filtered);
+        if next == self.value {
+            self.cursor = start + filtered.len();
+            self.anchor = self.cursor;
+            self.marked = None;
+            return false;
+        }
+
+        match group {
+            EditGroup::Continuous if self.history_group_open => {
+                self.history.amend(TextSnapshot {
+                    value: next.clone(),
+                    cursor: start + filtered.len(),
+                    anchor: start + filtered.len(),
+                });
             }
-            // No explicit range: replace the active IME marked (preedit) text if
-            // present, otherwise the selection, otherwise insert at the cursor.
-            // This matches the platform IME contract where a `None` range targets
-            // the in-progress composition — without it, each preedit update appends
-            // to the value instead of replacing it, corrupting CJK input.
-            None => {
-                if let Some((marked, _)) = self.marked.take() {
-                    (marked.start.min(marked.end), marked.start.max(marked.end))
-                } else if let Some(sel) = self.selection.take() {
-                    (sel.start.min(sel.end), sel.start.max(sel.end))
-                } else {
-                    (self.cursor, self.cursor)
-                }
+            _ => {
+                self.history.amend(TextSnapshot {
+                    value: self.value.clone(),
+                    cursor: self.cursor,
+                    anchor: self.anchor,
+                });
+                self.history.push(TextSnapshot {
+                    value: next.clone(),
+                    cursor: start + filtered.len(),
+                    anchor: start + filtered.len(),
+                });
             }
-        };
-        self.value.replace_range(start..end, &filtered);
+        }
+        self.history_group_open = group == EditGroup::Continuous;
+        self.value = next;
         self.cursor = start + filtered.len();
-        self.selection = None;
+        self.anchor = self.cursor;
         self.marked = None;
         self.fire_on_input(cx);
+        true
     }
 
-    // ── Key handling ─────────────────────────────────────────────────
+    fn fit_maxlength(&self, start: usize, end: usize, insert: String) -> String {
+        let Some(max) = self.maxlength else {
+            return insert;
+        };
+        let replaced = self.value[start..end].chars().count();
+        let existing = self.value.chars().count() - replaced;
+        let remaining = max.saturating_sub(existing);
+        if remaining == 0 {
+            return String::new();
+        }
+        if insert.chars().count() <= remaining {
+            return insert;
+        }
+        insert.chars().take(remaining).collect()
+    }
+
+    fn replacement_range(&self, range: Option<Range<usize>>) -> (usize, usize) {
+        match range {
+            Some(range) => (
+                self.utf16_to_value_byte(range.start.min(range.end)),
+                self.utf16_to_value_byte(range.start.max(range.end)),
+            ),
+            None => {
+                if let Some((marked, _)) = &self.marked {
+                    (marked.start, marked.end)
+                } else {
+                    let selection = self.selection_range();
+                    (selection.start, selection.end)
+                }
+            }
+        }
+    }
+
+    fn replace_range(&mut self, range: Option<Range<usize>>, text: &str, cx: &mut Context<Self>) {
+        if text == "\t" || (text == "\n" && !self.multiline) {
+            return;
+        }
+        let (start, end) = self.replacement_range(range);
+        let group = if text.chars().count() == 1 && !text.contains('\n') {
+            EditGroup::Continuous
+        } else {
+            EditGroup::Discrete
+        };
+        self.apply_edit(start, end, text, group, cx);
+    }
+
+    fn undo(&mut self, cx: &mut Context<Self>) {
+        self.history_group_open = false;
+        let restored = self.history.undo().cloned();
+        if let Some(snapshot) = restored {
+            self.restore_snapshot(snapshot, cx);
+        }
+    }
+
+    fn redo(&mut self, cx: &mut Context<Self>) {
+        self.history_group_open = false;
+        let restored = self.history.redo().cloned();
+        if let Some(snapshot) = restored {
+            self.restore_snapshot(snapshot, cx);
+        }
+    }
+
+    fn restore_snapshot(&mut self, snapshot: TextSnapshot, cx: &mut Context<Self>) {
+        self.value = snapshot.value;
+        self.cursor = snapshot.cursor.min(self.value.len());
+        self.anchor = snapshot.anchor.min(self.value.len());
+        self.marked = None;
+        self.fire_on_input(cx);
+        cx.notify();
+    }
+
+    fn line_bounds(&self, offset: usize) -> (usize, usize) {
+        let offset = floor_char_boundary(&self.value, offset.min(self.value.len()));
+        let start = self.value[..offset].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        let end = self.value[offset..]
+            .find('\n')
+            .map(|i| offset + i)
+            .unwrap_or(self.value.len());
+        (start, end)
+    }
+
+    fn adjacent_line_offset(&self, offset: usize, direction: isize) -> usize {
+        let (start, end) = self.line_bounds(offset);
+        let column = offset - start;
+        if direction < 0 {
+            if start == 0 {
+                return 0;
+            }
+            let previous_end = start - 1;
+            let previous_start = self.value[..previous_end]
+                .rfind('\n')
+                .map(|i| i + 1)
+                .unwrap_or(0);
+            (previous_start + column).min(previous_end)
+        } else {
+            if end >= self.value.len() {
+                return self.value.len();
+            }
+            let next_start = end + 1;
+            let next_end = self.value[next_start..]
+                .find('\n')
+                .map(|i| next_start + i)
+                .unwrap_or(self.value.len());
+            (next_start + column).min(next_end)
+        }
+    }
+
+    fn word_range_at(&self, offset: usize) -> Range<usize> {
+        let offset = floor_char_boundary(&self.value, offset.min(self.value.len()));
+        let chars: Vec<(usize, char)> = self.value.char_indices().collect();
+        let Some(index) = chars
+            .iter()
+            .position(|(i, _)| *i >= offset)
+            .or_else(|| chars.len().checked_sub(1))
+        else {
+            return 0..0;
+        };
+        let index = if index < chars.len() && chars[index].0 == offset {
+            index
+        } else {
+            index.saturating_sub(1)
+        };
+        let class = word_char(chars[index].1);
+        let mut first = index;
+        let mut last = index;
+        while first > 0 && word_char(chars[first - 1].1) == class {
+            first -= 1;
+        }
+        while last + 1 < chars.len() && word_char(chars[last + 1].1) == class {
+            last += 1;
+        }
+        let start = chars[first].0;
+        let end = chars
+            .get(last + 1)
+            .map(|(i, _)| *i)
+            .unwrap_or(self.value.len());
+        start..end
+    }
 
     fn handle_key_down(
         &mut self,
@@ -505,68 +714,111 @@ impl TextInput {
         let mods = &event.keystroke.modifiers;
         let cmd = mods.control || mods.platform;
 
+        if cmd && key == "z" {
+            if mods.shift {
+                self.redo(cx);
+            } else {
+                self.undo(cx);
+            }
+            cx.stop_propagation();
+            return;
+        }
+        if cmd && key == "y" {
+            self.redo(cx);
+            cx.stop_propagation();
+            return;
+        }
+
         match key {
             "backspace" => {
                 if self.readonly {
                     return;
                 }
-                if self.selection.is_some() {
-                    self.delete_selection();
-                    self.fire_on_input(cx);
+                let selection = self.selection_range();
+                if !selection.is_empty() {
+                    self.apply_edit(selection.start, selection.end, "", EditGroup::Discrete, cx);
                 } else if cmd {
                     let new_cursor = prev_word_boundary(&self.value, self.cursor);
-                    self.value.replace_range(new_cursor..self.cursor, "");
-                    self.cursor = new_cursor;
-                    self.fire_on_input(cx);
+                    self.apply_edit(new_cursor, self.cursor, "", EditGroup::Discrete, cx);
                 } else if self.cursor > 0 {
                     let new_cursor = prev_char_boundary(&self.value, self.cursor);
-                    self.value.replace_range(new_cursor..self.cursor, "");
-                    self.cursor = new_cursor;
-                    self.fire_on_input(cx);
+                    self.apply_edit(new_cursor, self.cursor, "", EditGroup::Continuous, cx);
                 }
             }
             "delete" => {
                 if self.readonly {
                     return;
                 }
-                if self.selection.is_some() {
-                    self.delete_selection();
-                    self.fire_on_input(cx);
+                let selection = self.selection_range();
+                if !selection.is_empty() {
+                    self.apply_edit(selection.start, selection.end, "", EditGroup::Discrete, cx);
                 } else if cmd {
                     let end = next_word_boundary(&self.value, self.cursor);
-                    self.value.replace_range(self.cursor..end, "");
-                    self.fire_on_input(cx);
+                    self.apply_edit(self.cursor, end, "", EditGroup::Discrete, cx);
                 } else if self.cursor < self.value.len() {
                     let end = next_char_boundary(&self.value, self.cursor);
-                    self.value.replace_range(self.cursor..end, "");
-                    self.fire_on_input(cx);
+                    self.apply_edit(self.cursor, end, "", EditGroup::Continuous, cx);
                 }
             }
-            "left" => {
-                if cmd {
-                    self.move_cursor(prev_word_boundary(&self.value, self.cursor), mods.shift);
+            "left" | "right" => {
+                self.end_history_group();
+                let selection = self.selection_range();
+                let target = if !mods.shift && selection.start < selection.end {
+                    if key == "left" {
+                        selection.start
+                    } else {
+                        selection.end
+                    }
+                } else if cmd {
+                    if key == "left" {
+                        prev_word_boundary(&self.value, self.cursor)
+                    } else {
+                        next_word_boundary(&self.value, self.cursor)
+                    }
+                } else if key == "left" {
+                    prev_char_boundary(&self.value, self.cursor)
                 } else {
-                    self.move_cursor(prev_char_boundary(&self.value, self.cursor), mods.shift);
-                }
+                    next_char_boundary(&self.value, self.cursor)
+                };
+                self.move_cursor(target, mods.shift);
                 cx.notify();
             }
-            "right" => {
-                if cmd {
-                    self.move_cursor(next_word_boundary(&self.value, self.cursor), mods.shift);
+            "up" | "down" => {
+                self.end_history_group();
+                let target = if !self.multiline {
+                    if key == "up" {
+                        0
+                    } else {
+                        self.value.len()
+                    }
                 } else {
-                    self.move_cursor(next_char_boundary(&self.value, self.cursor), mods.shift);
-                }
+                    self.adjacent_line_offset(self.cursor, if key == "up" { -1 } else { 1 })
+                };
+                self.move_cursor(target, mods.shift);
                 cx.notify();
             }
-            "up" | "home" => {
-                self.move_cursor(0, mods.shift);
+            "home" => {
+                self.end_history_group();
+                let target = if cmd {
+                    0
+                } else {
+                    self.line_bounds(self.cursor).0
+                };
+                self.move_cursor(target, mods.shift);
                 cx.notify();
             }
-            "down" | "end" => {
-                self.move_cursor(self.value.len(), mods.shift);
+            "end" => {
+                self.end_history_group();
+                let target = if cmd {
+                    self.value.len()
+                } else {
+                    self.line_bounds(self.cursor).1
+                };
+                self.move_cursor(target, mods.shift);
                 cx.notify();
             }
             "enter" => {
+                self.end_history_group();
                 if self.multiline {
                     self.replace_range(None, "\n", cx);
                     cx.notify();
@@ -576,83 +828,84 @@ impl TextInput {
                 }
             }
             "escape" => {
+                self.end_history_group();
                 if self.picker_open {
                     self.picker_open = false;
                     cx.notify();
                 } else {
                     self.value = self.last_committed.clone();
-                    self.cursor = self.value.len();
-                    self.selection = None;
+                    self.collapse_selection(self.value.len());
+                    self.marked = None;
                     cx.notify();
                 }
             }
             "tab" => {
-                // let gpui handle focus traversal
+                self.end_history_group();
             }
-            _ => {
-                if cmd {
-                    match key {
-                        "a" => {
-                            self.selection = Some(0..self.value.len());
-                            cx.notify();
-                        }
-                        "c" => {
-                            let text = self.selected_text();
-                            if !text.is_empty() {
-                                cx.write_to_clipboard(ClipboardItem::new_string(text));
-                            }
-                        }
-                        "v" => {
-                            if self.readonly {
-                                return;
-                            }
-                            if let Some(item) = cx.read_from_clipboard() {
-                                if let Some(text) = item.text() {
-                                    self.replace_range(None, &text, cx);
-                                }
-                            }
-                        }
-                        "x" => {
-                            if self.readonly {
-                                return;
-                            }
-                            let text = self.selected_text();
-                            if !text.is_empty() {
-                                cx.write_to_clipboard(ClipboardItem::new_string(text));
-                                self.delete_selection();
-                                self.fire_on_input(cx);
-                            }
-                        }
-                        _ => {}
+            _ if cmd => match key {
+                "a" => {
+                    self.end_history_group();
+                    self.anchor = 0;
+                    self.cursor = self.value.len();
+                    cx.notify();
+                }
+                "c" => {
+                    let text = self.selected_text();
+                    if !text.is_empty() {
+                        cx.write_to_clipboard(ClipboardItem::new_string(text));
                     }
                 }
-                // Printable keys arrive via replace_text_in_range (IME)
-            }
+                "v" => {
+                    if self.readonly {
+                        return;
+                    }
+                    if let Some(item) = cx.read_from_clipboard() {
+                        if let Some(text) = item.text() {
+                            self.replace_range(None, &text, cx);
+                        }
+                    }
+                }
+                "x" => {
+                    if self.readonly {
+                        return;
+                    }
+                    let text = self.selected_text();
+                    if !text.is_empty() {
+                        cx.write_to_clipboard(ClipboardItem::new_string(text));
+                        let selection = self.selection_range();
+                        self.apply_edit(
+                            selection.start,
+                            selection.end,
+                            "",
+                            EditGroup::Discrete,
+                            cx,
+                        );
+                    }
+                }
+                _ => {}
+            },
+            _ => {}
         }
     }
 
     fn move_cursor(&mut self, new_cursor: usize, shift: bool) {
-        let new_cursor = new_cursor.min(self.value.len());
-        if shift {
-            if let Some(sel) = &mut self.selection {
-                let anchor = if sel.start <= sel.end {
-                    sel.start
-                } else {
-                    sel.end
-                };
-                self.cursor = new_cursor;
-                *sel = anchor..new_cursor;
-            } else {
-                let anchor = self.cursor;
-                self.cursor = new_cursor;
-                if anchor != new_cursor {
-                    self.selection = Some(anchor..new_cursor);
-                }
-            }
-        } else {
-            self.cursor = new_cursor;
-            self.selection = None;
+        let new_cursor = floor_char_boundary(&self.value, new_cursor.min(self.value.len()));
+        self.cursor = new_cursor;
+        if !shift {
+            self.anchor = new_cursor;
         }
+    }
+
+    fn select_word_at(&mut self, index: usize) {
+        let range = self.word_range_at(index);
+        self.anchor = range.start;
+        self.cursor = range.end;
+    }
+
+    fn select_line_at(&mut self, index: usize) {
+        let range = self.line_bounds(index);
+        self.anchor = range.0;
+        self.cursor = range.1;
     }
 
     // ── Mouse handling ───────────────────────────────────────────────
@@ -667,20 +920,20 @@ impl TextInput {
             return;
         }
         self.focus_handle_field.focus(window, cx);
-        let position = event.position;
+        self.end_history_group();
         let index = self
             .layout
-            .index_for_position(position)
+            .index_for_position(event.position)
             .map(|i| self.display_byte_to_value_byte(i))
             .unwrap_or(self.value.len());
-        if event.modifiers.shift {
+        if event.click_count >= 3 {
+            self.select_line_at(index);
+        } else if event.click_count == 2 {
+            self.select_word_at(index);
+        } else if event.modifiers.shift {
             self.move_cursor(index, true);
         } else {
-            // Clamp to `value.len()`: `index_for_position` can report an index
-            // past the end of the text (e.g. clicking in the padding area),
-            // which would later panic the word-boundary helpers.
-            self.cursor = index.min(self.value.len());
-            self.selection = None;
+            self.collapse_selection(index.min(self.value.len()));
         }
         self.selecting = true;
         cx.notify();
@@ -704,7 +957,6 @@ impl TextInput {
         self.selecting = false;
         cx.notify();
     }
-
 
     // ── Color picker palette ────────────────────────────────────────
 
@@ -833,33 +1085,41 @@ impl TextInput {
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             let bounds = this.sv_scroll_handle.bounds();
-                            let local_x = (f32::from(event.position.x - bounds.origin.x)).max(0.0).min(140.0);
-                            let local_y = (f32::from(event.position.y - bounds.origin.y)).max(0.0).min(140.0);
+                            let local_x = (f32::from(event.position.x - bounds.origin.x))
+                                .max(0.0)
+                                .min(140.0);
+                            let local_y = (f32::from(event.position.y - bounds.origin.y))
+                                .max(0.0)
+                                .min(140.0);
                             this.picker_sat = local_x / 140.0;
                             this.picker_val = 1.0 - local_y / 140.0;
-                            let (h, s, l) = hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
+                            let (h, s, l) =
+                                hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
                             let hex = hsl_to_hex(h, s, l);
-                            this.value = hex;
-                            this.cursor = this.value.len();
-                            this.fire_on_input(cx);
-                            cx.notify();
+                            let end = this.value.len();
+                            this.apply_edit(0, end, &hex, EditGroup::Discrete, cx);
                         }),
                     )
-                    .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _window, cx| {
-                        if event.pressed_button == Some(MouseButton::Left) {
-                            let bounds = this.sv_scroll_handle.bounds();
-                            let local_x = (f32::from(event.position.x - bounds.origin.x)).max(0.0).min(140.0);
-                            let local_y = (f32::from(event.position.y - bounds.origin.y)).max(0.0).min(140.0);
-                            this.picker_sat = local_x / 140.0;
-                            this.picker_val = 1.0 - local_y / 140.0;
-                            let (h, s, l) = hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
-                            let hex = hsl_to_hex(h, s, l);
-                            this.value = hex;
-                            this.cursor = this.value.len();
-                            this.fire_on_input(cx);
-                            cx.notify();
-                        }
-                    })),
+                    .on_mouse_move(cx.listener(
+                        move |this, event: &MouseMoveEvent, _window, cx| {
+                            if event.pressed_button == Some(MouseButton::Left) {
+                                let bounds = this.sv_scroll_handle.bounds();
+                                let local_x = (f32::from(event.position.x - bounds.origin.x))
+                                    .max(0.0)
+                                    .min(140.0);
+                                let local_y = (f32::from(event.position.y - bounds.origin.y))
+                                    .max(0.0)
+                                    .min(140.0);
+                                this.picker_sat = local_x / 140.0;
+                                this.picker_val = 1.0 - local_y / 140.0;
+                                let (h, s, l) =
+                                    hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
+                                let hex = hsl_to_hex(h, s, l);
+                                let end = this.value.len();
+                                this.apply_edit(0, end, &hex, EditGroup::Discrete, cx);
+                            }
+                        },
+                    )),
             )
             // Hue bar with drag interaction
             .child(
@@ -887,29 +1147,33 @@ impl TextInput {
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             let bounds = this.hue_scroll_handle.bounds();
-                            let local_x = (f32::from(event.position.x - bounds.origin.x)).max(0.0).min(180.0);
+                            let local_x = (f32::from(event.position.x - bounds.origin.x))
+                                .max(0.0)
+                                .min(180.0);
                             this.picker_hue = local_x / 180.0;
-                            let (h, s, l) = hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
+                            let (h, s, l) =
+                                hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
                             let hex = hsl_to_hex(h, s, l);
-                            this.value = hex;
-                            this.cursor = this.value.len();
-                            this.fire_on_input(cx);
-                            cx.notify();
+                            let end = this.value.len();
+                            this.apply_edit(0, end, &hex, EditGroup::Discrete, cx);
                         }),
                     )
-                    .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _window, cx| {
-                        if event.pressed_button == Some(MouseButton::Left) {
-                            let bounds = this.hue_scroll_handle.bounds();
-                            let local_x = (f32::from(event.position.x - bounds.origin.x)).max(0.0).min(180.0);
-                            this.picker_hue = local_x / 180.0;
-                            let (h, s, l) = hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
-                            let hex = hsl_to_hex(h, s, l);
-                            this.value = hex;
-                            this.cursor = this.value.len();
-                            this.fire_on_input(cx);
-                            cx.notify();
-                        }
-                    })),
+                    .on_mouse_move(cx.listener(
+                        move |this, event: &MouseMoveEvent, _window, cx| {
+                            if event.pressed_button == Some(MouseButton::Left) {
+                                let bounds = this.hue_scroll_handle.bounds();
+                                let local_x = (f32::from(event.position.x - bounds.origin.x))
+                                    .max(0.0)
+                                    .min(180.0);
+                                this.picker_hue = local_x / 180.0;
+                                let (h, s, l) =
+                                    hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
+                                let hex = hsl_to_hex(h, s, l);
+                                let end = this.value.len();
+                                this.apply_edit(0, end, &hex, EditGroup::Discrete, cx);
+                            }
+                        },
+                    )),
             )
             // Current color preview + hex display
             .child(
@@ -1024,12 +1288,9 @@ impl TextInput {
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, _event, _window, cx| {
-                            this.value = suggestion.clone();
-                            this.cursor = this.value.len();
-                            this.selection = None;
-                            this.fire_on_input(cx);
+                            let end = this.value.len();
+                            this.apply_edit(0, end, &suggestion, EditGroup::Discrete, cx);
                             this.fire_on_change(cx);
-                            cx.notify();
                         }),
                     ),
             );
@@ -1425,6 +1686,7 @@ impl Render for TextInput {
             self.focused = false;
             self.stop_blink();
             self.picker_open = false;
+            self.end_history_group();
             self.fire_on_change(cx);
         }
 
@@ -1438,12 +1700,13 @@ impl Render for TextInput {
         let display = self.displayed_text();
         let display_len = display.len();
         let mut highlights: Vec<(Range<usize>, HighlightStyle)> = Vec::new();
-        if let Some(sel) = &self.selection {
+        let selection = self.selection_range();
+        if selection.start < selection.end {
             let start = self
-                .value_byte_to_display_byte(sel.start.min(sel.end))
+                .value_byte_to_display_byte(selection.start)
                 .min(display_len);
             let end = self
-                .value_byte_to_display_byte(sel.start.max(sel.end))
+                .value_byte_to_display_byte(selection.end)
                 .min(display_len);
             if start < end {
                 highlights.push((
@@ -1458,8 +1721,12 @@ impl Render for TextInput {
 
         // IME marked text underline
         if let Some((marked_range, _)) = &self.marked {
-            let start = self.value_byte_to_display_byte(marked_range.start).min(display_len);
-            let end = self.value_byte_to_display_byte(marked_range.end).min(display_len);
+            let start = self
+                .value_byte_to_display_byte(marked_range.start)
+                .min(display_len);
+            let end = self
+                .value_byte_to_display_byte(marked_range.end)
+                .min(display_len);
             if start < end {
                 highlights.push((
                     start..end,
@@ -1496,9 +1763,11 @@ impl Render for TextInput {
                 )],
             )
         } else {
-            StyledText::new(display.clone()).with_default_highlights(&text_style, highlights)
+            StyledText::new(display.clone()).with_default_highlights(
+                &text_style,
+                normalize_highlights(highlights, display.len()),
+            )
         };
-
         // Clone the layout for cursor painting and click-to-index
         let layout = styled.layout().clone();
         self.layout = layout.clone();
@@ -1508,13 +1777,18 @@ impl Render for TextInput {
         let focus_handle = self.focus_handle_field.clone();
         let focused = self.focused;
         let blink_on = self.blink_on;
-        let has_selection = self.selection.is_some();
+        let has_selection = self.anchor != self.cursor;
         let disp_cursor = self.value_byte_to_display_byte(self.cursor);
         let cursor_color = hsla(0.0, 0.0, 0.0, 0.8);
         let lh = line_height;
+        let aria = self.aria.clone();
+        let role = self.role;
 
-        let mut div = gpui::div()
-            .id("text-input")
+        let mut div = gpui::div().id("text-input");
+        if let Some(role) = role {
+            div = div.role(role);
+        }
+        div = div
             .track_focus(&self.focus_handle_field)
             .focusable()
             .cursor_text()
@@ -1698,7 +1972,7 @@ impl Render for TextInput {
             }
         }
 
-        div
+        A11yElement::new(div, aria)
     }
 }
 
@@ -1720,15 +1994,12 @@ impl EntityInputHandler for TextInput {
         if !ignore_disabled_input && (self.disabled || self.readonly) {
             return None;
         }
-        let (start, end) = match &self.selection {
-            Some(sel) => (sel.start.min(sel.end), sel.start.max(sel.end)),
-            None => (self.cursor, self.cursor),
-        };
-        let s = self.value_byte_to_utf16(start);
-        let e = self.value_byte_to_utf16(end);
+        let selection = self.selection_range();
+        let start = self.value_byte_to_utf16(selection.start);
+        let end = self.value_byte_to_utf16(selection.end);
         Some(UTF16Selection {
-            range: s..e,
-            reversed: false,
+            range: start..end,
+            reversed: self.anchor > self.cursor,
         })
     }
 
@@ -1737,9 +2008,9 @@ impl EntityInputHandler for TextInput {
         _window: &mut Window,
         _cx: &mut Context<Self>,
     ) -> Option<Range<usize>> {
-        self.marked.as_ref().map(|(r, _)| {
-            self.value_byte_to_utf16(r.start)..self.value_byte_to_utf16(r.end)
-        })
+        self.marked
+            .as_ref()
+            .map(|(r, _)| self.value_byte_to_utf16(r.start)..self.value_byte_to_utf16(r.end))
     }
 
     fn unmark_text(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
@@ -1768,43 +2039,32 @@ impl EntityInputHandler for TextInput {
         if self.disabled || self.readonly {
             return;
         }
-        // Resolve the byte range to replace. With no explicit range the platform
-        // is updating the in-progress composition, so target the existing marked
-        // (preedit) text — otherwise each preedit refresh appends instead of
-        // replacing, corrupting CJK input.
-        let (start, end) = match range {
-            Some(r) => {
-                let s = self.utf16_to_value_byte(r.start.min(r.end));
-                let e = self.utf16_to_value_byte(r.start.max(r.end));
-                (s, e)
-            }
-            None => {
-                if let Some((marked, _)) = self.marked.take() {
-                    (marked.start.min(marked.end), marked.start.max(marked.end))
-                } else if let Some(sel) = self.selection.take() {
-                    (sel.start.min(sel.end), sel.start.max(sel.end))
-                } else {
-                    (self.cursor, self.cursor)
-                }
-            }
-        };
+        let (start, end) = self.replacement_range(range);
         let filtered = self.filter_text(new_text);
-        self.value.replace_range(start..end, &filtered);
+        let filtered = self.fit_maxlength(start, end, filtered);
+        let mut next = self.value.clone();
+        next.replace_range(start..end, &filtered);
+        if next != self.value {
+            self.history.push(TextSnapshot {
+                value: next.clone(),
+                cursor: start + filtered.len(),
+                anchor: start + filtered.len(),
+            });
+        }
+        self.history_group_open = false;
+        self.value = next;
         let marked_start = start;
         let marked_end = start + filtered.len();
         self.marked = Some((marked_start..marked_end, filtered.clone()));
 
-        // `new_selected_range` is given in UTF-16 offsets relative to the marked
-        // text, so convert against `filtered` (not the whole value) and offset by
-        // the marked start.
         if let Some(sel_utf16) = new_selected_range {
             let sel_start = start + utf16_to_byte(&filtered, sel_utf16.start.min(sel_utf16.end));
             let sel_end = start + utf16_to_byte(&filtered, sel_utf16.start.max(sel_utf16.end));
-            self.selection = Some(sel_start..sel_end);
+            self.anchor = sel_start;
             self.cursor = sel_end;
         } else {
             self.cursor = marked_end;
-            self.selection = None;
+            self.anchor = marked_end;
         }
 
         self.fire_on_input(cx);
@@ -1833,7 +2093,10 @@ impl EntityInputHandler for TextInput {
         let end = self.value_byte_to_display_byte(self.utf16_to_value_byte(range_utf16.end));
         let p1 = self.layout.position_for_index(start)?;
         let p2 = self.layout.position_for_index(end)?;
-        Some(Bounds::from_corners(p1, p2 + Point::new(px(0.), element_bounds.size.height)))
+        Some(Bounds::from_corners(
+            p1,
+            p2 + Point::new(px(0.), element_bounds.size.height),
+        ))
     }
 
     fn character_index_for_point(
@@ -1845,6 +2108,19 @@ impl EntityInputHandler for TextInput {
         let byte_index = self.layout.index_for_position(point).ok()?;
         let value_byte = self.display_byte_to_value_byte(byte_index);
         Some(self.value_byte_to_utf16(value_byte))
+    }
+
+    fn set_selected_text_range(
+        &mut self,
+        range_utf16: Range<usize>,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let start = self.utf16_to_value_byte(range_utf16.start);
+        let end = self.utf16_to_value_byte(range_utf16.end);
+        self.anchor = start;
+        self.cursor = end;
+        cx.notify();
     }
 }
 
@@ -1873,6 +2149,8 @@ pub struct TextInputProps {
     pub maxlength: Option<usize>,
     pub list: Option<String>,
     pub rows: Option<u32>,
+    pub aria: A11yExtensions,
+    pub role: Option<gpui::accesskit::Role>,
 }
 
 /// Get-or-create the persistent `TextInput` entity and sync props.
@@ -1936,6 +2214,8 @@ pub fn text_area(props: TextAreaProps) -> Entity<TextInput> {
                     minlength: None,
                     maxlength: None,
                     list: None,
+                    aria: A11yExtensions::default(),
+                    role: None,
                 },
                 cx,
             );
@@ -1952,16 +2232,12 @@ pub fn text_area(props: TextAreaProps) -> Entity<TextInput> {
 // ── Callback helpers ─────────────────────────────────────────────────
 
 /// Wrap a closure as an `on:input` callback for text-based inputs.
-pub fn input_cb(
-    f: impl FnMut(&str, &mut App) + 'static,
-) -> Box<dyn FnMut(&str, &mut App)> {
+pub fn input_cb(f: impl FnMut(&str, &mut App) + 'static) -> Box<dyn FnMut(&str, &mut App)> {
     Box::new(f)
 }
 
 /// Wrap a closure as an `on:change` callback for text-based inputs.
-pub fn str_change_cb(
-    f: impl FnMut(&str, &mut App) + 'static,
-) -> Box<dyn FnMut(&str, &mut App)> {
+pub fn str_change_cb(f: impl FnMut(&str, &mut App) + 'static) -> Box<dyn FnMut(&str, &mut App)> {
     Box::new(f)
 }
 
@@ -2032,6 +2308,64 @@ pub fn validate_text(
     }
 }
 
+/// Clip, sort and merge overlapping highlight ranges for `StyledText`.
+pub fn normalize_highlights(
+    highlights: Vec<(Range<usize>, HighlightStyle)>,
+    len: usize,
+) -> Vec<(Range<usize>, HighlightStyle)> {
+    let highlights: Vec<_> = highlights
+        .into_iter()
+        .filter_map(|(range, style)| {
+            let start = range.start.min(len);
+            let end = range.end.min(len);
+            (start < end).then_some((start..end, style))
+        })
+        .collect();
+    let mut highlights = highlights;
+    if highlights.is_empty() {
+        return Vec::new();
+    }
+    highlights.sort_by_key(|(range, _)| (range.start, range.end));
+    let mut boundaries: Vec<usize> = highlights
+        .iter()
+        .flat_map(|(range, _)| [range.start, range.end])
+        .collect();
+    boundaries.sort_unstable();
+    boundaries.dedup();
+    let mut normalized: Vec<(Range<usize>, HighlightStyle)> = Vec::new();
+    for pair in boundaries.windows(2) {
+        let (start, end) = (pair[0], pair[1]);
+        if start >= end {
+            continue;
+        }
+        let mut merged = HighlightStyle::default();
+        let mut covered = false;
+        for (range, style) in &highlights {
+            if range.start <= start && range.end >= end {
+                covered = true;
+                merged.color = style.color.or(merged.color);
+                merged.font_weight = style.font_weight.or(merged.font_weight);
+                merged.font_style = style.font_style.or(merged.font_style);
+                merged.background_color = style.background_color.or(merged.background_color);
+                merged.underline = style.underline.or(merged.underline);
+                merged.strikethrough = style.strikethrough.or(merged.strikethrough);
+                merged.fade_out = style.fade_out.or(merged.fade_out);
+            }
+        }
+        if !covered {
+            continue;
+        }
+        if let Some((last_range, last_style)) = normalized.last_mut() {
+            if last_range.end == start && *last_style == merged {
+                last_range.end = end;
+                continue;
+            }
+        }
+        normalized.push((start..end, merged));
+    }
+    normalized
+}
+
 /// Match `pat` against `value` with single `*` wildcard support.
 fn match_pattern(pat: &str, value: &str) -> bool {
     if let Some(prefix) = pat.strip_suffix('*') {
@@ -2058,6 +2392,25 @@ fn utf16_to_byte(s: &str, utf16_offset: usize) -> usize {
     s.len()
 }
 
+fn floor_char_boundary(s: &str, mut index: usize) -> usize {
+    index = index.min(s.len());
+    while index > 0 && !s.is_char_boundary(index) {
+        index -= 1;
+    }
+    index
+}
+
+fn ceil_char_boundary(s: &str, mut index: usize) -> usize {
+    index = index.min(s.len());
+    while index < s.len() && !s.is_char_boundary(index) {
+        index += 1;
+    }
+    index
+}
+
+fn word_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
 
 fn prev_char_boundary(s: &str, pos: usize) -> usize {
     let mut p = pos;
@@ -2404,7 +2757,6 @@ mod validate_tests {
         assert_eq!(prev_word_boundary("abc", 99), 0);
         assert_eq!(prev_word_boundary("build dashboard", 15), 6);
     }
-
 
     #[test]
     fn picker_highlight_crosses_month_and_leap_year_boundaries() {

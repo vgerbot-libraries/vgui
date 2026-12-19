@@ -53,7 +53,11 @@ pub fn for_each_or<T, E: IntoElement, F: IntoElement>(
 
 /// Render a progress bar. `value` / `max` determines fill width.
 pub fn progress(value: f64, max: f64) -> gpui::Div {
-    let ratio = if max <= 0.0 { 0.0 } else { (value / max).clamp(0.0, 1.0) };
+    let ratio = if max <= 0.0 {
+        0.0
+    } else {
+        (value / max).clamp(0.0, 1.0)
+    };
     let pct = ratio as f32;
     gpui::div()
         .w_full()
@@ -65,7 +69,7 @@ pub fn progress(value: f64, max: f64) -> gpui::Div {
             gpui::div()
                 .h_full()
                 .w(gpui::relative(pct))
-                .bg(gpui::hsla(0.6, 0.8, 0.5, 1.))
+                .bg(gpui::hsla(0.6, 0.8, 0.5, 1.)),
         )
 }
 
@@ -98,12 +102,7 @@ pub fn meter(
         .rounded(gpui::px(4.))
         .bg(gpui::hsla(0., 0., 0.85, 1.))
         .overflow_hidden()
-        .child(
-            gpui::div()
-                .h_full()
-                .w(gpui::relative(pct))
-                .bg(fill)
-        )
+        .child(gpui::div().h_full().w(gpui::relative(pct)).bg(fill))
 }
 
 /// Render a details/summary collapsible container.

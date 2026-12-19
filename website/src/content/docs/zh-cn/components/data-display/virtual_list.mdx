@@ -1,11 +1,11 @@
 ---
 title: Virtual List
-description: 在有界视口中通过滚轮渲染大量固定尺寸行或条目。
+description: 在有界视口中渲染大量条目，支持实际尺寸测量、键盘滚动、加载更多回调和可选外部控制器。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`virtual_list` 模块导出 `v_virtual_list()` 和 `h_virtual_list()`。
+`virtual_list` 模块为简单纵向和横向列表导出 `v_virtual_list()` 与 `h_virtual_list()`。base 模块还公开 `VirtualListProps`、`VirtualListRuntime`、`virtual_list_with_runtime` 和 `virtual_list_with_controller`；`vgui::VirtualListController` 提供持久几何状态和滚动命令。
 
 <LiveRustExample example="virtual_list" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="包含一千行和一千条目的虚拟列表" />
 
@@ -13,13 +13,37 @@ import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
 | API | 说明 |
 | --- | --- |
-| `v_virtual_list(count, row_height, viewport_height, make_row)` | 创建纵向列表：条目数、假定行高和视口高度（`f32` 像素），最后是 `Rc<dyn Fn(usize) -> AnyElement>`。 |
-| `h_virtual_list(count, item_width, viewport_width, make_item)` | 使用条目宽度和视口宽度创建横向列表，回调类型相同。 |
+| `v_virtual_list(count, row_height, viewport_height, make_row)` | 根据条目数、估算行高、视口高度（像素）和 `Rc<dyn Fn(usize) -> AnyElement>` 创建纵向列表。 |
+| `h_virtual_list(count, item_width, viewport_width, make_item)` | 使用估算条目宽度和视口宽度创建横向列表，索引到元素的回调类型相同。 |
+| `v_virtual_list_controlled(count, row_height, viewport_height, make_row, controller)` | 使用调用方持有的 `VirtualListController` 创建纵向列表。 |
+| `virtual_list_with_load_more(...)` | 纵向 shadcn 入口，增加 `has_more`、`loading`、`threshold`、`on_load_more` 和可选控制器。 |
+| `VirtualListProps` | 完整 base 配置：`count`、`item_extent`、`viewport`、`make_item`、`horizontal`、`style`、`overscan`、`load_more_threshold`、`has_more`、`loading`、`on_load_more`。 |
+| `VirtualListRuntime::new(count, extent)` | 创建控制器以及视口和请求锁存状态，供多次渲染持久使用。必须在 VguiRoot 渲染作用域调用。 |
+| `VirtualListController::new(count, estimated_extent)` | 在当前渲染作用域仅创建几何和滚动状态。 |
 
-仅构造可见条目及少量预渲染区域。按索引构造元素的回调应保持轻量且结果确定。
+简单 shadcn 包装保持原签名。需要 overscan 和无限加载配置时，使用 base props 或加载更多入口。
 
-## 行为与限制
+## 测量与滚动
 
-纵向列表表面固定宽 320 px，横向列表表面固定高 120 px。滚轮事件移动内部滚动偏移，并限制在估算的总范围内；横向列表使用横向滚轮增量。没有可见滚动条、拖动滚动、键盘滚动、外部滚动控制器或滚动位置回调。除非底层测量状态更新，否则条目尺寸使用统一估算；实际高度或宽度不一致时，占位间距和滚动范围可能不准确。请为视口设置适合预览的尺寸，避免将其嵌套在另一个滚轮滚动区域中。
+仅构造可见条目和 overscan 范围内的条目。`estimated_extent` 初始化统一估算尺寸；子元素绘制后，列表测量纵向高度或横向宽度并保存到 `VirtualListState`。尺寸差异达到 0.5 px 时更新前缀偏移和总长度，因此占位间距和滚动范围能够反映可变尺寸内容。
+
+控制器提供：
+
+- `resize(count)`，并保留已有索引的测量结果；
+- `apply_measurements(first, extents, cx)`；
+- `scroll_offset()`、`set_scroll_offset(offset, cx)` 和 `scroll_signal()`；
+- `clamp(viewport, cx)`；
+- `scroll_to_index(index, viewport, cx)`；
+- `with_state(...)`，读取偏移、总长度、可见范围和条目几何信息。
+
+滚轮事件改变偏移，并限制在 `[0, total - viewport]`；横向列表使用横向滚轮增量。按键事件到达视口时，其键盘处理器支持方向键、Page Up/Page Down、Home 和 End。翻页步长为一个视口减去一个估算条目尺寸，Home/End 跳到夹取后的边界。
+
+`should_load_more(...)` 实现接近末尾的判断条件。runtime 会锁存请求，直到条目数量增长或加载完成，避免同一状态重复发起延迟回调。
+
+## 主题包装的限制
+
+纵向 shadcn 表面固定宽 320 px，横向表面固定高 120 px；视口长度由参数提供。需要其他外观或交叉轴尺寸时，使用自定义 base `style`。
+
+没有可见滚动条、滑块拖动、拖拽滚动，也没有控制器之外的内建滚动位置持久化。视口自身不安装焦点句柄，因此需要 Tab 焦点的宿主应提供可聚焦内容或可聚焦外层。避免将列表嵌套在另一个滚轮滚动区域中，并保持按索引构造条目的回调轻量、结果确定。
 
 [返回数据展示分类](../)

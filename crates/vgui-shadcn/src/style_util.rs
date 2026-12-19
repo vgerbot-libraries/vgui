@@ -10,10 +10,10 @@ use vgui::{ApplyStyle, Css};
 /// normal field-level merge semantics.
 pub fn css_of<S>(style: S) -> Css
 where
-    S: ApplyStyle<gpui::StyleRefinement> + 'static,
+    S: ApplyStyle<gpui::StyleRefinement> + Clone + 'static,
 {
     Css::new(move |refinement| {
         let previous = std::mem::take(refinement);
-        *refinement = style.apply_to(previous);
+        *refinement = style.clone().apply_to(previous);
     })
 }

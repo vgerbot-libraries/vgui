@@ -9,12 +9,11 @@
 //! reading the `AnyWindowHandle` stored on [`crate::root::VguiRoot`] at
 //! `mount` time and updating it imperatively.
 
-pub use gpui::{
-    AnyWindowHandle, Menu, MenuItem, ResizeEdge, TitlebarOptions,
-    WindowBackgroundAppearance, WindowBounds, WindowDecorations, WindowHandle,
-    WindowKind, WindowOptions,
-};
 use gpui::AppContext;
+pub use gpui::{
+    AnyWindowHandle, Menu, MenuItem, ResizeEdge, TitlebarOptions, WindowBackgroundAppearance,
+    WindowBounds, WindowDecorations, WindowHandle, WindowKind, WindowOptions,
+};
 
 use crate::reactive::with_root_cx;
 

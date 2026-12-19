@@ -31,6 +31,38 @@ use gpui::{
 
 use crate::VguiRoot;
 
+std::thread_local! {
+    static RENDERED_ROWS: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Clear materialized-row observations before drawing a virtualized list.
+pub fn clear_rendered_rows() {
+    RENDERED_ROWS.with(|rows| rows.borrow_mut().clear());
+}
+
+/// Record a materialized row index from a component prepaint probe.
+pub fn record_rendered_row(index: usize) {
+    RENDERED_ROWS.with(|rows| rows.borrow_mut().push(index));
+}
+
+/// Assert that a virtual list materialized rows but none beyond `max_index`.
+pub fn assert_rendered_rows(max_index: usize) {
+    RENDERED_ROWS.with(|rows| {
+        let rows = rows.borrow();
+        let actual = rows.iter().copied().max();
+        assert!(
+            actual.is_some(),
+            "no virtual rows were materialized; draw the list before asserting"
+        );
+        assert!(
+            actual <= Some(max_index),
+            "materialized row index {} exceeds maximum {max_index}; observed {:?}",
+            actual.expect("checked"),
+            rows.as_slice()
+        );
+    });
+}
+
 /// A borrowed handle on the in-memory test window, valid for the duration of
 /// the [`run_headless`] body closure.
 pub struct TestWindow<'a> {
@@ -38,11 +70,22 @@ pub struct TestWindow<'a> {
 }
 
 impl<'a> TestWindow<'a> {
-    /// Force one layout+paint pass.
+    /// Run pending GPUI tasks and force a complete layout+paint pass.
     pub fn draw(&mut self) {
+        clear_rendered_rows();
+        self.cx.run_until_parked();
         self.cx.update(|window, cx| {
             let _ = window.draw(cx);
         });
+        self.cx.run_until_parked();
+        self.cx.update(|window, cx| {
+            let _ = window.draw(cx);
+        });
+    }
+
+    /// Run pending tasks without forcing another frame.
+    pub fn flush(&mut self) {
+        self.cx.run_until_parked();
     }
 
     /// Dispatch a left mouse-down at window coordinates `(x, y)`.
@@ -108,6 +151,54 @@ impl<'a> TestWindow<'a> {
         });
     }
 
+    /// Dispatch a key release.
+    pub fn key_up(&mut self, key: &str, modifiers: Modifiers) {
+        self.cx.simulate_event(gpui::KeyUpEvent {
+            keystroke: Keystroke {
+                modifiers,
+                key: key.into(),
+                key_char: None,
+            },
+        });
+    }
+
+    /// Type printable text through GPUI's keyboard path.
+    pub fn type_text(&mut self, text: &str) {
+        for character in text.chars() {
+            let key = character.to_string();
+            self.cx.simulate_event(KeyDownEvent {
+                keystroke: Keystroke {
+                    modifiers: Modifiers::default(),
+                    key: key.clone(),
+                    key_char: Some(key.clone()),
+                },
+                is_held: false,
+                prefer_character_input: false,
+            });
+            self.key_up(&key, Modifiers::default());
+        }
+    }
+
+    /// Replace the test clipboard with plain text.
+    pub fn set_clipboard_text(&self, text: impl Into<String>) {
+        self.cx
+            .write_to_clipboard(gpui::ClipboardItem::new_string(text.into()));
+    }
+
+    /// Read the current plain-text clipboard.
+    pub fn clipboard_text(&self) -> Option<String> {
+        let item = self.cx.read_from_clipboard()?;
+        item.entries.into_iter().find_map(|entry| match entry {
+            gpui::ClipboardEntry::String(text) => Some(text.text),
+            _ => None,
+        })
+    }
+
+    /// The currently focused GPUI handle.
+    pub fn focused_handle(&mut self) -> Option<gpui::FocusHandle> {
+        self.cx.update(|window, cx| window.focused(cx))
+    }
+
     /// Convenience: a key with a held control modifier (command on macOS).
     pub fn key_down_ctrl(&mut self, key: &str, control: bool) {
         self.key_down(
@@ -144,9 +235,9 @@ where
 
 #[cfg(test)]
 mod tests {
+    use gpui::{div, px, InteractiveElement, IntoElement, StatefulInteractiveElement, Styled};
     use std::cell::Cell;
     use std::rc::Rc;
-    use gpui::{div, px, InteractiveElement, IntoElement, StatefulInteractiveElement, Styled};
 
     use crate::reactive::next_auto_id;
 
@@ -177,8 +268,11 @@ mod tests {
     /// Drawing a minimal root must not panic.
     #[test]
     fn draw_minimal_root() {
-        super::run_headless(|| div().w(px(10.)).h(px(10.)), |win| {
-            win.draw();
-        });
+        super::run_headless(
+            || div().w(px(10.)).h(px(10.)),
+            |win| {
+                win.draw();
+            },
+        );
     }
 }

@@ -1,30 +1,32 @@
 ---
 title: Drawer
-description: Show controlled modal content in a fixed-width sidebar-colored panel.
+description: Show controlled modal content pinned to any window edge.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `drawer` module exports the `Drawer` component, which builds on the framework modal dialog.
+The `drawer` module exports `drawer`, `drawer_side`, `DrawerSide`, and layout helpers for headers, titles, descriptions, body content, and footers.
 
 <LiveRustExample example="drawer" previewTitle="Controlled modal drawer" />
 
 ## API
 
-`Drawer` is a generated PascalCase component without `Default`; all fields are required.
-
-| Field | Type and behavior |
+| Constructor or component | Behavior |
 | --- | --- |
-| `open` | `bool` controlling whether the modal drawer is mounted. |
-| `on_close` | `Box<dyn Fn(&mut App)>` called when Escape or the backdrop requests dismissal. |
-| `children` | `Vec<AnyElement>` rendered inside the 280 px-wide panel. |
+| `drawer(open, on_close, children)` / `<Drawer>` | Right-edge drawer; all fields are required. |
+| `drawer_side(open, on_close, side, children)` | Selects `DrawerSide::{Left, Right, Top, Bottom}`. |
+| `drawer_header(children)` / `<DrawerHeader>` | Vertical header group. |
+| `drawer_title(children)` / `<DrawerTitle>` | Prominent title text. |
+| `drawer_description(children)` / `<DrawerDescription>` | Muted supporting description. |
+| `drawer_body(children)` / `<DrawerBody>` | Flexible content region. |
+| `drawer_footer(children)` / `<DrawerFooter>` | Right-aligned action row with a top border. |
 
-Compose titles, body text, buttons, and other controls directly in `children`. A close button must update the owner's `open` state itself.
+`on_close` is `Box<dyn Fn(&mut App)>` and the controlled `open` value remains the source of truth. A close button must update the owner's state itself.
 
 ## Behavior and limitations
 
-Escape and outside mouse-down invoke `on_close`; focus entry, trapping, restoration, and background-input occlusion are inherited from the modal dialog. The panel is 280 px wide, full height, and uses sidebar colors and padding.
+Escape and outside mouse-down invoke `on_close`; focus entry, trapping, restoration, and background-input occlusion are inherited from the modal dialog. Left and right drawers are 280 px wide and full height. Top and bottom drawers are full width and 320 px high. The surface uses sidebar colors, border, radius, and 16 px padding.
 
-There is no side-selection API, slide transition, swipe gesture, responsive width, header/footer helper, or automatic close button. The controlled `open` value remains the source of truth.
+There are no slide transitions, swipe gestures, responsive width changes, or automatic close button. Compose the provided helpers with application controls as needed.
 
 [Back to Overlays and Feedback](../)

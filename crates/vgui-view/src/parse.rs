@@ -32,10 +32,7 @@ pub(crate) fn parse_node(tokens: &[TokenTree], i: &mut usize) -> syn::Result<Nod
     }
 }
 
-pub(crate) fn parse_element_or_fragment(
-    tokens: &[TokenTree],
-    i: &mut usize,
-) -> syn::Result<Node> {
+pub(crate) fn parse_element_or_fragment(tokens: &[TokenTree], i: &mut usize) -> syn::Result<Node> {
     let span = tokens[*i].span();
     *i += 1; // <
     if *i >= tokens.len() {
@@ -215,7 +212,12 @@ pub(crate) fn parse_attr(tokens: &[TokenTree], i: &mut usize) -> syn::Result<Att
                             *i += 1;
                             AttrKind::Aria(name)
                         }
-                        _ => return Err(syn::Error::new(span, "expected aria attribute name after `aria:`")),
+                        _ => {
+                            return Err(syn::Error::new(
+                                span,
+                                "expected aria attribute name after `aria:`",
+                            ))
+                        }
                     }
                 }
                 "on" => {
@@ -240,7 +242,12 @@ pub(crate) fn parse_attr(tokens: &[TokenTree], i: &mut usize) -> syn::Result<Att
                                 *i += 1;
                                 AttrKind::DragPreview
                             }
-                            _ => return Err(syn::Error::new(span, "expected `preview` after `drag:`")),
+                            _ => {
+                                return Err(syn::Error::new(
+                                    span,
+                                    "expected `preview` after `drag:`",
+                                ))
+                            }
                         }
                     } else {
                         AttrKind::Drag

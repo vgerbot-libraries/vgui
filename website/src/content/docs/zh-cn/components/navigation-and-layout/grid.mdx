@@ -1,0 +1,27 @@
+---
+title: Grid
+description: 使用 12 列网格排列仪表盘项目，并通过指针或键盘调整布局。
+---
+
+import LiveRustExample from '../../../../../components/LiveRustExample.astro';
+
+`grid_layout` 渲染受控的 `GridController` 和项目子元素；`grid_layout_props` 提供 shadcn 的表面、选中、拖拽、占位和缩放样式。
+
+<LiveRustExample example="grid" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可编辑仪表盘网格" />
+
+## API
+
+| API | 说明 |
+| --- | --- |
+| `GridLayout::new(columns)` | 创建至少一列的空布局。 |
+| `GridArea::new(id, col, row)` | 指定项目位置，可链式设置 `col_span`、`row_span`、`min_spans`、`max_spans` 和 `locked`。 |
+| `GridItem::new(id, element)` | 提供区域对应的子元素，可设置无障碍名称和仅拖拽手柄模式。 |
+| `GridController::new(layout)` | 在当前组件渲染作用域中创建控制器状态。 |
+| `grid_layout_props(controller, items)` | 创建带样式的属性；可继续设置行高、间距、编辑能力、重排和 `on_event`。 |
+| `GridEvent` | 报告选中、移动/缩放开始与结束、取消以及已提交的布局变化。 |
+
+## 交互
+
+拖拽未锁定项目即可移动，拖動右下角手柄可调整大小。方向键移动焦点项目，Shift+方向键调整大小，Home 和 End 在行首与行尾之间移动。Escape 恢复本次手势开始时的布局，指针释放只提交一次预览。`reflow_columns` 生成紧凑的只读响应式布局，不会在另一列数下启用编辑。
+
+[返回导航与布局分类](../)

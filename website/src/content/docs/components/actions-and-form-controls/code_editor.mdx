@@ -1,24 +1,28 @@
 ---
 title: code_editor
-description: Display read-only source with lexical highlighting and line numbers.
+description: Edit highlighted source with selections, history, search, folding, diagnostics, and language-provider hooks.
 ---
 
 import LiveRustExample from '../../../../components/LiveRustExample.astro';
 
-The `code_editor` module exports `code_editor(source, Language)` together with its lexer types.
+The `code_editor` module retains `code_editor(source, Language)` for lightweight highlighted source and exports `EditorState`, `EditorProps`, `code_editor_entity`, `code_editor_with_state`, and `editable_code_editor` for the full editor.
 
-<LiveRustExample example="code_editor" previewTitle="Read-only highlighted Rust source" />
+<LiveRustExample example="code_editor" previewTitle="Editable highlighted Rust source" />
 
 ## API
 
 | API | Description |
 | --- | --- |
-| `source` | `impl Into<String>` containing the text to display. |
-| `Language` | `Rust`, `JavaScript`, or `Python`. |
-| `tokenize`, `Highlighter`, `Token`, `TokenKind` | Lower-level lexical analysis exports. |
+| `code_editor(source, language)` | Simple highlighted source entry. |
+| `code_editor_entity(source, language)` | Creates the persistent editor entity in the current render scope. |
+| `EditorProps::new(entity)` | Configures language, read-only/disabled state, height, line height, font size, line numbers, folding controls, `on_change`, and definition activation. |
+| `EditorState` | Owns the rope-backed text, selections, undo history, search, folds, diagnostics, decorations, and provider results. |
+| `Language` | Rust, JavaScript, and Python lexical highlighting. |
 
-## Behavior and limitations
+`EditorState` accepts completion, diagnostic, hover, code-action, definition, inlay-hint, semantic-token, document-color, folding-range, and formatting providers. Providers are application-supplied async interfaces; the crate does not embed Tree-sitter, an LSP client, or network communication.
 
-This is a read-only, single-pass lexical highlighter with line numbers. It is not editable and provides no LSP, completion, diagnostics, semantic analysis, selection model, or minimap. Block comments can carry across lines. Trailing empty source lines are not rendered as extra rows, and the view does not add its own scrolling container.
+## Editing behavior
+
+The editable surface supports cursor and range selection, text input, clipboard operations, undo/redo with history merging, search and replace, line navigation, indentation, folding, and viewport-bounded uniform-list rendering. Diagnostics and semantic decorations are painted from the current entity state. The simple entry is presentational; use `editable_code_editor` when editing or provider integration is required.
 
 [Back to Actions and Form Controls](../)

@@ -20,6 +20,7 @@ pub fn alert_dialog(props: AlertDialogProps) -> AnyElement {
             role: Role::AlertDialog,
             close_on_escape: true,
             close_on_backdrop: false,
+            alignment: vgui::DialogAlignment::Center,
         },
     )
 }

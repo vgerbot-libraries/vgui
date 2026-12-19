@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "name": "Gruvbox Light",
+      "mode": "light",
+      "tokens": {
+        "accent": "#e6d19e",
+        "accent-foreground": "#3c3836",
+        "background": "#fbf1c7",
+        "border": "#d5c4a1",
+        "card": "oklch(1 0 0)",
+        "card-foreground": "oklch(0.145 0 0)",
+        "destructive": "#fb4934",
+        "destructive-foreground": "#fbf1c7",
+        "foreground": "#3c3836",
+        "input": "#d5c4a1",
+        "muted": "#d5c4a166",
+        "muted-foreground": "#928374",
+        "popover": "#fbf1c7",
+        "popover-foreground": "#3c3836",
+        "primary": "#d79921",
+        "primary-foreground": "#fbf1c7",
+        "radius": "10px",
+        "ring": "#d79921",
+        "secondary": "#EBDBB2",
+        "secondary-foreground": "#3c3836",
+        "sidebar": "oklch(0.985 0 0)",
+        "sidebar-accent": "oklch(0.97 0 0)",
+        "sidebar-accent-foreground": "oklch(0.205 0 0)",
+        "sidebar-border": "oklch(0.922 0 0)",
+        "sidebar-foreground": "oklch(0.145 0 0)",
+        "sidebar-primary": "oklch(0.205 0 0)",
+        "sidebar-primary-foreground": "oklch(0.985 0 0)",
+        "sidebar-ring": "oklch(0.708 0 0)"
+      }
+    },
+    {
+      "name": "Gruvbox Dark",
+      "mode": "dark",
+      "tokens": {
+        "accent": "#303030",
+        "accent-foreground": "#ebdbb2",
+        "background": "#1d2021",
+        "border": "#3e3936",
+        "card": "oklch(0.205 0 0)",
+        "card-foreground": "oklch(0.985 0 0)",
+        "destructive": "oklch(0.704 0.191 22.216)",
+        "foreground": "#ebdbb2",
+        "input": "#504945",
+        "muted": "#3c383655",
+        "muted-foreground": "#928374",
+        "popover": "#1d2021",
+        "popover-foreground": "#ebdbb2",
+        "primary": "#d79921",
+        "primary-foreground": "#282828",
+        "radius": "10px",
+        "ring": "#b17f1b",
+        "secondary": "#282828",
+        "secondary-foreground": "#ebdbb2",
+        "sidebar": "oklch(0.205 0 0)",
+        "sidebar-accent": "oklch(0.269 0 0)",
+        "sidebar-accent-foreground": "oklch(0.985 0 0)",
+        "sidebar-border": "oklch(1 0 0 / 10%)",
+        "sidebar-foreground": "oklch(0.985 0 0)",
+        "sidebar-primary": "oklch(0.488 0.243 264.376)",
+        "sidebar-primary-foreground": "oklch(0.985 0 0)",
+        "sidebar-ring": "oklch(0.556 0 0)"
+      }
+    }
+  ]
+}

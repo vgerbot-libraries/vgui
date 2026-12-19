@@ -1,11 +1,11 @@
 ---
 title: Data Table
-description: 渲染固定宽度的字符串列，支持字典序排序和多行选择。
+description: 构建可排序、可过滤的数据网格，支持自定义行、多种选择模式、可调列宽和可选虚拟化。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`table` 模块导出 `DataTable`、`TableColumn`、`TableState` 和 `table()`。
+`table` 模块导出 `DataTable`、`TableRow`、`TableColumn`、`TableColumnGroup`、`TableController`、`TableState` 和 `TableSelectionMode`。简单入口仍接收字符串行，同时也支持泛型行和自定义单元格元素。
 
 <LiveRustExample example="team_table" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="可排序、可选择的团队表格" />
 
@@ -13,15 +13,42 @@ import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
 | API | 说明 |
 | --- | --- |
-| `DataTable::new(columns, rows)` | 接收 `Vec<TableColumn>` 和 `Vec<Vec<String>>`；每行至少应为每一列提供一个单元格。 |
-| `TableColumn::new(title, width)` | 创建不可排序的列，宽度为固定 `f32` 像素值。 |
-| `.sortable()` | 启用点击表头排序。 |
-| `table(data)` | 返回 `(AnyElement, Store<TableState>)`；保留 store 以读取响应式状态。 |
-| `TableState` 字段 | `sort_col: Option<usize>`、`sort_asc: bool`，以及按原始行顺序保存的 `selected: Vec<usize>`。 |
-| `.is_selected(row)` / `.toggle(row)` / `.toggle_sort(column)` / `.ordered_indices(rows)` | 控制器使用的状态辅助方法，也可用于自定义集成。 |
+| `DataTable::new(columns, rows)` | 接收 `Vec<TableColumn>` 和任何实现 `TableRow` 的行类型。`Vec<String>` 已实现该 trait；缺少的单元格索引显示为空字符串。 |
+| `TableRow::cell_text(column)` | 返回默认单元格、过滤和复制使用的文本。`sort_text(column)` 可提供独立排序键，默认委托给 `cell_text`。 |
+| `TableColumn::new(title, width)` | 创建可调整宽度、非冻结的列，最小宽度为 40 px。可继续链式调用 `.sortable()`、`.min_width(px)`、`.resizable(bool)` 或 `.frozen(bool)`。 |
+| `DataTable::render_cells(...)` | 为每行渲染任意元素；`TableCellInfo` 提供原始行/列索引以及选中、活动状态。 |
+| `.sort_by(compare)` | 提供稳定的自定义比较器，参数包括两行和原始排序列 ID。 |
+| `.selection_mode(mode)` | 可选 `None`、`Single`、`Multiple`、`Cell`、`Column`。默认值为 `Multiple`。 |
+| `.viewport_height(px)` | 启用虚拟化表体并设置纵向视口高度。未设置时会构造全部显示行。 |
+| `.row_height(px)` | 设置布局和虚拟滚动使用的行高，默认 30 px。 |
+| `.groups(vec)` | 添加两级表头。每个 `TableColumnGroup` 包含标题和原始列 ID。 |
+| `.on_row_activate(...)`、`.on_copy(...)` | 报告行激活和制表符分隔的复制文本。未提供 `on_copy` 时，表格将文本写入剪贴板。 |
+| `.has_more(bool)`、`.loading(bool)`、`.load_more_threshold(n)`、`.on_load_more(...)` | 在虚拟视口接近末尾时触发经过去重锁存的加载更多请求。 |
+| `.accessibility_label(...)` | 为网格设置无障碍名称。行、单元格和表头会暴露 grid 角色及索引。 |
+| `table(data)` | 返回 `(AnyElement, Store<TableState>)`，内部创建控制器。 |
+| `table_with_controller(data, controller)` | 使用调用方持有的 `TableController`，可从应用代码执行过滤、选择、列命令和状态读取。 |
+| `TableController::new()` | 在当前渲染作用域创建持久表格状态。使用 `snapshot()`、`with_state(...)` 或 `store()` 读取。 |
 
-## 行为与限制
+`TableState` 始终保留原始输入标识：`selected` 保存原始行索引，`selected_cells` 保存 `TableCellPosition { row, column }`，`selected_columns` 保存原始列 ID。状态还公开 `query`、`active`、`anchor`、`current_cell`、`widths` 和 `order`。
 
-点击可排序表头会依次切换升序、降序、不排序；选择另一列时从该列的升序开始。排序按单元格字符串的字典序比较，不会专门解析数字或日期。点击表体行可切换多行选择；即使正在排序，选中索引仍对应原始输入顺序。列宽是固定像素，单元格只能是字符串而非任意元素。没有分页、调整列宽、过滤、行内编辑、隐藏列功能，也不是 TanStack Table 或 Tabulator 集成。
+控制器命令包括 `set_query`、`toggle_sort`、`click_row`、`select_range`、`select_all`、`clear_selection`、`set_active`、`resize_column`、`move_column`、`move_column_by_keyboard`、`click_cell` 和 `select_column`。
+
+## 排序、过滤与选择
+
+点击可排序叶子表头会依次切换升序、降序、不排序。排序稳定，使用 `sort_text` 或自定义比较器。除非通过行的 `sort_text` 或比较器提供其他表示，数字和日期均按字符串比较。
+
+`set_query` 对每一列的 `cell_text` 执行不区分大小写的子串匹配，然后应用当前排序。组件不内置搜索输入框；由宿主提供输入并将值转发给控制器。过滤只改变显示顺序，不改变原始行 ID。
+
+`Multiple` 模式下，点击行可切换选择，平台命令修饰键可切换单独一行，Shift 可选择范围；Shift 范围遵循当前过滤和排序后的显示顺序。`Single` 模式下点击会替换当前选择。单元格模式选择矩形区域，列模式选择原始列 ID。复制结果以制表符分隔列、换行分隔行；没有选中行时，行模式复制全部输入行。
+
+获得焦点的网格支持上下方向键、Home/End、Page Up/Page Down、平台修饰键+A、Escape、平台修饰键+C 或 Shift+Insert。双击行会调用 `on_row_activate`。
+
+## 列与布局
+
+拖动叶子表头右缘的调整手柄会修改 `TableState.widths`；`.resizable(false)` 会禁用该列手柄。`clamped_width(column, proposed_width)` 可为自定义缩放集成应用配置的 `min_width`，但内建拖动路径和 `TableController::resize_column` 目前直接保存有限的建议宽度，不会自动执行该夹取。列拖动和 `move_column_by_keyboard` 只能在同一表头分组内重排，且不得混合冻结列与非冻结列；非法移动不会改变 `order`。
+
+冻结列构成 `order` 中连续的前缀，其余列渲染在其旁边。两个区域使用相同的行顺序和选择状态。当前限制包括：没有可用的横向滚动或可见横向滚动条、双击不能恢复初始列宽、不能隐藏列、不能就地编辑单元格、没有分页，也没有内置的列可见性菜单。
+
+虚拟化需要设置 `viewport_height`，只构造可见窗口及 overscan 范围内的表体行。大数据行为经过窗口化，但本组件不是 TanStack Table 或 Tabulator 适配器。
 
 [返回数据展示分类](../)

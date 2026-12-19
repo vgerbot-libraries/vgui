@@ -1,11 +1,13 @@
 use gpui::{
-    canvas, deferred, fill, px, quad, size, App, AppContext, BorderStyle, Bounds,
-    Context, Entity, FocusHandle, Focusable, InteractiveElement, IntoElement, KeyDownEvent,
-    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, PathPromptOptions,
-    Point, Render, SharedString, Stateful, StatefulInteractiveElement, Styled, Window, hsla,
+    canvas, deferred, fill, hsla, px, quad, size, App, AppContext, BorderStyle, Bounds, Context,
+    Entity, FocusHandle, Focusable, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, PathPromptOptions, Point, Render,
+    SharedString, Stateful, StatefulInteractiveElement, Styled, Window,
 };
 
-use crate::reactive::{get_or_create_slot, get_or_create_view, try_get_or_create_slot, with_root_cx};
+use crate::reactive::{
+    get_or_create_slot, get_or_create_view, try_get_or_create_slot, with_root_cx,
+};
 use crate::style::{Css, TwStyle};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -135,8 +137,7 @@ pub fn checkbox(props: CheckboxProps) -> Stateful<gpui::Div> {
     if let Some(h) = &handle {
         el = el.track_focus(h);
     }
-    el
-        .border_1()
+    el.border_1()
         .bg(box_color)
         .border_color(border_color)
         .flex()
@@ -277,36 +278,38 @@ pub fn radiogroup(
     gpui::div()
         .id(("radiogroup", crate::reactive::next_auto_id()))
         .tab_group()
-        .on_key_down(move |event: &KeyDownEvent, window: &mut Window, cx: &mut gpui::App| {
-            let handles = handles_for_keys.borrow();
-            if handles.is_empty() {
-                return;
-            }
-            let focused = window.focused(cx);
-            let current_idx = focused
-                .as_ref()
-                .and_then(|f| handles.iter().position(|h| h == f));
-            match event.keystroke.key.as_str() {
-                "left" | "up" => {
-                    let next_idx = match current_idx {
-                        Some(0) => handles.len() - 1,
-                        Some(i) => i - 1,
-                        None => 0,
-                    };
-                    window.focus(&handles[next_idx], cx);
-                    cx.stop_propagation();
+        .on_key_down(
+            move |event: &KeyDownEvent, window: &mut Window, cx: &mut gpui::App| {
+                let handles = handles_for_keys.borrow();
+                if handles.is_empty() {
+                    return;
                 }
-                "right" | "down" => {
-                    let next_idx = match current_idx {
-                        Some(i) => (i + 1) % handles.len(),
-                        None => 0,
-                    };
-                    window.focus(&handles[next_idx], cx);
-                    cx.stop_propagation();
+                let focused = window.focused(cx);
+                let current_idx = focused
+                    .as_ref()
+                    .and_then(|f| handles.iter().position(|h| h == f));
+                match event.keystroke.key.as_str() {
+                    "left" | "up" => {
+                        let next_idx = match current_idx {
+                            Some(0) => handles.len() - 1,
+                            Some(i) => i - 1,
+                            None => 0,
+                        };
+                        window.focus(&handles[next_idx], cx);
+                        cx.stop_propagation();
+                    }
+                    "right" | "down" => {
+                        let next_idx = match current_idx {
+                            Some(i) => (i + 1) % handles.len(),
+                            None => 0,
+                        };
+                        window.focus(&handles[next_idx], cx);
+                        cx.stop_propagation();
+                    }
+                    _ => {}
                 }
-                _ => {}
-            }
-        })
+            },
+        )
         .child(content)
         .into_any_element()
 }
@@ -359,7 +362,11 @@ impl RangeInput {
         self.on_change = props.on_change;
         if let Some(idx) = props.tabindex {
             if idx >= 0 {
-                self.focus_handle_field = self.focus_handle_field.clone().tab_index(idx).tab_stop(true);
+                self.focus_handle_field = self
+                    .focus_handle_field
+                    .clone()
+                    .tab_index(idx)
+                    .tab_stop(true);
             } else {
                 self.focus_handle_field = self.focus_handle_field.clone().tab_stop(false);
             }
@@ -533,8 +540,7 @@ impl Render for RangeInput {
                         });
                         // Paint fill bar
                         let track_h = px(6.);
-                        let track_y = bounds.origin.y
-                            + px((bounds.size.height - track_h) / px(2.));
+                        let track_y = bounds.origin.y + px((bounds.size.height - track_h) / px(2.));
                         let fill_w = ratio * bounds.size.width;
                         let fill_bounds = Bounds::new(
                             Point::new(bounds.origin.x, track_y),
@@ -543,14 +549,11 @@ impl Render for RangeInput {
                         window.paint_quad(fill(fill_bounds, fill_color));
                         // Paint thumb (18px circle centered on the fill edge)
                         let thumb_size = px(18.);
-                        let thumb_x = bounds.origin.x + fill_w
-                            - px(thumb_size / px(2.));
-                        let thumb_y = bounds.origin.y
-                            + px((bounds.size.height - thumb_size) / px(2.));
-                        let thumb_bounds = Bounds::new(
-                            Point::new(thumb_x, thumb_y),
-                            size(thumb_size, thumb_size),
-                        );
+                        let thumb_x = bounds.origin.x + fill_w - px(thumb_size / px(2.));
+                        let thumb_y =
+                            bounds.origin.y + px((bounds.size.height - thumb_size) / px(2.));
+                        let thumb_bounds =
+                            Bounds::new(Point::new(thumb_x, thumb_y), size(thumb_size, thumb_size));
                         window.paint_quad(quad(
                             thumb_bounds,
                             px(thumb_size / px(2.)),
@@ -689,9 +692,7 @@ pub fn file_input(props: FileProps) -> Stateful<gpui::Div> {
     }
 
     let id = ("file-input", crate::reactive::next_auto_id());
-    let mut el = gpui::div()
-        .id(id)
-        .cursor_pointer();
+    let mut el = gpui::div().id(id).cursor_pointer();
     if let Some(h) = &handle {
         el = el.track_focus(h);
     }
@@ -729,16 +730,12 @@ pub fn file_input(props: FileProps) -> Stateful<gpui::Div> {
 // ── Callback helpers ─────────────────────────────────────────────────
 
 /// Wrap a closure as an `on:change` callback for checkbox/radio.
-pub fn bool_change_cb(
-    f: impl FnMut(bool, &mut App) + 'static,
-) -> Box<dyn FnMut(bool, &mut App)> {
+pub fn bool_change_cb(f: impl FnMut(bool, &mut App) + 'static) -> Box<dyn FnMut(bool, &mut App)> {
     Box::new(f)
 }
 
 /// Wrap a closure as an `on:change` callback for range.
-pub fn f64_change_cb(
-    f: impl FnMut(f64, &mut App) + 'static,
-) -> Box<dyn FnMut(f64, &mut App)> {
+pub fn f64_change_cb(f: impl FnMut(f64, &mut App) + 'static) -> Box<dyn FnMut(f64, &mut App)> {
     Box::new(f)
 }
 
@@ -750,7 +747,6 @@ pub fn files_cb(
 }
 
 // ── Select ───────────────────────────────────────────────────────────
-
 
 /// Wrap a closure as an `on:change` callback for select.
 pub fn str_select_change_cb(
@@ -1019,11 +1015,7 @@ fn render_select_popover(
                 } else {
                     gpui::transparent_black()
                 };
-                let fg = if is_sel {
-                    gpui::white()
-                } else {
-                    gpui::black()
-                };
+                let fg = if is_sel { gpui::white() } else { gpui::black() };
                 let row_id = idx;
                 idx += 1;
                 list = list.child(
@@ -1045,7 +1037,8 @@ fn render_select_popover(
                             MouseButton::Left,
                             move |_event: &MouseDownEvent, _window, cx: &mut App| {
                                 let new_val = if multiple {
-                                    let mut parts: Vec<&str> = sel_for_cb.split(',').filter(|s| !s.is_empty()).collect();
+                                    let mut parts: Vec<&str> =
+                                        sel_for_cb.split(',').filter(|s| !s.is_empty()).collect();
                                     if let Some(pos) = parts.iter().position(|s| *s == val_for_cb) {
                                         parts.remove(pos);
                                     } else {
@@ -1083,11 +1076,7 @@ fn render_select_popover(
             } else {
                 gpui::transparent_black()
             };
-            let fg = if is_sel {
-                gpui::white()
-            } else {
-                gpui::black()
-            };
+            let fg = if is_sel { gpui::white() } else { gpui::black() };
             let row_id = idx;
             idx += 1;
             list = list.child(
@@ -1109,7 +1098,8 @@ fn render_select_popover(
                         MouseButton::Left,
                         move |_event: &MouseDownEvent, _window, cx: &mut App| {
                             let new_val = if multiple {
-                                let mut parts: Vec<&str> = sel_for_cb.split(',').filter(|s| !s.is_empty()).collect();
+                                let mut parts: Vec<&str> =
+                                    sel_for_cb.split(',').filter(|s| !s.is_empty()).collect();
                                 if let Some(pos) = parts.iter().position(|s| *s == val_for_cb) {
                                     parts.remove(pos);
                                 } else {

@@ -2,11 +2,7 @@ use proc_macro2::{Ident, TokenStream as TokenStream2};
 use quote::{format_ident, quote, ToTokens};
 use syn::{
     parse::{Parse, ParseStream},
-    FnArg,
-    ItemFn,
-    Pat,
-    Type,
-    ReturnType,
+    FnArg, ItemFn, Pat, ReturnType, Type,
 };
 
 /// Parsed attribute arguments (currently empty, reserved for future options).
@@ -19,10 +15,7 @@ impl Parse for ComponentAttrArgs {
 }
 
 /// Attribute macro entry point.
-pub fn vgui_component_impl(
-    _args: ComponentAttrArgs,
-    item: ItemFn,
-) -> syn::Result<TokenStream2> {
+pub fn vgui_component_impl(_args: ComponentAttrArgs, item: ItemFn) -> syn::Result<TokenStream2> {
     let fn_name = &item.sig.ident;
     let struct_name = snake_to_pascal(&fn_name.to_string());
     let struct_ident = Ident::new(&struct_name, fn_name.span());

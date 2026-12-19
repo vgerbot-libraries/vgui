@@ -1,23 +1,49 @@
 ---
 title: date_picker
-description: 通过弹出日历选择单个日期。
+description: 选择单个日期或包含首尾的日期范围，支持日期限制、自定义格式、清除和弹出位置。
 ---
 
 import LiveRustExample from '../../../../../components/LiveRustExample.astro';
 
-`date_picker` 模块导出 `date_picker(value, on_change)`。
+shadcn `date_picker` 模块保留简单入口 `date_picker(value, on_change)`。base 模块公开 `DatePickerProps`、`DatePickerOptions`、`DatePickerStyles`、`range_date_picker`、`RangeDatePickerProps` 和 `DateRange`，用于完整配置。
 
 <LiveRustExample example="date_picker" codeLabel="Rust 源码" previewLabel="实时 WASM 预览" loadingLabel="正在加载 WebAssembly…" previewTitle="日期选择器" />
 
-## API
+## 单日期 API
 
-| 参数 | 说明 |
+| API | 说明 |
 | --- | --- |
-| `value: Option<(i32, u32, u32)>` | 选中的 `(year, month, day)`；`None` 显示 `Pick a date`。 |
-| `on_change` | 选择日期后调用的 `Rc<dyn Fn(i32, u32, u32, &mut App)>`。 |
+| `date_picker(value, on_change)` | 带主题的简单入口。`value` 为 `Option<(i32, u32, u32)>`，顺序是 `(year, month, day)`；`None` 显示 `Pick a date`。 |
+| `on_change` | `Rc<dyn Fn(i32, u32, u32, &mut App)>`，选择可用日期后调用。 |
+| `DatePickerProps::new(value, on_change, styles, calendar_styles)` | 创建完整 base props，选项使用默认值。可直接设置 `placeholder`、`options` 和样式，或使用结构体更新语法。 |
+| `date_picker_with_options(props)` | 与 `date_picker(props)` 等价；两者都会渲染完整的选项感知实现。 |
+
+`DatePickerOptions` 支持以下字段和链式 builder：
+
+| 选项 | 行为 |
+| --- | --- |
+| `placeholder` / `.placeholder(text)` | 未选择日期时触发器显示的文本。 |
+| `disabled` / `.disabled(bool)` | 禁止打开，并将触发器移出 Tab 顺序。 |
+| `clearable` / `.clearable(bool)` | 有值时显示清除控件。宿主还必须提供 `on_clear`；组件不会自行清除调用方的受控值。 |
+| `on_clear` / `.on_clear(callback)` | 点击清除控件时调用。 |
+| `constraints`、`min`、`max`、`is_date_disabled` | 包含首尾的最小、最大日期，以及任意 `Fn(Date) -> bool` 禁用日期谓词。超出范围或被谓词禁用的日期不能选择。 |
+| `initial_month` / `.initial_month(year, month)` | 没有选中日期时首次显示的月份。 |
+| `first_day_of_week` / `.first_day_of_week(weekday)` | 旋转星期表头和日期网格；`0` 为周日，`1` 为周一，依次到 `6` 为周六。大于 6 的值会被夹取。 |
+| `placement` / `.placement(placement)` | 选择浮层位置。独立字段 `floating: FloatingOptions` 可配置偏移、边距和优先级。 |
+| `format` / `.format(formatter)` | 自定义触发器中选中日期的格式；默认格式为 `YYYY-MM-DD`。 |
+
+## 日期范围
+
+`range_date_picker(RangeDatePickerProps)` 提供两次点击完成的包含首尾日期范围日历。`RangeDatePickerProps::new(value, on_change, styles, calendar_styles)` 接收 `Option<DateRange>` 和 `Rc<dyn Fn(DateRange, &mut App)>`。设置 `on_start` 可观察第一个端点，选项与单日期选择器相同。
+
+第一次点击开始新草稿并清除之前的结束日期；此时调用 `on_start`，不会调用完成范围的 `on_change`。第二次有效点击完成范围。如果第二个日期早于第一个，`DateRange::new` 会交换端点。第一次点击后悬停可预览范围结束位置。禁用日期不能成为任一端点。
+
+目前范围选择和高级选项没有额外的 shadcn 包装函数：请使用所需的 `DatePickerStyles` 和 `CalendarStyles` 构造 base props。
 
 ## 行为与限制
 
-组件内部维护打开状态和外部点击关闭逻辑，并在选择后关闭。日历显示月份在首次构造时根据当前值初始化，不会随后续外部值更新而持续切换。没有文本输入、范围选择、时间选择或禁用日期谓词。
+组件内部维护打开状态，将浮层相对触发器定位，并在完成选择后关闭。Escape 和外部鼠标按下会关闭浮层并把焦点恢复到触发器；在触发器上按 Enter 或 Space 可切换打开状态。受控 `value` 控制选中高亮。可见月份在日历状态创建时根据选中值或 `initial_month` 初始化，不会随后续外部值变化持续切换。
+
+没有文本日期输入、时间选择、多日期选择、时区模型或手动范围输入。日历标签和月份名称目前为英文。宿主拥有选中值，并在回调中执行清除或更新。
 
 [返回操作与表单控件](../)

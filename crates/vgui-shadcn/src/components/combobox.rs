@@ -86,7 +86,7 @@ pub fn combobox(
     })
 }
 
-fn dynamic(build: impl FnOnce() -> StyleRefinement + 'static) -> Css {
+fn dynamic(build: impl Fn() -> StyleRefinement + 'static) -> Css {
     Css::new(move |target| {
         let refinement = build();
         target.refine(&refinement);

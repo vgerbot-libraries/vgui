@@ -1,31 +1,43 @@
 //! Validation registry, form submission scope and built-in validators.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gpui::{AnyElement, App, Div, InteractiveElement, IntoElement, ParentElement, Styled};
 use vgui::{
-    create_signal, form_scope, provide_context, use_context, Context, Css, ReadSignal, WriteSignal,
+    create_signal, create_store, form_scope, provide_context, use_context, Context, Css,
+    ReadSignal, WriteSignal,
 };
 
 use super::button::{button, ButtonProps, ButtonStyles};
 
 /// A field validator returning an error message, or `None` when valid.
 pub type Validator = Rc<dyn Fn(&str) -> Option<String>>;
+/// Called after a successful validation.
+pub type SubmitHandler = Rc<dyn Fn(&mut App)>;
+/// Called when the form requests a reset, before field errors are cleared.
+pub type ResetHandler = Rc<dyn Fn(&mut App)>;
 
 struct FieldEntry {
     validate: Rc<dyn Fn() -> Option<String>>,
     set_error: WriteSignal<Option<String>>,
 }
 
+struct FormRuntime {
+    fields: Vec<FieldEntry>,
+    on_submit: SubmitHandler,
+    on_reset: Option<ResetHandler>,
+}
+
 /// Shared validation registry and submit action for one form.
 ///
 /// Fields repopulate the registry on each render; submit evaluates the
-/// current set.
+/// current set. The latest callbacks are replaced on every render, so a form
+/// constructed by an outer render never retains stale controlled values.
 #[derive(Clone)]
 pub struct FormController {
-    fields: Rc<RefCell<Vec<FieldEntry>>>,
-    on_submit: Rc<dyn Fn(&mut App)>,
+    runtime: Rc<RefCell<FormRuntime>>,
+    rendering: Rc<Cell<bool>>,
 }
 
 thread_local! {
@@ -33,33 +45,107 @@ thread_local! {
 }
 
 impl FormController {
-    fn new(on_submit: Rc<dyn Fn(&mut App)>) -> Self {
+    /// Create a controller. This is public for hosts that own a form outside
+    /// the render function; the usual entry point is [`form`].
+    pub fn new(on_submit: SubmitHandler) -> Self {
         Self {
-            fields: Rc::new(RefCell::new(Vec::new())),
-            on_submit,
+            runtime: Rc::new(RefCell::new(FormRuntime {
+                fields: Vec::new(),
+                on_submit,
+                on_reset: None,
+            })),
+            rendering: Rc::new(Cell::new(false)),
         }
     }
 
-    fn validate(&self, cx: &mut App) -> bool {
+    /// Replace the submit callback used by subsequent submissions.
+    pub fn set_on_submit(&self, on_submit: SubmitHandler) {
+        self.runtime.borrow_mut().on_submit = on_submit;
+    }
+
+    /// Replace the reset callback.
+    pub fn set_on_reset(&self, on_reset: Option<ResetHandler>) {
+        self.runtime.borrow_mut().on_reset = on_reset;
+    }
+
+    /// Validate all currently registered fields and publish their errors.
+    pub fn validate(&self, cx: &mut App) -> bool {
+        let entries = self.runtime.borrow().fields.len();
         let mut valid = true;
-        for entry in self.fields.borrow().iter() {
-            let error = (entry.validate)();
+        for index in 0..entries {
+            // Validators are plain synchronous functions. Release the registry
+            // borrow while invoking one so a validator can safely use the
+            // controller or update application state.
+            let entry = {
+                let runtime = self.runtime.borrow();
+                let Some(entry) = runtime.fields.get(index) else {
+                    continue;
+                };
+                (entry.validate.clone(), entry.set_error.clone())
+            };
+            let error = (entry.0)();
             if error.is_some() {
                 valid = false;
             }
-            entry.set_error.set(cx, error);
+            entry.1.set(cx, error);
         }
         valid
     }
 
-    fn submit(&self, cx: &mut App) {
-        if self.validate(cx) {
-            (self.on_submit)(cx);
+    /// Clear all visible field errors without running validators.
+    pub fn reset_errors(&self, cx: &mut App) {
+        let entries: Vec<_> = self
+            .runtime
+            .borrow()
+            .fields
+            .iter()
+            .map(|entry| entry.set_error.clone())
+            .collect();
+        for set_error in entries {
+            set_error.set(cx, None);
         }
+    }
+
+    /// Validate and, when valid, invoke the latest submit callback.
+    pub fn submit(&self, cx: &mut App) {
+        if self.validate(cx) {
+            let handler = self.runtime.borrow().on_submit.clone();
+            handler(cx);
+        }
+    }
+
+    /// Clear errors and notify the host to reset its controlled values.
+    pub fn reset(&self, cx: &mut App) {
+        self.reset_errors(cx);
+        let handler = self.runtime.borrow().on_reset.clone();
+        if let Some(handler) = handler {
+            handler(cx);
+        }
+    }
+
+    fn begin_render(&self) {
+        assert!(
+            !self.rendering.replace(true),
+            "a FormController cannot render recursively"
+        );
+        self.runtime.borrow_mut().fields.clear();
+    }
+
+    fn end_render(&self) {
+        self.rendering.set(false);
+    }
+
+    fn register(&self, entry: FieldEntry) {
+        self.runtime.borrow_mut().fields.push(entry);
     }
 }
 
 static FORM_CONTROLLER: Context<FormController> = Context::new();
+
+/// Return the nearest form controller while its content is being constructed.
+pub fn use_form() -> Option<FormController> {
+    use_context(&FORM_CONTROLLER)
+}
 
 /// Imperatively validate the active form. Returns `true` when all fields pass
 /// and pushes error messages into any that fail.
@@ -73,26 +159,76 @@ pub fn validate_form(cx: &mut App) -> bool {
     })
 }
 
+/// Clear errors on the active form.
+pub fn reset_form_errors(cx: &mut App) {
+    if let Some(controller) = use_form() {
+        controller.reset_errors(cx);
+    } else {
+        ACTIVE_FORM.with(|active| {
+            if let Some(controller) = active.borrow().as_ref() {
+                controller.reset_errors(cx);
+            }
+        });
+    }
+}
+
+fn with_active_form<R>(controller: &FormController, f: impl FnOnce() -> R) -> R {
+    let previous = ACTIVE_FORM.with(|active| active.borrow_mut().replace(controller.clone()));
+    let result = f();
+    let restored = previous.or_else(|| Some(controller.clone()));
+    ACTIVE_FORM.with(|active| *active.borrow_mut() = restored);
+    result
+}
+
+/// Props for [`form_with_options`].
+#[derive(Clone)]
+pub struct FormProps {
+    /// Latest successful-submit callback.
+    pub on_submit: SubmitHandler,
+    /// Optional reset callback. The component always clears its own errors
+    /// before invoking it; controlled values remain owned by the host.
+    pub on_reset: Option<ResetHandler>,
+}
+
 /// A validation form. `on_submit` runs only when every field is valid, when
 /// submitted through [`form_submit_button`] or the Enter-key form scope.
 pub fn form(on_submit: Rc<dyn Fn(&mut App)>, content: impl Fn() -> Div + 'static) -> Div {
-    let controller = FormController::new(on_submit);
-    ACTIVE_FORM.with(|active| *active.borrow_mut() = Some(controller.clone()));
-    let key_controller = controller.clone();
-
-    form_scope(
-        Some(Box::new(move |cx: &mut App| {
-            if key_controller.validate(cx) {
-                (key_controller.on_submit)(cx);
-            }
-        })),
-        None,
-        move || {
-            controller.fields.borrow_mut().clear();
-            let _guard = provide_context(&FORM_CONTROLLER, controller.clone());
-            content()
+    form_with_options(
+        FormProps {
+            on_submit,
+            on_reset: None,
         },
+        content,
     )
+}
+
+/// Render a form with an explicit reset callback.
+///
+/// The controller is created once in the current render scope and retains its
+/// field signal writers across renders. Nested forms restore the outer active
+/// controller after their content has been constructed.
+pub fn form_with_options(props: FormProps, content: impl Fn() -> Div + 'static) -> Div {
+    let (controller_store, _) = create_store(FormController::new(props.on_submit.clone()));
+    let controller = controller_store.get();
+    controller.set_on_submit(props.on_submit);
+    controller.set_on_reset(props.on_reset);
+
+    let submit_controller = controller.clone();
+    let reset_controller = controller.clone();
+    let content_controller = controller.clone();
+    controller.begin_render();
+    let result = with_active_form(&controller, || {
+        form_scope(
+            Some(Box::new(move |cx| submit_controller.submit(cx))),
+            Some(Box::new(move |cx| reset_controller.reset(cx))),
+            move || {
+                let _guard = provide_context(&FORM_CONTROLLER, content_controller.clone());
+                content()
+            },
+        )
+    });
+    controller.end_render();
+    result
 }
 
 /// Visual slots for a validated field.
@@ -142,24 +278,26 @@ pub fn form_field(props: FormFieldProps) -> AnyElement {
     let (error, set_error) = create_signal(Option::<String>::None);
     if let Some(controller) = use_context(&FORM_CONTROLLER) {
         // Re-registered on every render with the field's latest value.
-        controller.fields.borrow_mut().push(FieldEntry {
+        controller.register(FieldEntry {
             validate: Rc::new(move || validate(&value)),
             set_error: set_error.clone(),
         });
     }
     let current: ReadSignal<Option<String>> = error;
     let message = current.get();
+    let validation = match message {
+        Some(message) => vgui::view! {
+            <span style={error_style} role="alert">{message}</span>
+        }
+        .into_any_element(),
+        None => vgui::view! { <span></span> }.into_any_element(),
+    };
 
     vgui::view! {
         <div style={root}>
             <label style={label_style}>{label}</label>
             {control}
-            {match message {
-                Some(message) => vgui::view! {
-                    <span style={error_style}>{message}</span>
-                },
-                None => vgui::view! { <span></span> },
-            }}
+            {validation}
         </div>
     }
     .into_any_element()
@@ -186,6 +324,33 @@ pub fn form_submit_button(props: FormSubmitProps) -> AnyElement {
         on_click: Some(Box::new(move |cx| {
             if let Some(controller) = controller.clone() {
                 controller.submit(cx);
+            }
+        })),
+        children: vec![gpui::SharedString::from(label).into_any_element()],
+    })
+}
+
+/// Props for [`form_reset_button`].
+pub struct FormResetProps {
+    pub label: String,
+    pub style: Css,
+}
+
+/// Render a button that clears errors and invokes the form reset callback.
+pub fn form_reset_button(props: FormResetProps) -> AnyElement {
+    let FormResetProps { label, style } = props;
+    let controller = use_context(&FORM_CONTROLLER);
+    button(ButtonProps {
+        disabled: false,
+        accessibility_label: None,
+        selected: false,
+        styles: ButtonStyles {
+            base: style,
+            ..ButtonStyles::default()
+        },
+        on_click: Some(Box::new(move |cx| {
+            if let Some(controller) = controller.clone() {
+                controller.reset(cx);
             }
         })),
         children: vec![gpui::SharedString::from(label).into_any_element()],

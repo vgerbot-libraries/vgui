@@ -14,7 +14,6 @@ use vgui::{view, Spread};
 /// behavior, copied from `tests/events.rs`.
 struct RenderScope;
 
-
 impl Drop for RenderScope {
     fn drop(&mut self) {
         vgui::__test_exit_render_scope();
@@ -97,7 +96,10 @@ impl Spread<gpui::Div> for DivExtras {
 #[test]
 fn component_spread_builds() {
     let _scope = RenderScope;
-    let props = Greeting { name: "world".to_string(), punctuation: "!".to_string() };
+    let props = Greeting {
+        name: "world".to_string(),
+        punctuation: "!".to_string(),
+    };
     let el = view! {
         <Greeting {..props} />
     };
@@ -107,7 +109,10 @@ fn component_spread_builds() {
 #[test]
 fn component_spread_with_override_builds() {
     let _scope = RenderScope;
-    let props = Greeting { name: "world".to_string(), punctuation: "?".to_string() };
+    let props = Greeting {
+        name: "world".to_string(),
+        punctuation: "?".to_string(),
+    };
     // Explicit `name` field overrides the spread — Rust struct update
     // semantics: named fields win over `..base`.
     let el = view! {
@@ -132,7 +137,9 @@ fn rest_props_forwarding_builds() {
     let _scope = RenderScope;
     let outer = Outer {
         label: "unused".to_string(),
-        inner: Inner { text: "forwarded".to_string() },
+        inner: Inner {
+            text: "forwarded".to_string(),
+        },
     };
     let el = outer.into_element();
     let _any = el.into_any_element();

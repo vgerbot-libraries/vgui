@@ -85,11 +85,12 @@ pub(crate) fn emit_switch(el: &Element) -> syn::Result<TokenStream2> {
     let mut fallback = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id == "fallback" => {
-                fallback = Some(attr_tokens(&attr.value))
-            }
+            AttrKind::Ident(id) if id == "fallback" => fallback = Some(attr_tokens(&attr.value)),
             AttrKind::Ref => {
-                return Err(syn::Error::new(attr.span, "ref is not supported on <Switch>"))
+                return Err(syn::Error::new(
+                    attr.span,
+                    "ref is not supported on <Switch>",
+                ))
             }
             _ => {
                 return Err(syn::Error::new(
@@ -186,17 +187,22 @@ pub(crate) fn emit_index(el: &Element) -> syn::Result<TokenStream2> {
     for attr in &el.attrs {
         match &attr.kind {
             AttrKind::Ident(id) if id == "each" => each = Some(attr_tokens(&attr.value)),
-            AttrKind::Ident(id) if id == "fallback" => {
-                fallback = Some(attr_tokens(&attr.value))
-            }
+            AttrKind::Ident(id) if id == "fallback" => fallback = Some(attr_tokens(&attr.value)),
             AttrKind::Ref => {
-                return Err(syn::Error::new(attr.span, "ref is not supported on <Index>"))
+                return Err(syn::Error::new(
+                    attr.span,
+                    "ref is not supported on <Index>",
+                ))
             }
-            _ => return Err(syn::Error::new(attr.span, "unsupported attribute on <Index>")),
+            _ => {
+                return Err(syn::Error::new(
+                    attr.span,
+                    "unsupported attribute on <Index>",
+                ))
+            }
         }
     }
-    let each =
-        each.ok_or_else(|| syn::Error::new(el.tag.span(), "missing `each` on <Index>"))?;
+    let each = each.ok_or_else(|| syn::Error::new(el.tag.span(), "missing `each` on <Index>"))?;
     if el.children.len() != 1 {
         return Err(syn::Error::new(
             el.tag.span(),
@@ -327,11 +333,12 @@ pub(crate) fn emit_switch_into(el: &Element, parent: &Ident) -> syn::Result<Toke
     let mut fallback = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id == "fallback" => {
-                fallback = Some(attr_tokens(&attr.value))
-            }
+            AttrKind::Ident(id) if id == "fallback" => fallback = Some(attr_tokens(&attr.value)),
             AttrKind::Ref => {
-                return Err(syn::Error::new(attr.span, "ref is not supported on <Switch>"))
+                return Err(syn::Error::new(
+                    attr.span,
+                    "ref is not supported on <Switch>",
+                ))
             }
             _ => {
                 return Err(syn::Error::new(
@@ -426,17 +433,22 @@ pub(crate) fn emit_index_into(el: &Element, parent: &Ident) -> syn::Result<Token
     for attr in &el.attrs {
         match &attr.kind {
             AttrKind::Ident(id) if id == "each" => each = Some(attr_tokens(&attr.value)),
-            AttrKind::Ident(id) if id == "fallback" => {
-                fallback = Some(attr_tokens(&attr.value))
-            }
+            AttrKind::Ident(id) if id == "fallback" => fallback = Some(attr_tokens(&attr.value)),
             AttrKind::Ref => {
-                return Err(syn::Error::new(attr.span, "ref is not supported on <Index>"))
+                return Err(syn::Error::new(
+                    attr.span,
+                    "ref is not supported on <Index>",
+                ))
             }
-            _ => return Err(syn::Error::new(attr.span, "unsupported attribute on <Index>")),
+            _ => {
+                return Err(syn::Error::new(
+                    attr.span,
+                    "unsupported attribute on <Index>",
+                ))
+            }
         }
     }
-    let each =
-        each.ok_or_else(|| syn::Error::new(el.tag.span(), "missing `each` on <Index>"))?;
+    let each = each.ok_or_else(|| syn::Error::new(el.tag.span(), "missing `each` on <Index>"))?;
     if el.children.len() != 1 {
         return Err(syn::Error::new(
             el.tag.span(),

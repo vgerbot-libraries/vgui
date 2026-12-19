@@ -268,7 +268,11 @@ pub(crate) fn emit_as_length(len: &LengthVal, span: Span) -> syn::Result<TokenSt
     }
 }
 
-pub(crate) fn emit_as_definite(len: &LengthVal, prop: &str, span: Span) -> syn::Result<TokenStream2> {
+pub(crate) fn emit_as_definite(
+    len: &LengthVal,
+    prop: &str,
+    span: Span,
+) -> syn::Result<TokenStream2> {
     match &len.kind {
         LengthKind::Auto => Err(syn::Error::new(span, format!("{prop} cannot be auto"))),
         LengthKind::Interp(expr) => {
@@ -281,7 +285,11 @@ pub(crate) fn emit_as_definite(len: &LengthVal, prop: &str, span: Span) -> syn::
     }
 }
 
-pub(crate) fn emit_as_absolute(len: &LengthVal, prop: &str, span: Span) -> syn::Result<TokenStream2> {
+pub(crate) fn emit_as_absolute(
+    len: &LengthVal,
+    prop: &str,
+    span: Span,
+) -> syn::Result<TokenStream2> {
     match &len.kind {
         LengthKind::Auto => Err(syn::Error::new(span, format!("{prop} cannot be auto"))),
         LengthKind::Percent => Err(syn::Error::new(
@@ -342,7 +350,11 @@ pub(crate) fn clone_len(len: &LengthVal) -> LengthVal {
     }
 }
 
-pub(crate) fn parse_lengths(tokens: &[TokenTree], prop: &str, span: Span) -> syn::Result<Vec<LengthVal>> {
+pub(crate) fn parse_lengths(
+    tokens: &[TokenTree],
+    prop: &str,
+    span: Span,
+) -> syn::Result<Vec<LengthVal>> {
     if let Some(len) = parse_length(tokens) {
         return Ok(vec![len]);
     }
