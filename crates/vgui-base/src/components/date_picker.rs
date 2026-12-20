@@ -286,6 +286,7 @@ fn trigger_element(
     if vgui::__bind_ref(&trigger_ref) {
         trigger = trigger
             .track_focus(&trigger_ref.focus_handle())
+            .track_scroll(&trigger_ref.scroll_handle())
             .focusable()
             .tab_stop(!disabled);
     }
