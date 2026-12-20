@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use shortcuts::{
     CommandOptions, ContextOptions, KeyEventType, Keyboard, KeymapOptions, ShortcutEvent,
-    ShortcutKeyboardEvent,
+    ShortcutKeyboardEvent, ShortcutModifiers,
 };
 
 fn ev(
@@ -14,7 +14,18 @@ fn ev(
     alt: bool,
     meta: bool,
 ) -> ShortcutKeyboardEvent<'_> {
-    ShortcutKeyboardEvent::new(ty, key, "", shift, ctrl, alt, meta, false)
+    ShortcutKeyboardEvent::new(
+        ty,
+        key,
+        "",
+        ShortcutModifiers {
+            shift_key: shift,
+            ctrl_key: ctrl,
+            alt_key: alt,
+            meta_key: meta,
+        },
+        false,
+    )
 }
 
 fn make_keymap() -> KeymapOptions {

@@ -22,6 +22,7 @@ use crate::reactive::{get_or_create_slot, use_key_down, use_key_up};
 pub use shortcuts::{
     CommandOptions, ContextGuard, ContextOptions, Interceptor, KeyEventType, Keyboard,
     KeymapOptions, Shortcut, ShortcutContext, ShortcutEvent, ShortcutKeyboardEvent,
+    ShortcutModifiers,
 };
 
 /// Convert a vgui [`KeyboardEvent`] + known phase into the core event
@@ -31,10 +32,12 @@ fn to_event<'a>(e: &'a KeyboardEvent, ty: KeyEventType) -> ShortcutKeyboardEvent
         ty,
         &e.key,
         &e.code,
-        e.shift_key,
-        e.ctrl_key,
-        e.alt_key,
-        e.meta_key,
+        ShortcutModifiers {
+            shift_key: e.shift_key,
+            ctrl_key: e.ctrl_key,
+            alt_key: e.alt_key,
+            meta_key: e.meta_key,
+        },
         e.repeat,
     )
 }

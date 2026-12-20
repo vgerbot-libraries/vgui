@@ -23,7 +23,7 @@ mod shortcut;
 
 pub use context::{CommandOptions, ContextOptions, KeymapOptions, ShortcutContext};
 pub use error::ShortcutsError;
-pub use event::{KeyEventType, ShortcutKeyboardEvent};
+pub use event::{KeyEventType, ShortcutKeyboardEvent, ShortcutModifiers};
 pub use interceptor::{Interceptor, ShortcutEvent};
 pub use keyboard::{ContextGuard, FireMatch, InterceptorGuard, Keyboard};
 pub use macro_api::{alias, code_macro, key_macro, key_macro_ins, macro_from_str, macro_register};
@@ -38,7 +38,7 @@ pub use shortcut::Shortcut;
 
 pub mod prelude {
     pub use crate::context::{CommandOptions, ContextOptions, KeymapOptions, ShortcutContext};
-    pub use crate::event::{KeyEventType, ShortcutKeyboardEvent};
+    pub use crate::event::{KeyEventType, ShortcutKeyboardEvent, ShortcutModifiers};
     pub use crate::interceptor::{Interceptor, ShortcutEvent};
     pub use crate::keyboard::{ContextGuard, FireMatch, InterceptorGuard, Keyboard};
     pub use crate::matcher::{Matcher, ModifierKind};

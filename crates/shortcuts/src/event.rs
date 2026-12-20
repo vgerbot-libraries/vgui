@@ -13,6 +13,15 @@ pub enum KeyEventType {
     KeyUp,
 }
 
+/// State of the modifier keys for a keyboard event.
+#[derive(Clone, Copy, Default, Debug, Eq, PartialEq)]
+pub struct ShortcutModifiers {
+    pub shift_key: bool,
+    pub ctrl_key: bool,
+    pub alt_key: bool,
+    pub meta_key: bool,
+}
+
 /// Borrowed, zero-copy view of a keyboard event.
 ///
 /// Built by the host from its own event type. All matchers read this.
@@ -36,20 +45,17 @@ impl<'a> ShortcutKeyboardEvent<'a> {
         event_type: KeyEventType,
         key: &'a str,
         code: &'a str,
-        shift_key: bool,
-        ctrl_key: bool,
-        alt_key: bool,
-        meta_key: bool,
+        modifiers: ShortcutModifiers,
         repeat: bool,
     ) -> Self {
         Self {
             event_type,
             key,
             code,
-            shift_key,
-            ctrl_key,
-            alt_key,
-            meta_key,
+            shift_key: modifiers.shift_key,
+            ctrl_key: modifiers.ctrl_key,
+            alt_key: modifiers.alt_key,
+            meta_key: modifiers.meta_key,
             repeat,
         }
     }

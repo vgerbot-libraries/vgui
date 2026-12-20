@@ -1,6 +1,6 @@
 use shortcuts::{
     AndMatcher, CaseInsensitiveKeyMatcher, CaseSensitiveKeyMatcher, KeyEventType, MacroMatcher,
-    Matcher, ModifierKind, ModifierMatcher, OrMatcher, ShortcutKeyboardEvent,
+    Matcher, ModifierKind, ModifierMatcher, OrMatcher, ShortcutKeyboardEvent, ShortcutModifiers,
 };
 
 fn ev(key: &str, ctrl: bool, shift: bool, alt: bool, meta: bool) -> ShortcutKeyboardEvent<'_> {
@@ -8,10 +8,12 @@ fn ev(key: &str, ctrl: bool, shift: bool, alt: bool, meta: bool) -> ShortcutKeyb
         KeyEventType::KeyDown,
         key,
         "",
-        shift,
-        ctrl,
-        alt,
-        meta,
+        ShortcutModifiers {
+            shift_key: shift,
+            ctrl_key: ctrl,
+            alt_key: alt,
+            meta_key: meta,
+        },
         false,
     )
 }

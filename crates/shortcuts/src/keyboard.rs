@@ -32,6 +32,9 @@ struct FullContext {
     fallbacks: Vec<String>,
 }
 
+type CommandListener = Rc<dyn Fn(&ShortcutEvent<'_>) + 'static>;
+type PartialChangeListener = Box<dyn Fn(&[String]) + 'static>;
+
 /// An ad-hoc `on_shortcut_key_match` listener.
 struct AdhocListener {
     shortcut: Rc<Shortcut>,
@@ -85,9 +88,9 @@ pub struct Keyboard {
     registry: MacroRegistryImpl,
     partial_matches: RefCell<HashSet<String>>,
     paused: Cell<bool>,
-    command_listeners: RefCell<HashMap<String, Vec<Rc<dyn Fn(&ShortcutEvent<'_>) + 'static>>>>,
+    command_listeners: RefCell<HashMap<String, Vec<CommandListener>>>,
     adhoc_listeners: RefCell<Vec<AdhocListener>>,
-    partial_change_listeners: RefCell<Vec<Box<dyn Fn(&[String]) + 'static>>>,
+    partial_change_listeners: RefCell<Vec<PartialChangeListener>>,
 }
 
 impl Keyboard {
@@ -482,7 +485,7 @@ impl Keyboard {
     /// Reset all in-progress sequences and clear partial tracking.
     pub fn reset_all(&self) {
         let cmds = self.commands.borrow();
-        for (_, c) in cmds.iter() {
+        for c in cmds.values() {
             c.shortcut.reset();
         }
         self.partial_matches.borrow_mut().clear();
