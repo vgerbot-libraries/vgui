@@ -701,8 +701,9 @@ async function exerciseMenu(h: CanvasHarness): Promise<void> {
 async function exerciseMenuBar(h: CanvasHarness): Promise<void> {
   const size = await h.size();
   const col = centeredColumn(size, 380, 68);
-  await h.click(point(col.x + 26, col.top + 16), box(col.x, col.top, 380, 32));
-  await h.click(point(col.x + 70, col.top + 51), box(col.x, col.top + 32, 190, 70));
+  const menu = box(col.x, col.top, 190, 110);
+  await h.click(point(col.x + 26, col.top + 16), menu);
+  await h.click(point(col.x + 70, col.top + 51), menu);
 }
 
 async function exerciseNavStack(h: CanvasHarness): Promise<void> {

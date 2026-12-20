@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use gpui::{
     accesskit::Role, AnyElement, App, InteractiveElement, IntoElement, ParentElement,
-    StatefulInteractiveElement,
+    StatefulInteractiveElement, Styled,
 };
 use vgui::{create_store, next_auto_id, portal, Css, SetStore, Store, TimeoutHandle};
 
@@ -503,11 +503,10 @@ pub fn managed_toast_viewport(props: ManagedToastViewportProps) -> AnyElement {
         }
     }
 
-    let mut layer = gpui::div().child(polite);
-    if !region.persistent_polite {
-        // The default path keeps the empty status mount; this branch exists so
-        // a host can explicitly opt out when supplying its own LiveRegion.
-        layer = gpui::div();
+    let mut layer = gpui::div().absolute().top_0().left_0().right_0().bottom_0();
+    if region.persistent_polite {
+        // Keep the polite region mounted when its contents are empty.
+        layer = layer.child(polite);
     }
     layer = layer.child(assertive);
     portal(layer, 200)
