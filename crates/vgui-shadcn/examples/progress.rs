@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn progress() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (value, set_value) = create_signal(35.0_f64);
     let circle = ProgressCircle {
         value: value.get(),
@@ -40,7 +40,7 @@ fn progress() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full">
+        <div class="w-full h-full bg-[#282a36]">
             {progress()}
         </div>
     }

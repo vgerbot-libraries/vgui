@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn checkbox() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (accepted, set_accepted) = create_signal(false);
     let (mixed, set_mixed) = create_signal(true);
     let (mixed_checked, set_mixed_checked) = create_signal(false);
@@ -53,7 +53,7 @@ fn checkbox() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {checkbox()}
         </div>
     }

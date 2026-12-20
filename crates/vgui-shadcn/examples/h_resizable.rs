@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn horizontal_split() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let pane_style = || {
         css! {
             display: flex;
@@ -45,7 +45,7 @@ fn horizontal_split() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {horizontal_split()}
         </div>
     }

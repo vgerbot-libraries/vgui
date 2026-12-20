@@ -9,7 +9,7 @@ use vgui::for_each;
 use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 fn tag() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
 
     let (tags, set_tags) = create_signal(vec!["Alpha", "Beta", "Gamma"]);
     let rows: Vec<gpui::AnyElement> = tags
@@ -66,7 +66,7 @@ fn tag() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {tag()}
         </div>
     }

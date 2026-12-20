@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn click_button() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (clicks, set_clicks) = create_signal(0_u32);
 
     view! {
@@ -25,7 +25,7 @@ fn click_button() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {click_button()}
         </div>
     }

@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn button_group() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (selected, set_selected) = create_signal("None".to_string());
     let set_day = set_selected.clone();
     let set_week = set_selected.clone();
@@ -28,7 +28,7 @@ fn button_group() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {button_group()}
         </div>
     }

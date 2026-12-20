@@ -10,7 +10,7 @@ use vgui_shadcn::components::shimmer::shimmer as shimmer_view;
 use vgui_shadcn::prelude::*;
 
 fn shimmer() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
 
     view! {
         <div class="w-full max-w-md flex flex-col gap-4">
@@ -24,7 +24,7 @@ fn shimmer() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {shimmer()}
         </div>
     }

@@ -10,7 +10,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn form_field() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (name, set_name) = create_signal(String::new());
     let (submissions, set_submissions) = create_signal(0_u32);
     let current_name = name.get();
@@ -55,7 +55,7 @@ fn form_field() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {form_field()}
         </div>
     }

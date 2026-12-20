@@ -11,7 +11,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn menu_bar() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (status, set_status) = create_signal("No command yet");
     let items = vec![
         (
@@ -36,7 +36,7 @@ fn menu_bar() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {menu_bar()}
         </div>
     }

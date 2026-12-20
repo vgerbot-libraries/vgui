@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn switch() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (enabled, set_enabled) = create_signal(false);
 
     view! {
@@ -25,7 +25,7 @@ fn switch() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {switch()}
         </div>
     }

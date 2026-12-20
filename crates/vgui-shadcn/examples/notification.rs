@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn notification() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (toasts, set_toasts) = create_store(Vec::<Toast>::new());
 
     let add_toast = |id: u64, toast: Toast| {
@@ -69,7 +69,7 @@ fn notification() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full">
+        <div class="w-full h-full bg-[#282a36]">
             {notification()}
         </div>
     }

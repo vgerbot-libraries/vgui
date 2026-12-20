@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn group_box() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
 
     view! {
         <div style={css! { width: 340px; }}>
@@ -23,7 +23,7 @@ fn group_box() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {group_box()}
         </div>
     }

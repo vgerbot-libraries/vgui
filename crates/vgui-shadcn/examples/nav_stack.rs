@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn nav_stack() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let stack = NavStack::new("Root");
     let back = nav_back_button(stack.clone(), "Back");
     let reset_stack = stack.clone();
@@ -62,7 +62,7 @@ fn nav_stack() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {nav_stack()}
         </div>
     }

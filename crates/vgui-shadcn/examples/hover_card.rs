@@ -10,7 +10,7 @@ use vgui_shadcn::components::hover_card::hover_card as hover_card_view;
 use vgui_shadcn::prelude::*;
 
 fn hover_card() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let trigger = view! {
         <div class="px-4 py-2 border rounded cursor-pointer">
             {"Hover for details"}
@@ -37,7 +37,7 @@ fn hover_card() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full">
+        <div class="w-full h-full bg-[#282a36]">
             {hover_card()}
         </div>
     }

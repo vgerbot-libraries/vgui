@@ -10,7 +10,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn dropdown_button() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (status, set_status) = create_signal("No action yet".to_string());
     let item = |label: &'static str| -> MenuItemData {
         let set_status = set_status.clone();
@@ -33,7 +33,7 @@ fn dropdown_button() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {dropdown_button()}
         </div>
     }

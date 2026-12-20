@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn accordion() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (open, set_open) = create_signal(vec![0usize]);
     let items = vec![
         AccordionItem {
@@ -53,7 +53,7 @@ fn accordion() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {accordion()}
         </div>
     }

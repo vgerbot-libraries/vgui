@@ -10,7 +10,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn touch_selection() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (range, set_range) = create_signal((2_usize, 16_usize));
 
     view! {
@@ -29,7 +29,7 @@ fn touch_selection() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {touch_selection()}
         </div>
     }

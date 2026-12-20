@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn alert_dialog() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (open, set_open) = create_signal(false);
 
     let cancel = AlertDialogCancel {
@@ -74,7 +74,7 @@ fn alert_dialog() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full">
+        <div class="w-full h-full bg-[#282a36]">
             {alert_dialog()}
         </div>
     }

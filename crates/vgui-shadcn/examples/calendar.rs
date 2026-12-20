@@ -10,7 +10,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn calendar() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (date, set_date) = create_signal(Some((2026_i32, 1_u32, 12_u32)));
 
     view! {
@@ -25,7 +25,7 @@ fn calendar() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {calendar()}
         </div>
     }

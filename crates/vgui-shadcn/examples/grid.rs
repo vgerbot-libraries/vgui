@@ -21,7 +21,7 @@ fn panel(title: &str, body: &str) -> AnyElement {
 }
 
 fn grid() -> impl IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let mut layout = GridLayout::new(12);
     layout.areas = vec![
         GridArea::new("traffic", 0, 0).col_span(6).row_span(2),
@@ -48,7 +48,7 @@ fn grid() -> impl IntoElement {
 
 fn app() -> impl IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">{grid()}</div>
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">{grid()}</div>
     }
 }
 

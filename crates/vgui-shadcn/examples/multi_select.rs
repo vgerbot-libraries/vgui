@@ -11,7 +11,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn multi_select() -> impl IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (selected, set_selected) = create_signal(vec!["rust".to_string()]);
     let items = vec![
         SelectItem::new("Rust", "rust".to_string()),
@@ -40,7 +40,7 @@ fn multi_select() -> impl IntoElement {
 
 fn app() -> impl IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">{multi_select()}</div>
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">{multi_select()}</div>
     }
 }
 

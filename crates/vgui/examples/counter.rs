@@ -10,7 +10,7 @@ use vgui::prelude::*;
 fn app() -> impl gpui::IntoElement {
     let (count, set_count) = create_signal(0i32);
     view! {
-        <div class="w-full h-full flex flex-col gap-3 p-4 justify-center items-center text-white">
+        <div class="w-full h-full bg-[#282a36] flex flex-col gap-3 p-4 justify-center items-center text-white">
             <span>{format!("count = {}", count.get())}</span>
             <button
                 class="h-12 p-2 bg-[#0000ff] hover:bg-[#000088] text-white rounded"

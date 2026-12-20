@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn link() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (activations, set_activations) = create_signal(0u32);
     let activate = Link {
         href: None::<String>,
@@ -43,7 +43,7 @@ fn link() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {link()}
         </div>
     }

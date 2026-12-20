@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn kbd() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
 
     view! {
         <div class="flex flex-row items-center justify-center gap-2 text-sm">
@@ -23,7 +23,7 @@ fn kbd() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {kbd()}
         </div>
     }

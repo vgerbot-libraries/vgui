@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn command_palette() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (runs, set_runs) = create_signal(0_u32);
     let make_command = |title: &'static str, keyword: &'static str| {
         let set_runs = set_runs.clone();
@@ -33,7 +33,7 @@ fn command_palette() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {command_palette()}
         </div>
     }

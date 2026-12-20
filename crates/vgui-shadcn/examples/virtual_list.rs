@@ -11,7 +11,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn virtual_list() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
 
     let vertical = v_virtual_list(
         1000,
@@ -56,7 +56,7 @@ fn virtual_list() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {virtual_list()}
         </div>
     }

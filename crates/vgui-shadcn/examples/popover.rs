@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn popover() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (open, set_open) = create_signal(false);
     let anchor = NodeRef::new();
     let trigger = view! {
@@ -43,7 +43,7 @@ fn popover() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full">
+        <div class="w-full h-full bg-[#282a36]">
             {popover()}
         </div>
     }

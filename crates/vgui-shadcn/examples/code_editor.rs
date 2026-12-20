@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn code_editor() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let source = "// Edit this Rust source\nfn greet(name: &str) -> String {\n    format!(\"Hello, {name}!\")\n}\n";
     let state = code_editor_entity(source, Language::Rust);
     let editor = editable_code_editor(EditorProps::new(state).height(240.0));
@@ -23,7 +23,7 @@ fn code_editor() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {code_editor()}
         </div>
     }

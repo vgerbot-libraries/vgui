@@ -10,7 +10,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn language_select() -> gpui::AnyElement {
-    apply_theme(false);
+    apply_theme(true);
     let (language, set_language) = create_signal(Some("rust".to_string()));
 
     let props = ShadcnSelectProps::new(
@@ -33,7 +33,7 @@ fn language_select() -> gpui::AnyElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-start justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-start justify-center p-4">
             {language_select()}
         </div>
     }

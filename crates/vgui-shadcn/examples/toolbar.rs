@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn toolbar() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (actions, set_actions) = create_signal(0u32);
     let bold_setter = set_actions.clone();
     let italic_setter = set_actions.clone();
@@ -50,7 +50,7 @@ fn toolbar() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {toolbar()}
         </div>
     }

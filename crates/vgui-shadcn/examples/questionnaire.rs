@@ -10,7 +10,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn questionnaire() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (finished, set_finished) = create_signal("Not finished".to_string());
     let questions = vec![
         Question::new("Your name").accept_when(|value: &str| value.trim().len() >= 2),
@@ -31,7 +31,7 @@ fn questionnaire() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {questionnaire()}
         </div>
     }

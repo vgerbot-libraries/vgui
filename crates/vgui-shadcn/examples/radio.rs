@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn radio() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
     let (choice, set_choice) = create_signal(Some("stable".to_string()));
     let options = vec![
         RadioOption {
@@ -46,7 +46,7 @@ fn radio() -> impl gpui::IntoElement {
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {radio()}
         </div>
     }

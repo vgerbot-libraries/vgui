@@ -9,7 +9,7 @@ use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
 fn markdown() -> impl gpui::IntoElement {
-    apply_theme(false);
+    apply_theme(true);
 
     let source = "# Component guide\n\n\
 Markdown supports **bold**, *emphasis*, and `inline code` in paragraphs.\n\n\
@@ -30,7 +30,7 @@ Read the [API reference](https://example.com/api) for details.";
 
 fn app() -> impl gpui::IntoElement {
     view! {
-        <div class="w-full h-full flex items-center justify-center p-4">
+        <div class="w-full h-full bg-[#282a36] flex items-center justify-center p-4">
             {markdown()}
         </div>
     }
