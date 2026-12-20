@@ -15,7 +15,9 @@ npm run test:e2e  # Browser smoke tests; requires a build and Chromium
 
 Install the test browser once with `npx playwright install chromium`.
 
-`npm run build` compiles the counter and every component example for `wasm32-unknown-unknown`, then generates their browser bindings. Install the CLI version used by the workspace lockfile:
+`npm run dev` compiles examples with the incremental `wasm-dev` Cargo profile. `npm run build` uses the `release` profile. Both commands batch Cargo example builds and reuse generated bindings when the WASM input, profile, outputs, and `wasm-bindgen` version are unchanged. Set `VGUI_EXAMPLES` to a comma-separated list of Rust example names to build only those examples.
+
+The WASM build compiles the counter and every registered component example for `wasm32-unknown-unknown`, then generates their browser bindings. Install the CLI version used by the workspace lockfile:
 
 ```sh
 cargo install wasm-bindgen-cli --version 0.2.127 --locked
