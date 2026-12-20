@@ -112,8 +112,7 @@ impl SpeechRecognizer for PlatformRecognizer {
         let recognizer = match &config.locale {
             Some(locale) => {
                 let identifier = NSString::from_str(locale);
-                let locale =
-                    unsafe { NSLocale::initWithLocaleIdentifier(NSLocale::alloc(), &identifier) };
+                let locale = NSLocale::initWithLocaleIdentifier(NSLocale::alloc(), &identifier);
                 unsafe { SFSpeechRecognizer::initWithLocale(SFSpeechRecognizer::alloc(), &locale) }
                     .ok_or_else(|| {
                         RecognitionError::Unsupported(
@@ -280,11 +279,9 @@ impl Session {
 }
 
 fn has_usage_description() -> bool {
-    unsafe {
-        NSBundle::mainBundle()
-            .objectForInfoDictionaryKey(&NSString::from_str(USAGE_DESCRIPTION_KEY))
-            .is_some()
-    }
+    NSBundle::mainBundle()
+        .objectForInfoDictionaryKey(&NSString::from_str(USAGE_DESCRIPTION_KEY))
+        .is_some()
 }
 
 fn speech_status() -> SFSpeechRecognizerAuthorizationStatus {
