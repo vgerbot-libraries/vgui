@@ -2,9 +2,12 @@
 
 use gpui::{
     AnyElement, App, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Role,
-    StatefulInteractiveElement, Styled, Window,
+    StatefulInteractiveElement, Styled,
 };
 use vgui::{next_auto_id, Css};
+
+/// Called when an enabled step is selected.
+pub type StepSelectHandler = std::rc::Rc<dyn Fn(usize, &mut App)>;
 
 /// Visual and accessibility state of one step.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -149,14 +152,7 @@ pub struct StepsProps {
     pub state: StepperState,
     pub styles: StepsStyles,
     pub indicator: StepIndicatorRenderer,
-    pub on_select: Option<std::rc::Rc<dyn Fn(usize, &mut App)>>,
-}
-
-fn default_indicator(index: usize, item: &StepItem, current: bool) -> AnyElement {
-    let _ = (item, current);
-    gpui::div()
-        .child((index + 1).to_string())
-        .into_any_element()
+    pub on_select: Option<StepSelectHandler>,
 }
 
 /// Select an enabled step, returning false when the transition is not allowed.

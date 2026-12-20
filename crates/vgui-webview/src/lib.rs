@@ -9,9 +9,11 @@
 
 use std::{cell::RefCell, rc::Rc};
 
+#[cfg(all(feature = "native", not(target_family = "wasm")))]
+use gpui::HitboxBehavior;
 use gpui::{
-    AnyElement, App, Bounds, Element, ElementId, GlobalElementId, Hitbox, HitboxBehavior,
-    InspectorElementId, IntoElement, LayoutId, Pixels, Point, Size, Style, Task, Window,
+    App, Bounds, Element, ElementId, GlobalElementId, Hitbox, InspectorElementId, IntoElement,
+    LayoutId, Pixels, Size, Style, Task, Window,
 };
 
 mod model;
@@ -23,7 +25,7 @@ pub use model::{
     validate_url, LoadEvent, LoadStatus, NavigationHistory, WebViewError, WebViewMessage,
     WebViewTheme, MAX_MESSAGE_BYTES,
 };
-use runtime::{LoadCallback, MessageCallback, Shared};
+use runtime::Shared;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Document {
@@ -56,9 +58,9 @@ impl WebViewState {
         #[cfg(not(all(feature = "native", not(target_family = "wasm"))))]
         {
             let _ = document;
-            return Err(WebViewError::Unsupported(
+            Err(WebViewError::Unsupported(
                 "vgui-webview was built without the native feature",
-            ));
+            ))
         }
         #[cfg(all(feature = "native", not(target_family = "wasm")))]
         {
@@ -333,7 +335,7 @@ impl Element for WebViewElement {
         }
         #[cfg(all(feature = "native", not(target_family = "wasm")))]
         {
-            if self.shared_unsupported() || self.state.shared.detached.get() {
+            if self.state.shared.detached.get() {
                 return None;
             }
             if let Err(error) = self.state.ensure_attached(window, cx) {
@@ -345,9 +347,7 @@ impl Element for WebViewElement {
             self.state.shared.bounds.set(Some(bounds));
             self.state.shared.dirty.set(false);
             let native = self.state.native.borrow();
-            let Some(native) = native.as_ref() else {
-                return None;
-            };
+            let native = native.as_ref()?;
             if !self.state.shared.visible.get() || visible.is_empty() {
                 if let Err(error) = native.set_native_visible(false) {
                     self.report_error(error, window, cx);
@@ -398,18 +398,5 @@ impl WebViewElement {
         if let Some(callback) = self.state.shared.listeners.borrow().load.clone() {
             callback(Err(error), window, cx);
         }
-    }
-
-    #[cfg(all(feature = "native", not(target_family = "wasm")))]
-    fn shared_unsupported(&self) -> bool {
-        false
-    }
-}
-
-#[allow(dead_code)]
-fn point(x: f32, y: f32) -> Point<Pixels> {
-    Point {
-        x: gpui::px(x),
-        y: gpui::px(y),
     }
 }

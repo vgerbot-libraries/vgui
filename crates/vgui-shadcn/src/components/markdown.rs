@@ -398,7 +398,7 @@ pub(super) struct InlineRun {
 
 pub(super) fn inline_text(spans: &[Span]) -> (String, Vec<InlineRun>) {
     fn visit(spans: &[Span], style: &InlineStyle, text: &mut String, runs: &mut Vec<InlineRun>) {
-        let mut append =
+        let append =
             |value: &str, style: &InlineStyle, text: &mut String, runs: &mut Vec<InlineRun>| {
                 let start = text.len();
                 text.push_str(value);
@@ -498,12 +498,7 @@ fn render_text(spans: &[Span], style: TextStyle, handlers: &MarkdownHandlers) ->
     };
     let highlights = runs
         .iter()
-        .map(|run| {
-            (
-                run.range.clone(),
-                base.clone().highlight(highlight_for(&run.style)),
-            )
-        })
+        .map(|run| (run.range.clone(), base.highlight(highlight_for(&run.style))))
         .collect::<Vec<_>>();
     let styled = StyledText::new(text).with_highlights(highlights);
     if handlers.on_link_activate.is_none()

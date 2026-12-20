@@ -1,12 +1,11 @@
 use vgui::prelude::*;
-use vgui_base::components::switch::{switch as base_switch, SwitchProps, SwitchStyles};
+use vgui_base::components::switch::{
+    switch as base_switch, SwitchChangeHandler, SwitchProps, SwitchStyles,
+};
 use vgui_base::state_style::StateStyles;
 
 #[vgui_component]
-pub fn switch(
-    checked: bool,
-    on_change: Box<dyn Fn(bool, &mut gpui::App) + 'static>,
-) -> impl gpui::IntoElement {
+pub fn switch(checked: bool, on_change: SwitchChangeHandler) -> impl gpui::IntoElement {
     let track = StateStyles {
         base: css! {
             width: 40px;

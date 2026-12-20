@@ -1,7 +1,9 @@
 use std::rc::Rc;
 
 use vgui::prelude::*;
-use vgui_base::components::picker::{picker as base_picker, PickerProps, PickerStyles};
+use vgui_base::components::picker::{
+    picker as base_picker, PickerProps, PickerSelectHandler, PickerStyles,
+};
 use vgui_base::state_style::StateStyles;
 
 /// Desktop/WASM adapter for the mobile picker: a vertical list of options.
@@ -9,7 +11,7 @@ use vgui_base::state_style::StateStyles;
 pub fn picker(
     options: Vec<String>,
     selected: usize,
-    on_select: Box<dyn Fn(usize, &mut gpui::App) + 'static>,
+    on_select: PickerSelectHandler,
 ) -> impl gpui::IntoElement {
     base_picker(PickerProps {
         options,

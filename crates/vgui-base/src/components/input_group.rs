@@ -4,11 +4,11 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, InteractiveElement, IntoElement, MouseButton, ParentElement, SharedString,
-    StatefulInteractiveElement, Styled, Window,
+    StatefulInteractiveElement, Styled,
 };
 use vgui::{input_cb, next_auto_id, Css};
 
-use super::input::{TextFieldProps, TextFieldStyles, TextInputHandler};
+use super::input::{TextFieldStyles, TextInputHandler};
 
 /// Content placed at either edge of an input group.
 pub enum InputAddon {

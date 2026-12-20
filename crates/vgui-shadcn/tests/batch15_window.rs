@@ -16,7 +16,7 @@ fn draw(cx: &mut VisualTestContext) {
 fn icon_grid_draws_real_svgs() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_v, mut cx) = app.add_window_view(|window, cx| {
+    let (_v, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             // A spread of genuine bundled icons, drawn as a wrapped row.
             let names = [
@@ -39,18 +39,18 @@ fn icon_grid_draws_real_svgs() {
             row.into_any_element()
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }
 
 #[test]
 fn unknown_name_is_safe_placeholder() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_v, mut cx) = app.add_window_view(|window, cx| {
+    let (_v, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             gpui::div().child(icon("no-such-icon")).into_any_element()
         })
     });
-    draw(&mut cx);
+    draw(cx);
     assert!(!has_icon("no-such-icon"));
 }

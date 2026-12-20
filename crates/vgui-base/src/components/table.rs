@@ -456,6 +456,7 @@ impl TableController {
     }
 
     /// Apply a row click. `additive` is Ctrl/Cmd; `range` is Shift.
+    #[allow(clippy::too_many_arguments)]
     pub fn click_row(
         &self,
         row: usize,
@@ -590,13 +591,14 @@ impl TableController {
         let to = self.store.with(|state| {
             let position = state.order.iter().position(|id| *id == column)?;
             let next = position as isize + direction;
-            Some(state.order.get(next as usize).copied()?).filter(|_| next >= 0)
+            (next >= 0).then_some(state.order.get(next as usize).copied()?)
         });
         if let Some(to) = to {
             self.move_column(column, to, columns, groups, cx);
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn click_cell(
         &self,
         position: TableCellPosition,
@@ -928,8 +930,10 @@ mod tests {
     #[test]
     fn copy_is_tab_separated_and_column_ordered() {
         let rows = vec![vec!["a".into(), "b".into()]];
-        let mut state = TableState::default();
-        state.order = vec![1, 0];
+        let state = TableState {
+            order: vec![1, 0],
+            ..TableState::default()
+        };
         assert_eq!(copy_text(&rows, &columns()[..2], &state), "b\ta");
     }
 }

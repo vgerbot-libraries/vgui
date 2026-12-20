@@ -1,13 +1,13 @@
 use vgui::prelude::*;
 use vgui_base::components::input::{
-    text_field as base_text_field, TextFieldProps, TextFieldStyles,
+    text_field as base_text_field, TextFieldProps, TextFieldStyles, TextInputHandler,
 };
 
 #[vgui_component]
 pub fn text_field(
     value: String,
     placeholder: String,
-    on_input: Box<dyn Fn(String, &mut gpui::App) + 'static>,
+    on_input: TextInputHandler,
     class: Option<String>,
 ) -> impl gpui::IntoElement {
     base_text_field(TextFieldProps {

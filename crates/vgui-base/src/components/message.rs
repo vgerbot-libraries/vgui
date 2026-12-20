@@ -652,7 +652,7 @@ mod tests {
 
     #[test]
     fn append_prepend_splice_and_validation_update_count() {
-        let mut app = TestAppContext::single();
+        let app = TestAppContext::single();
         let entity = app.update(|cx| cx.new(|cx| MessageScrollerState::new(2, cx)));
 
         app.update(|cx| {
@@ -664,7 +664,9 @@ mod tests {
                 assert_eq!(state.item_count(), 7);
                 assert!(state.splice(1..3, 1, cx));
                 assert_eq!(state.item_count(), 6);
-                assert!(!state.splice(4..2, 1, cx));
+                #[allow(clippy::reversed_empty_ranges)]
+                let reversed = 4..2;
+                assert!(!state.splice(reversed, 1, cx));
                 assert!(!state.splice(100..101, 1, cx));
                 assert_eq!(state.item_count(), 6);
                 assert!(state.remeasure_items(0..6, cx));
@@ -678,7 +680,7 @@ mod tests {
 
     #[test]
     fn append_follows_tail_only_while_following() {
-        let mut app = TestAppContext::single();
+        let app = TestAppContext::single();
         let entity = app.update(|cx| cx.new(|cx| MessageScrollerState::new(3, cx)));
 
         app.update(|cx| {
@@ -711,7 +713,7 @@ mod tests {
 
     #[test]
     fn splice_before_anchor_adjusts_for_removed_and_inserted_rows() {
-        let mut app = TestAppContext::single();
+        let app = TestAppContext::single();
         let entity = app.update(|cx| cx.new(|cx| MessageScrollerState::new(8, cx)));
 
         app.update(|cx| {
@@ -738,7 +740,7 @@ mod tests {
 
     #[test]
     fn prepend_restores_logical_anchor_and_streaming_splice_remeasures() {
-        let mut app = TestAppContext::single();
+        let app = TestAppContext::single();
         let entity = app.update(|cx| cx.new(|cx| MessageScrollerState::new(8, cx)));
 
         app.update(|cx| {

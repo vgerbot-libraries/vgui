@@ -443,6 +443,12 @@ pub struct MenuController {
     return_focus: Rc<std::cell::RefCell<Option<FocusHandle>>>,
 }
 
+impl Default for MenuController {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl MenuController {
     /// Must be created in a vgui render scope.
     pub fn new() -> Self {
@@ -871,7 +877,6 @@ fn handle_menu_key(
 
 #[allow(clippy::too_many_arguments)]
 fn render_level(
-    root_id: u64,
     items: &Rc<Vec<MenuItem>>,
     level_items: &[MenuItem],
     level_path: &[usize],
@@ -1012,7 +1017,6 @@ fn render_level(
             if let MenuItem::Submenu(submenu) = item {
                 let child_path = path.clone();
                 let child = render_level(
-                    root_id,
                     items,
                     &submenu.items,
                     &child_path,
@@ -1077,7 +1081,6 @@ fn menu_panel(
     panel = (styles.panel)().apply(panel);
     panel
         .child(render_level(
-            root_id,
             &items,
             &items,
             &[],
@@ -1298,7 +1301,7 @@ mod tests {
             MenuItem::action("New").shortcut("Ctrl+N"),
             MenuItem::separator(),
             MenuItem::check("Checked", true),
-            MenuItem::submenu("More", [MenuItem::action("Child")]).into(),
+            MenuItem::submenu("More", [MenuItem::action("Child")]),
         ];
         let converted = legacy.into_menu_items();
         assert_eq!(converted.len(), 1);
@@ -1310,7 +1313,7 @@ mod tests {
     fn keyboard_rows_skip_separators_and_disabled_items() {
         let items = vec![
             MenuItem::action("First"),
-            MenuItem::action("Disabled").disabled_state(true).into(),
+            MenuItem::action("Disabled").disabled_state(true),
             MenuItem::separator(),
             MenuItem::action("Last"),
         ];
@@ -1323,7 +1326,7 @@ mod tests {
 
     #[test]
     fn path_lookup_finds_nested_items() {
-        let items = vec![MenuItem::submenu("Parent", vec![MenuItem::action("Child")]).into()];
+        let items = vec![MenuItem::submenu("Parent", vec![MenuItem::action("Child")])];
         assert_eq!(
             find_item(&items, &[0]).and_then(MenuItem::label),
             Some("Parent")

@@ -171,6 +171,12 @@ pub struct ChartState {
     detached: Rc<Cell<(Option<ChartSelection>, Option<ChartSelection>)>>,
 }
 
+impl Default for ChartState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ChartState {
     /// Create state in the current Vgui render scope.
     pub fn new() -> Self {
@@ -461,8 +467,11 @@ pub enum SankeyError {
 
 impl SankeyError {
     /// Descriptive aliases for callers distinguishing bad flow values.
+    #[allow(non_upper_case_globals)]
     pub const NegativeValue: Self = Self::InvalidValue;
+    #[allow(non_upper_case_globals)]
     pub const NonFiniteValue: Self = Self::InvalidValue;
+    #[allow(non_upper_case_globals)]
     pub const Cycle: Self = Self::CircularLink;
 }
 
@@ -731,7 +740,7 @@ pub fn candle_domain(candles: &[Candle]) -> (f64, f64) {
     if !min.is_finite() || !max.is_finite() {
         return (0.0, 1.0);
     }
-    if max - min < f64::EPSILON {
+    if (max - min).abs() < f64::EPSILON {
         max = min + 1.0;
     }
     (min, max)

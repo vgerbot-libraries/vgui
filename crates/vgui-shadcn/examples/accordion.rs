@@ -8,6 +8,8 @@ use gpui_platform::single_threaded_web;
 use vgui::prelude::*;
 use vgui_shadcn::prelude::*;
 
+// The view macro requires explicit `value` braces for component properties.
+#[allow(clippy::redundant_field_names)]
 fn accordion() -> impl gpui::IntoElement {
     apply_theme(true);
     let (open, set_open) = create_signal(vec![0usize]);

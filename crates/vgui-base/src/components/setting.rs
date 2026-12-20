@@ -582,7 +582,7 @@ impl SettingSection {
             return true;
         }
         let in_text = |text: &str| text.to_lowercase().contains(&query);
-        if self.title.as_deref().is_some_and(&in_text)
+        if self.title.as_deref().is_some_and(in_text)
             || self.description.as_deref().is_some_and(in_text)
         {
             return true;
@@ -601,22 +601,16 @@ impl SettingSection {
     }
 }
 
+/// Called when panel settings are saved or reset.
+pub type SettingActionHandler = Rc<dyn Fn(&Settings, &mut App)>;
+
 /// Save/reset actions for a panel.
+#[derive(Default)]
 pub struct SettingPanelActions {
-    pub on_save: Option<Rc<dyn Fn(&Settings, &mut App)>>,
-    pub on_reset: Option<Rc<dyn Fn(&Settings, &mut App)>>,
+    pub on_save: Option<SettingActionHandler>,
+    pub on_reset: Option<SettingActionHandler>,
     /// Snapshot restored by Reset. Defaults to the panel's initial values.
     pub reset_values: Option<Settings>,
-}
-
-impl Default for SettingPanelActions {
-    fn default() -> Self {
-        Self {
-            on_save: None,
-            on_reset: None,
-            reset_values: None,
-        }
-    }
 }
 
 /// A titled settings panel configuration.

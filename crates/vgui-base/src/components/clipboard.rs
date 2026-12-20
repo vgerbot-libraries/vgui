@@ -56,7 +56,7 @@ pub fn clipboard(props: ClipboardProps) -> AnyElement {
             let set_copied = set_copied.clone();
             let next = set_timeout(
                 move |cx| {
-                    let _ = set_copied.set(cx, false);
+                    set_copied.set(cx, false);
                 },
                 Duration::from_secs(2),
             );

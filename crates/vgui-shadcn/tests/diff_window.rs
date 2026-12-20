@@ -3,13 +3,8 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use gpui::{
-    point, px, AppContext, Context, Entity, IntoElement, Modifiers, MouseButton, MouseDownEvent,
-    MouseUpEvent, Render, TestAppContext, VisualTestContext, Window,
-};
+use gpui::{point, px, AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use vgui_shadcn::prelude::*;
-
-struct Root;
 
 fn draw(cx: &mut VisualTestContext) {
     cx.update(|window, cx| {

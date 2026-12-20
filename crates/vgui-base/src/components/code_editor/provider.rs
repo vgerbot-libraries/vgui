@@ -1,5 +1,4 @@
 use std::ops::Range;
-use std::rc::Rc;
 
 use gpui::Task;
 
@@ -129,14 +128,3 @@ pub trait FoldingRangeProvider: 'static {
 pub trait DocumentFormattingProvider: 'static {
     fn format(&self, buffer: TextBuffer) -> Task<Vec<TextEdit>>;
 }
-
-pub(crate) type HoverProviderSlot = Rc<dyn HoverProvider>;
-pub(crate) type CodeActionProviderSlot = Rc<dyn CodeActionProvider>;
-pub(crate) type DefinitionProviderSlot = Rc<dyn DefinitionProvider>;
-pub(crate) type InlayHintProviderSlot = Rc<dyn InlayHintProvider>;
-pub(crate) type SemanticTokenProviderSlot = Rc<dyn SemanticTokenProvider>;
-pub(crate) type DocumentColorProviderSlot = Rc<dyn DocumentColorProvider>;
-pub(crate) type CompletionProviderSlot = Rc<dyn CompletionProvider>;
-pub(crate) type DiagnosticProviderSlot = Rc<dyn DiagnosticProvider>;
-pub(crate) type FoldingRangeProviderSlot = Rc<dyn FoldingRangeProvider>;
-pub(crate) type FormattingProviderSlot = Rc<dyn DocumentFormattingProvider>;

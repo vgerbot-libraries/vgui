@@ -16,6 +16,9 @@ use vgui::{
 
 use super::button::ButtonClickHandler;
 
+/// Called when a navigation selection is activated.
+pub type NavigationActivateHandler = Rc<dyn Fn(&mut App)>;
+
 /// Props for a tab column.
 pub struct TabsProps {
     pub children: Vec<AnyElement>,
@@ -54,7 +57,7 @@ struct TabEntry {
     active: bool,
     disabled: bool,
     focus: Option<FocusHandle>,
-    activate: Option<Rc<dyn Fn(&mut App) + 'static>>,
+    activate: Option<NavigationActivateHandler>,
     controls: Rc<RefCell<Option<gpui::accesskit::NodeId>>>,
 }
 
@@ -499,7 +502,7 @@ enum ParticipantKind {
         active: bool,
         disabled: bool,
         focus: Option<FocusHandle>,
-        activate: Option<Rc<dyn Fn(&mut App)>>,
+        activate: Option<NavigationActivateHandler>,
         controls: Rc<RefCell<Option<gpui::accesskit::NodeId>>>,
         key_context: Rc<RefCell<Option<TabsRegistry>>>,
     },
@@ -801,6 +804,7 @@ pub fn sidebar_item_with_options(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn selection_button(
     role: Role,
     selected: bool,

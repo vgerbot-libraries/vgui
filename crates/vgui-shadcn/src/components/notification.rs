@@ -14,6 +14,9 @@ pub use vgui_base::components::toast::{
     ToastAction, ToastLiveRegion, ToastOptions, ToastPosition, ToastTone,
 };
 
+/// Called with the id of a dismissed notification.
+pub type NotificationDismissHandler = Box<dyn Fn(u64, &mut gpui::App) + 'static>;
+
 /// Visual severity of a [`Toast`].
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum ToastVariant {
@@ -156,7 +159,7 @@ fn toast_styles() -> vgui_base::components::toast::ToastStyles {
 #[vgui_component]
 pub fn toast_viewport(
     toasts: Vec<Toast>,
-    on_dismiss: Box<dyn Fn(u64, &mut gpui::App) + 'static>,
+    on_dismiss: NotificationDismissHandler,
 ) -> impl gpui::IntoElement {
     base_toast_viewport(vgui_base::components::toast::ToastViewportProps {
         toasts: toasts

@@ -13,19 +13,20 @@ use std::rc::Rc;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     canvas, div, hsla, px, AnyElement, App, AppContext, Context, ElementInputHandler, Entity,
-    Focusable, FontStyle, HighlightStyle, InteractiveElement, IntoElement, KeyDownEvent,
-    MouseButton, MouseDownEvent, ParentElement, Render, StatefulInteractiveElement, Styled,
-    StyledText, UnderlineStyle, Window,
+    FontStyle, HighlightStyle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, ParentElement, Render, StatefulInteractiveElement, Styled, StyledText,
+    UnderlineStyle, Window,
 };
 use vgui::__var_color;
 pub use vgui_base::components::code_editor::{
     editor_entity, find_matches, tokenize, BufferPosition, CodeAction, CodeActionProvider,
     CodeActionState, Completion, CompletionProvider, CompletionState, DefinitionLocation,
-    DefinitionProvider, Diagnostic, DiagnosticProvider, DiagnosticSeverity, DocumentColor,
-    DocumentColorProvider, DocumentFormattingProvider, EditorPosition, EditorRange, EditorSnapshot,
-    EditorState, FoldRange, FoldingRangeProvider, HoverInfo, HoverProvider, HoverState, InlayHint,
-    InlayHintProvider, Language, SearchFocus, SearchOptions, SearchState, Selection, SemanticToken,
-    SemanticTokenProvider, TextBuffer, TextEdit, Token, TokenKind,
+    DefinitionOpenHandler, DefinitionProvider, Diagnostic, DiagnosticProvider, DiagnosticSeverity,
+    DocumentColor, DocumentColorProvider, DocumentFormattingProvider, EditorChangeHandler,
+    EditorPosition, EditorRange, EditorSnapshot, EditorState, FoldRange, FoldingRangeProvider,
+    HoverInfo, HoverProvider, HoverState, InlayHint, InlayHintProvider, Language, SearchFocus,
+    SearchOptions, SearchState, Selection, SemanticToken, SemanticTokenProvider, TextBuffer,
+    TextEdit, Token, TokenKind,
 };
 
 fn highlight(kind: TokenKind) -> HighlightStyle {
@@ -62,7 +63,6 @@ fn colors() -> EditorColors {
         bg: __var_color("--muted", Some(hsla(0., 0., 0.97, 1.))),
         fg: __var_color("--foreground", Some(hsla(0., 0., 0.12, 1.))),
         gutter: __var_color("--muted-foreground", Some(hsla(0., 0., 0.5, 1.))),
-        accent: __var_color("--primary", Some(hsla(0.62, 0.7, 0.5, 1.))),
     }
 }
 
@@ -71,7 +71,6 @@ struct EditorColors {
     bg: gpui::Hsla,
     fg: gpui::Hsla,
     gutter: gpui::Hsla,
-    accent: gpui::Hsla,
 }
 
 /// Render source as a read-only, highlighted code view.
@@ -134,8 +133,8 @@ pub struct EditorProps {
     pub font_size: f32,
     pub show_line_numbers: bool,
     pub show_fold_controls: bool,
-    pub on_change: Option<Rc<dyn Fn(&str, &mut App)>>,
-    pub on_open_definition: Option<Rc<dyn Fn(&DefinitionLocation, &mut App)>>,
+    pub on_change: Option<EditorChangeHandler>,
+    pub on_open_definition: Option<DefinitionOpenHandler>,
 }
 
 impl EditorProps {
@@ -280,7 +279,6 @@ impl Render for EditorSurface {
         let focus = snapshot.focus_handle.clone();
         let scroll = snapshot.scroll_handle.clone();
         let line_height = self.line_height;
-        let gutter_width = if self.show_line_numbers { 52. } else { 12. };
         let show_folds = self.show_fold_controls;
         let show_line_numbers = self.show_line_numbers;
         let entity = state.clone();
@@ -289,7 +287,7 @@ impl Render for EditorSurface {
         let rendered_lines = snapshot.rendered_lines.clone();
         let paint_diagnostics = diagnostics.clone();
 
-        let mut list = gpui::uniform_list(
+        let list = gpui::uniform_list(
             ("editor-lines", state.entity_id()),
             visible_lines.len(),
             move |range, _window, _cx| {
@@ -447,7 +445,7 @@ impl Render for EditorSurface {
                             .collect::<Vec<_>>();
 
                         let gutter = if show_line_numbers {
-                            let fold = fold_ends.get(&line).is_some();
+                            let fold = fold_ends.contains_key(&line);
                             let folded = folded.contains(&line);
                             Some(
                                 div()
@@ -676,7 +674,7 @@ fn diagnostic_color(severity: DiagnosticSeverity) -> gpui::Hsla {
 fn search_panel(
     state: &Entity<EditorState>,
     search: &SearchState,
-    search_focus: SearchFocus,
+    _search_focus: SearchFocus,
     colors: &EditorColors,
 ) -> AnyElement {
     let query = search.query.clone();
@@ -962,10 +960,8 @@ fn handle_key(
                     state.replace_selections(&format!("\n{indent}"), false, cx);
                 }
                 "tab" => {
-                    if !state.readonly {
-                        if !mods.shift {
-                            state.replace_selections("    ", false, cx);
-                        }
+                    if !state.readonly && !mods.shift {
+                        state.replace_selections("    ", false, cx);
                     }
                 }
                 "space" if !command => state.insert(" ", cx),

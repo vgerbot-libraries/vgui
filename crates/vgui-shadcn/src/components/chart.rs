@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use gpui::{
     hsla, px, App, Hsla, InteractiveElement, IntoElement, MouseExitEvent, MouseMoveEvent,
-    ParentElement, StatefulInteractiveElement, Styled, Window,
+    ParentElement, StatefulInteractiveElement, Styled,
 };
 use vgui::{canvas_element, color, next_auto_id, Context2D, NodeRef};
 
@@ -144,7 +144,7 @@ fn draw_categories(
 
 fn draw_legend(
     ctx: &mut Context2D,
-    width: f32,
+    _width: f32,
     height: f32,
     legend: &LegendLayout,
     series: &[ChartSeries],

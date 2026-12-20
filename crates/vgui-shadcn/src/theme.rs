@@ -1,5 +1,4 @@
 use std::rc::Rc;
-use std::sync::LazyLock;
 
 use vgui::prelude::*;
 use vgui::theme::{ThemeDefinition, ThemeMode, ThemePreset, ThemeRegistry, ThemeSet};
@@ -128,7 +127,6 @@ fn community_definitions() -> Vec<Rc<ThemeDefinition>> {
     result
 }
 
-/// Built-in presets and all compiled community definitions.
 thread_local! {
     static PRESETS: Vec<Rc<ThemeDefinition>> = {
         let mut presets = vec![Rc::new(light_definition()), Rc::new(dark_definition())];

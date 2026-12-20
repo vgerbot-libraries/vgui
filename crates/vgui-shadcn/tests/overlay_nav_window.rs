@@ -6,8 +6,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gpui::{
-    point, px, App, InteractiveElement, IntoElement, KeyDownEvent, Keystroke, Modifiers,
-    MouseButton, MouseDownEvent, MouseUpEvent, ParentElement, StatefulInteractiveElement, Styled,
+    point, px, InteractiveElement, IntoElement, KeyDownEvent, Keystroke, Modifiers, MouseButton,
+    MouseDownEvent, MouseUpEvent, ParentElement, StatefulInteractiveElement, Styled,
     TestAppContext, VisualTestContext,
 };
 use vgui::{create_signal, view, NodeRef};
@@ -60,7 +60,7 @@ fn tabs_arrow_key_activates_enabled_panel_and_skips_disabled() {
     apply_theme(false);
     let selected = Rc::new(RefCell::new("one".to_string()));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let selected = selected.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), {
@@ -104,16 +104,16 @@ fn tabs_arrow_key_activates_enabled_panel_and_skips_disabled() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click(&mut cx, 24., 24.);
-    key(&mut cx, "right");
+    click(cx, 24., 24.);
+    key(cx, "right");
     assert_eq!(*selected.borrow(), "three");
-    key(&mut cx, "right");
+    key(cx, "right");
     assert_eq!(*selected.borrow(), "one");
-    key(&mut cx, "end");
+    key(cx, "end");
     assert_eq!(*selected.borrow(), "three");
-    key(&mut cx, "home");
+    key(cx, "home");
     assert_eq!(*selected.borrow(), "one");
 }
 
@@ -122,7 +122,7 @@ fn popover_outside_press_closes_and_trigger_stays_mounted() {
     apply_theme(false);
     let closes = Rc::new(Cell::new(0));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let closes = closes.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), {
@@ -157,8 +157,8 @@ fn popover_outside_press_closes_and_trigger_stays_mounted() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    mouse_down(&mut cx, 300., 200.);
+    mouse_down(cx, 300., 200.);
     assert_eq!(closes.get(), 1, "outside press invokes on_close");
 }

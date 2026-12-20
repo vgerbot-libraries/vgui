@@ -356,35 +356,25 @@ pub fn __tw_margin_end(style: &mut StyleRefinement, direction: Direction, value:
 pub trait LogicalDirectionExt: gpui::Styled + Sized {
     /// Set padding on the logical start edge for an explicit direction.
     fn ps_dir(mut self, direction: Direction, value: impl Into<DefiniteLength>) -> Self {
-        set_logical_padding_for(
-            &mut self.style(),
-            direction,
-            LogicalEdge::Start,
-            value.into(),
-        );
+        set_logical_padding_for(self.style(), direction, LogicalEdge::Start, value.into());
         self
     }
 
     /// Set padding on the logical end edge for an explicit direction.
     fn pe_dir(mut self, direction: Direction, value: impl Into<DefiniteLength>) -> Self {
-        set_logical_padding_for(&mut self.style(), direction, LogicalEdge::End, value.into());
+        set_logical_padding_for(self.style(), direction, LogicalEdge::End, value.into());
         self
     }
 
     /// Set margin on the logical start edge for an explicit direction.
     fn ms_dir(mut self, direction: Direction, value: impl Into<Length>) -> Self {
-        set_logical_margin_for(
-            &mut self.style(),
-            direction,
-            LogicalEdge::Start,
-            value.into(),
-        );
+        set_logical_margin_for(self.style(), direction, LogicalEdge::Start, value.into());
         self
     }
 
     /// Set margin on the logical end edge for an explicit direction.
     fn me_dir(mut self, direction: Direction, value: impl Into<Length>) -> Self {
-        set_logical_margin_for(&mut self.style(), direction, LogicalEdge::End, value.into());
+        set_logical_margin_for(self.style(), direction, LogicalEdge::End, value.into());
         self
     }
 

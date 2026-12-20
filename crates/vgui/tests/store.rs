@@ -31,6 +31,7 @@ struct Harness {
 }
 
 #[test]
+#[allow(clippy::arc_with_non_send_sync)]
 fn store_select_filters_unchanged_slices() {
     // This test can't use the helper above easily because we need
     // interleaved snapshots between steps. Inline the logic instead.
@@ -192,6 +193,7 @@ fn store_select_filters_unchanged_slices() {
 }
 
 #[test]
+#[allow(clippy::arc_with_non_send_sync)]
 fn store_get_and_with_read_state() {
     let gpui_app = application();
 

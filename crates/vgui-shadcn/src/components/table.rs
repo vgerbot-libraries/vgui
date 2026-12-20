@@ -1,12 +1,12 @@
 //! Sortable, selectable and optionally virtualized data table.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{
-    point, px, AnyElement, App, Bounds, ClickEvent, InteractiveElement, IntoElement, KeyDownEvent,
+    px, AnyElement, App, Bounds, ClickEvent, InteractiveElement, IntoElement, KeyDownEvent,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Role,
-    SharedString, StatefulInteractiveElement, Styled, Window,
+    StatefulInteractiveElement, Styled, Window,
 };
 use vgui::{next_auto_id, write_text, NodeRef, Store, VirtualListController};
 use vgui_base::components::table::copy_text;
@@ -14,8 +14,8 @@ use vgui_base::components::virtual_list::{virtual_list_with_controller, VirtualL
 
 pub use vgui_base::components::table::{
     ordered_indices_for, DataTable, TableCellInfo, TableCellPosition, TableCellRenderer,
-    TableColumn, TableColumnGroup, TableComparator, TableController, TableRow, TableSelectionMode,
-    TableState,
+    TableColumn, TableColumnGroup, TableComparator, TableController, TableCopyHandler, TableRow,
+    TableRowActivateHandler, TableSelectionMode, TableState,
 };
 
 /// Render the simple string table and return its persistent state store.
@@ -51,12 +51,10 @@ pub fn table_with_controller<R: TableRow>(
         columns: columns.clone(),
         groups: groups.clone(),
         selection_mode: data.selection_mode,
-        row_height,
         page_rows: (data.viewport_height.unwrap_or(row_height * 10.0) / row_height).max(1.0)
             as usize,
         resize: Rc::new(RefCell::new(None)),
         drag: Rc::new(RefCell::new(None)),
-        horizontal_scroll: NodeRef::new(),
     });
 
     let header = render_header(
@@ -149,11 +147,9 @@ struct TableInteraction {
     columns: Vec<TableColumn>,
     groups: Vec<TableColumnGroup>,
     selection_mode: TableSelectionMode,
-    row_height: f32,
     page_rows: usize,
     resize: Rc<RefCell<Option<ResizeGesture>>>,
     drag: Rc<RefCell<Option<DragGesture>>>,
-    horizontal_scroll: NodeRef,
 }
 
 impl TableInteraction {
@@ -196,6 +192,7 @@ fn header_cell_style() -> vgui::Css {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_cell<R: TableRow>(
     data: &DataTable<R>,
     row: &R,
@@ -411,7 +408,7 @@ fn column_at(
 
 fn render_full_body<R: TableRow>(
     data: &Rc<DataTable<R>>,
-    state: &TableState,
+    _state: &TableState,
     order: &[usize],
     interaction: &Rc<TableInteraction>,
 ) -> AnyElement {
@@ -421,7 +418,6 @@ fn render_full_body<R: TableRow>(
         // lazy RenderOnce wrapper below to access the live GPUI context.
         body = body.child(LazyRow {
             data: data.clone(),
-            state: state.clone(),
             interaction: interaction.clone(),
             row_idx: *row_idx,
         });
@@ -431,7 +427,6 @@ fn render_full_body<R: TableRow>(
 
 struct LazyRow<R: TableRow> {
     data: Rc<DataTable<R>>,
-    state: TableState,
     interaction: Rc<TableInteraction>,
     row_idx: usize,
 }
@@ -468,8 +463,8 @@ impl<R: TableRow> gpui::Element for LazyRowElement<R> {
 
     fn request_layout(
         &mut self,
-        id: Option<&gpui::GlobalElementId>,
-        inspector_id: Option<&gpui::InspectorElementId>,
+        _id: Option<&gpui::GlobalElementId>,
+        _inspector_id: Option<&gpui::InspectorElementId>,
         window: &mut Window,
         cx: &mut App,
     ) -> (gpui::LayoutId, Self::RequestLayoutState) {
@@ -488,9 +483,9 @@ impl<R: TableRow> gpui::Element for LazyRowElement<R> {
 
     fn prepaint(
         &mut self,
-        id: Option<&gpui::GlobalElementId>,
-        inspector_id: Option<&gpui::InspectorElementId>,
-        bounds: Bounds<Pixels>,
+        _id: Option<&gpui::GlobalElementId>,
+        _inspector_id: Option<&gpui::InspectorElementId>,
+        _bounds: Bounds<Pixels>,
         request: &mut Self::RequestLayoutState,
         window: &mut Window,
         cx: &mut App,
@@ -500,9 +495,9 @@ impl<R: TableRow> gpui::Element for LazyRowElement<R> {
 
     fn paint(
         &mut self,
-        id: Option<&gpui::GlobalElementId>,
-        inspector_id: Option<&gpui::InspectorElementId>,
-        bounds: Bounds<Pixels>,
+        _id: Option<&gpui::GlobalElementId>,
+        _inspector_id: Option<&gpui::InspectorElementId>,
+        _bounds: Bounds<Pixels>,
         request: &mut Self::RequestLayoutState,
         _prepaint: &mut (),
         window: &mut Window,
@@ -514,7 +509,7 @@ impl<R: TableRow> gpui::Element for LazyRowElement<R> {
 
 fn render_virtual_body<R: TableRow>(
     data: &Rc<DataTable<R>>,
-    state: &TableState,
+    _state: &TableState,
     order: &[usize],
     interaction: &Rc<TableInteraction>,
     viewport_height: f32,
@@ -523,14 +518,12 @@ fn render_virtual_body<R: TableRow>(
     let order_for_rows = order.to_vec();
     let interaction = interaction.clone();
     let data_for_rows = data.clone();
-    let state_for_rows = state.clone();
     let make_row: Rc<dyn Fn(usize) -> AnyElement> = Rc::new(move |visible_index| {
         let Some(row_idx) = order_for_rows.get(visible_index).copied() else {
             return gpui::div().into_any_element();
         };
         LazyRow {
             data: data_for_rows.clone(),
-            state: state_for_rows.clone(),
             interaction: interaction.clone(),
             row_idx,
         }
@@ -558,7 +551,7 @@ fn render_virtual_body<R: TableRow>(
 fn render_header<R: TableRow>(
     data: &DataTable<R>,
     state: &TableState,
-    display_columns: &[usize],
+    _display_columns: &[usize],
     frozen_columns: &[usize],
     scroll_columns: &[usize],
     interaction: &Rc<TableInteraction>,
@@ -643,7 +636,7 @@ fn render_leaf_header<R: TableRow>(
     cell = cell
         .on_mouse_down(MouseButton::Left, {
             let interaction = interaction.clone();
-            move |event: &MouseDownEvent, _window: &mut Window, cx: &mut App| {
+            move |event: &MouseDownEvent, _window: &mut Window, _cx: &mut App| {
                 if f32::from(event.position.x) >= 0.0 {
                     if interaction.columns[column].resizable
                         && f32::from(event.position.x) > width - 8.0
@@ -751,8 +744,8 @@ fn handle_key<R: TableRow>(
     event: &KeyDownEvent,
     _window: &mut Window,
     cx: &mut App,
-    on_activate: Option<&Rc<dyn Fn(usize, &mut App)>>,
-    on_copy: Option<&Rc<dyn Fn(String, &mut App)>>,
+    on_activate: Option<&TableRowActivateHandler>,
+    on_copy: Option<&TableCopyHandler>,
 ) {
     let state = interaction.controller.snapshot();
     let key = event.keystroke.key.as_str();
@@ -781,7 +774,7 @@ fn handle_key<R: TableRow>(
         return;
     }
     if matches!(key, "left" | "right") && modifiers.platform && modifiers.alt {
-        if let Some(column) = state.active_column.or_else(|| state.sort_col) {
+        if let Some(column) = state.active_column.or(state.sort_col) {
             interaction.controller.move_column_by_keyboard(
                 column,
                 if key == "left" { -1 } else { 1 },

@@ -13,6 +13,11 @@ use super::{
     TextBuffer, TextEdit,
 };
 
+/// Called when the editor text changes.
+pub type EditorChangeHandler = Rc<dyn Fn(&str, &mut App)>;
+/// Called when definition navigation is requested for a location.
+pub type DefinitionOpenHandler = Rc<dyn Fn(&DefinitionLocation, &mut App)>;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EditorSnapshot {
     pub text: String,
@@ -60,21 +65,9 @@ pub enum SearchFocus {
 }
 
 struct Pending<T> {
-    revision: u64,
     request_id: u64,
     _task: Task<()>,
     _output: std::marker::PhantomData<fn(T)>,
-}
-
-impl<T> Pending<T> {
-    fn new(revision: u64, request_id: u64, task: Task<()>) -> Self {
-        Self {
-            revision,
-            request_id,
-            _task: task,
-            _output: std::marker::PhantomData,
-        }
-    }
 }
 
 /// Persistent editor model. All offsets and edits are UTF-8 byte ranges.
@@ -106,8 +99,8 @@ pub struct EditorState {
     pub readonly: bool,
     pub disabled: bool,
     pub language: super::Language,
-    pub on_change: Option<Rc<dyn Fn(&str, &mut App)>>,
-    pub on_open_definition: Option<Rc<dyn Fn(&DefinitionLocation, &mut App)>>,
+    pub on_change: Option<EditorChangeHandler>,
+    pub on_open_definition: Option<DefinitionOpenHandler>,
     pub hover_provider: Option<Rc<dyn HoverProvider>>,
     pub code_action_provider: Option<Rc<dyn CodeActionProvider>>,
     pub definition_provider: Option<Rc<dyn DefinitionProvider>>,
@@ -118,16 +111,16 @@ pub struct EditorState {
     pub diagnostic_provider: Option<Rc<dyn super::DiagnosticProvider>>,
     pub folding_range_provider: Option<Rc<dyn FoldingRangeProvider>>,
     pub formatting_provider: Option<Rc<dyn DocumentFormattingProvider>>,
-    pub pending_hover: Option<Pending<Option<HoverInfo>>>,
-    pub pending_actions: Option<Pending<Vec<CodeAction>>>,
-    pub pending_definitions: Option<Pending<Vec<DefinitionLocation>>>,
-    pub pending_inlay: Option<Pending<Vec<InlayHint>>>,
-    pub pending_semantic: Option<Pending<Vec<SemanticToken>>>,
-    pub pending_colors: Option<Pending<Vec<DocumentColor>>>,
-    pub pending_completion: Option<Pending<Vec<Completion>>>,
-    pub pending_diagnostics: Option<Pending<Vec<Diagnostic>>>,
-    pub pending_folding: Option<Pending<Vec<FoldRange>>>,
-    pub pending_format: Option<Pending<Vec<TextEdit>>>,
+    pending_hover: Option<Pending<Option<HoverInfo>>>,
+    pending_actions: Option<Pending<Vec<CodeAction>>>,
+    pending_definitions: Option<Pending<Vec<DefinitionLocation>>>,
+    pending_inlay: Option<Pending<Vec<InlayHint>>>,
+    pending_semantic: Option<Pending<Vec<SemanticToken>>>,
+    pending_colors: Option<Pending<Vec<DocumentColor>>>,
+    pending_completion: Option<Pending<Vec<Completion>>>,
+    pending_diagnostics: Option<Pending<Vec<Diagnostic>>>,
+    pending_folding: Option<Pending<Vec<FoldRange>>>,
+    pending_format: Option<Pending<Vec<TextEdit>>>,
     #[doc(hidden)]
     pub rendered_lines: Rc<std::cell::Cell<usize>>,
 }
@@ -292,7 +285,7 @@ impl EditorState {
     fn notify_change(&self, cx: &mut Context<Self>) {
         let text = self.text();
         if let Some(callback) = &self.on_change {
-            callback(&text, &mut **cx);
+            callback(&text, cx);
         }
         cx.notify();
     }
@@ -646,7 +639,6 @@ impl EditorState {
         let offset = self.primary().head;
         let task = provider.complete(self.buffer.clone(), offset);
         self.pending_completion = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {
@@ -682,7 +674,6 @@ impl EditorState {
         let (revision, request_id) = self.next_request();
         let task = provider.diagnostics(self.buffer.clone());
         self.pending_diagnostics = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {
@@ -710,7 +701,6 @@ impl EditorState {
         let (revision, request_id) = self.next_request();
         let task = provider.folding_ranges(self.buffer.clone());
         self.pending_folding = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {
@@ -738,7 +728,6 @@ impl EditorState {
         let (revision, request_id) = self.next_request();
         let task = provider.hover(self.buffer.clone(), offset);
         self.pending_hover = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {
@@ -767,7 +756,6 @@ impl EditorState {
         let (revision, request_id) = self.next_request();
         let task = provider.actions(self.buffer.clone(), range);
         self.pending_actions = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {
@@ -800,7 +788,6 @@ impl EditorState {
         let (revision, request_id) = self.next_request();
         let task = provider.definitions(self.buffer.clone(), offset);
         self.pending_definitions = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {
@@ -814,7 +801,7 @@ impl EditorState {
                     {
                         if let Some(first) = locations.first() {
                             if let Some(callback) = &this.on_open_definition {
-                                callback(first, &mut **cx);
+                                callback(first, cx);
                             }
                         }
                         this.definitions = locations;
@@ -831,7 +818,6 @@ impl EditorState {
             let (revision, request_id) = self.next_request();
             let task = provider.inlay_hints(self.buffer.clone(), visible.clone());
             self.pending_inlay = Some(Pending {
-                revision,
                 request_id,
                 _output: std::marker::PhantomData,
                 _task: cx.spawn(async move |this, cx| {
@@ -855,7 +841,6 @@ impl EditorState {
             let (revision, request_id) = self.next_request();
             let task = provider.tokens(self.buffer.clone(), visible.clone());
             self.pending_semantic = Some(Pending {
-                revision,
                 request_id,
                 _output: std::marker::PhantomData,
                 _task: cx.spawn(async move |this, cx| {
@@ -879,7 +864,6 @@ impl EditorState {
             let (revision, request_id) = self.next_request();
             let task = provider.colors(self.buffer.clone(), visible);
             self.pending_colors = Some(Pending {
-                revision,
                 request_id,
                 _output: std::marker::PhantomData,
                 _task: cx.spawn(async move |this, cx| {
@@ -908,7 +892,6 @@ impl EditorState {
         let (revision, request_id) = self.next_request();
         let task = provider.format(self.buffer.clone());
         self.pending_format = Some(Pending {
-            revision,
             request_id,
             _output: std::marker::PhantomData,
             _task: cx.spawn(async move |this, cx| {

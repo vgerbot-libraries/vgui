@@ -68,7 +68,7 @@ fn form_blocks_submit_when_required_field_empty() {
     let mut app = TestAppContext::single();
     let submitted = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let submitted = submitted.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -76,18 +76,18 @@ fn form_blocks_submit_when_required_field_empty() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click(&mut cx, 30., 84.);
-    draw(&mut cx);
+    click(cx, 30., 84.);
+    draw(cx);
     assert_eq!(
         submitted.get(),
         0,
         "empty required field must block the submit callback"
     );
     // Re-submitting still invalid: validation state is not latched true.
-    click(&mut cx, 30., 84.);
-    draw(&mut cx);
+    click(cx, 30., 84.);
+    draw(cx);
     assert_eq!(submitted.get(), 0);
 }
 
@@ -97,7 +97,7 @@ fn form_submits_when_valid() {
     let mut app = TestAppContext::single();
     let submitted = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let submitted = submitted.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -105,10 +105,10 @@ fn form_submits_when_valid() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click(&mut cx, 30., 84.);
-    draw(&mut cx);
+    click(cx, 30., 84.);
+    draw(cx);
     assert_eq!(submitted.get(), 1, "a filled required field submits");
 }
 
@@ -118,7 +118,7 @@ fn imperative_validate_form_reports_validity() {
     let mut app = TestAppContext::single();
     let result = Rc::new(Cell::new(99u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let result = result.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -154,9 +154,9 @@ fn imperative_validate_form_reports_validity() {
             })
         }
     });
-    draw(&mut cx);
-    click(&mut cx, 10., 14.);
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 10., 14.);
+    draw(cx);
     assert_eq!(
         result.get(),
         0,
@@ -174,7 +174,7 @@ fn locale_switch_translates_through_pointer_event() {
     let mut app = TestAppContext::single();
     let seen = Rc::new(Cell::new(String::new()));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let seen = seen.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -196,10 +196,10 @@ fn locale_switch_translates_through_pointer_event() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     assert_eq!(translate("greeting"), "Hello");
 
-    click(&mut cx, 10., 30.);
+    click(cx, 10., 30.);
     assert_eq!(
         seen.take(),
         "Bonjour",
@@ -215,7 +215,7 @@ fn shimmer_and_window_chrome_draw() {
     apply_theme(false);
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let load = shimmer(120., 14., 900);
             let title = title_bar(TitleBarOptions::new("Editor"));
@@ -241,16 +241,16 @@ fn shimmer_and_window_chrome_draw() {
             }
         })
     });
-    draw(&mut cx);
+    draw(cx);
     // Two frames exercise the interval-driven shimmer repaint without panic.
-    draw(&mut cx);
+    draw(cx);
 }
 
 #[test]
 fn status_bar_draws_left_center_and_right_regions() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             status_bar(
                 StatusBar::new()
@@ -260,5 +260,5 @@ fn status_bar_draws_left_center_and_right_regions() {
             )
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }

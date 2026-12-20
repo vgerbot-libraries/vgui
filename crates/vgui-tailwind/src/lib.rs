@@ -1499,7 +1499,7 @@ fn emit_color_value(rest: &str, opacity: Option<u8>) -> Option<TokenStream2> {
         "black" => {
             if let Some(op) = opacity {
                 let alpha = (op as f32 / 100.0 * 255.0).round() as u32;
-                let packed = 0x00000000 | alpha;
+                let packed = alpha;
                 return Some(quote! { ::gpui::rgba(#packed) });
             }
             return Some(quote! { ::gpui::black() });

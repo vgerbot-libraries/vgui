@@ -268,9 +268,7 @@ fn apply_class(s: &mut StyleRefinement, cls: &ParsedClass) {
         return;
     }
 
-    if apply_prefixed(s, util, opacity) {
-        return;
-    }
+    apply_prefixed(s, util, opacity);
 
     // Unknown class — skip silently (same as compile-time).
 }
@@ -584,9 +582,9 @@ fn apply_exact(s: &mut StyleRefinement, util: &str) -> bool {
 
         // Line height
         "leading-none" => s.text.line_height = Some(DefiniteLength::from(px(1.))),
-        "leading-tight" => s.text.line_height = Some(DefiniteLength::from(relative(1.25))),
-        "leading-normal" => s.text.line_height = Some(DefiniteLength::from(relative(1.5))),
-        "leading-loose" => s.text.line_height = Some(DefiniteLength::from(relative(2.))),
+        "leading-tight" => s.text.line_height = Some(relative(1.25)),
+        "leading-normal" => s.text.line_height = Some(relative(1.5)),
+        "leading-loose" => s.text.line_height = Some(relative(2.)),
 
         // Text decoration style
         "decoration-solid" => {
@@ -623,7 +621,7 @@ fn apply_prefixed(s: &mut StyleRefinement, util: &str, opacity: Option<u8>) -> b
         None => return false,
     };
 
-    let matched = match prefix {
+    match prefix {
         "p" => apply_padding_box(s, rest),
         "px" => apply_padding_inline(s, rest),
         "py" => apply_padding_block(s, rest),
@@ -678,9 +676,8 @@ fn apply_prefixed(s: &mut StyleRefinement, util: &str, opacity: Option<u8>) -> b
         "decoration" => apply_decoration(s, rest),
         "z" => apply_z_index(s, rest),
 
-        _ => return false,
-    };
-    matched
+        _ => false,
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1414,14 +1411,14 @@ fn apply_z_index(_s: &mut StyleRefinement, rest: &str) -> bool {
 
 fn apply_leading(s: &mut StyleRefinement, rest: &str) -> bool {
     match rest {
-        "3" => s.text.line_height = Some(DefiniteLength::from(relative(0.75))),
-        "4" => s.text.line_height = Some(DefiniteLength::from(relative(1.0))),
-        "5" => s.text.line_height = Some(DefiniteLength::from(relative(1.25))),
-        "6" => s.text.line_height = Some(DefiniteLength::from(relative(1.5))),
-        "7" => s.text.line_height = Some(DefiniteLength::from(relative(1.75))),
-        "8" => s.text.line_height = Some(DefiniteLength::from(relative(2.0))),
-        "9" => s.text.line_height = Some(DefiniteLength::from(relative(2.25))),
-        "10" => s.text.line_height = Some(DefiniteLength::from(relative(2.5))),
+        "3" => s.text.line_height = Some(relative(0.75)),
+        "4" => s.text.line_height = Some(relative(1.0)),
+        "5" => s.text.line_height = Some(relative(1.25)),
+        "6" => s.text.line_height = Some(relative(1.5)),
+        "7" => s.text.line_height = Some(relative(1.75)),
+        "8" => s.text.line_height = Some(relative(2.0)),
+        "9" => s.text.line_height = Some(relative(2.25)),
+        "10" => s.text.line_height = Some(relative(2.5)),
         _ => {
             // Try arbitrary value: leading-[20px]
             if let Some(arb) = rest.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
@@ -1478,7 +1475,7 @@ fn apply_color_value(rest: &str, opacity: Option<u8>) -> Option<Hsla> {
         "black" => {
             if let Some(op) = opacity {
                 let alpha = (op as f32 / 100.0 * 255.0).round() as u32;
-                let packed = 0x00000000 | alpha;
+                let packed = alpha;
                 return Some(rgba(packed).into());
             }
             return Some(black());

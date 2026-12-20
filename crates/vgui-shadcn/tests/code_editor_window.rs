@@ -1,17 +1,11 @@
 #![cfg(not(target_family = "wasm"))]
 
-use gpui::{
-    AppContext, Context, Entity, Focusable, IntoElement, Modifiers, Render, TestAppContext,
-    VisualTestContext, Window,
-};
+use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use vgui_base::components::code_editor::{EditorState, Language};
 use vgui_shadcn::components::code_editor::{editable_code_editor, EditorProps};
 
-struct Root;
-
 struct Harness<'a> {
     state: Entity<EditorState>,
-    window: gpui::AnyWindowHandle,
     cx: &'a mut VisualTestContext,
 }
 
@@ -51,13 +45,12 @@ fn with_editor(text: &str, body: impl FnOnce(&mut Harness<'_>)) {
             editable_code_editor(EditorProps::new(state.clone()).language(Language::Rust))
         })
     });
-    let window = cx.windows()[0];
     cx.update(|window, cx| {
         let focus = state.read(cx).focus_handle().clone();
         focus.focus(window, cx);
     });
     cx.run_until_parked();
-    body(&mut Harness { state, window, cx });
+    body(&mut Harness { state, cx });
 }
 
 #[test]

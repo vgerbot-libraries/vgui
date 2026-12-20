@@ -6,12 +6,11 @@
 //! gutter markers and line callbacks.
 
 use std::ops::Range;
-use std::rc::Rc;
 
 use gpui::{
-    div, list, px, AnyElement, App, AppContext, Context, Entity, Focusable, FontWeight,
-    HighlightStyle, InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseUpEvent,
-    ParentElement, Render, StatefulInteractiveElement, Styled, StyledText, UnderlineStyle, Window,
+    div, list, px, AnyElement, AppContext, Context, Entity, Focusable, FontWeight, HighlightStyle,
+    InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseUpEvent, ParentElement,
+    Render, StatefulInteractiveElement, Styled, StyledText, UnderlineStyle, Window,
 };
 use vgui::{__var_color, next_auto_id};
 
@@ -146,7 +145,7 @@ struct CellConfig {
 fn render_cell(
     entity: &Entity<DiffState>,
     state: &DiffState,
-    row: &DiffRow,
+    _row: &DiffRow,
     cell: &DiffCell,
     config: CellConfig,
 ) -> AnyElement {
@@ -260,10 +259,7 @@ fn render_cell(
         });
     }
 
-    let line_key = position
-        .as_ref()
-        .map(|position| position.line as usize)
-        .unwrap_or(0);
+    let line_key = position.as_ref().map(|position| position.line).unwrap_or(0);
     let lane_id = (entity.entity_id().as_u64() as usize)
         .wrapping_mul(31)
         .wrapping_add(line_key << 2)
@@ -442,7 +438,7 @@ impl Render for DiffSurface {
                             unified: layout == DiffLayout::Unified,
                         },
                     );
-                    let row_element = if layout == DiffLayout::Split {
+                    if layout == DiffLayout::Split {
                         let old = div().flex_grow(split_ratio).child(old);
                         let new = div().flex_grow(1. - split_ratio).child(new);
                         div()
@@ -456,8 +452,7 @@ impl Render for DiffSurface {
                         new
                     } else {
                         old
-                    };
-                    row_element
+                    }
                 }
                 DiffViewItem::Line {
                     row: row_index,
@@ -468,7 +463,7 @@ impl Render for DiffSurface {
                         return div().h(px(24.)).into_any_element();
                     };
                     let cell = row.cell(side);
-                    let line_element = render_cell(
+                    render_cell(
                         &render_entity,
                         state,
                         &row,
@@ -477,8 +472,7 @@ impl Render for DiffSurface {
                             side,
                             unified: true,
                         },
-                    );
-                    line_element
+                    )
                 }
                 DiffViewItem::Fold { start, len } => render_fold(&render_entity, start, len),
                 DiffViewItem::Annotation(position) => render_annotation(state, &position),

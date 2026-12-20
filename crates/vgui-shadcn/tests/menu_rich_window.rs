@@ -179,7 +179,7 @@ struct Harness {
     outside: Rc<Cell<u32>>,
 }
 
-fn harness<'a>(app: &'a mut TestAppContext) -> (Harness, &'a mut VisualTestContext) {
+fn harness(app: &mut TestAppContext) -> (Harness, &mut VisualTestContext) {
     apply_theme(false);
     let disabled = Rc::new(Cell::new(0));
     let child = Rc::new(Cell::new(0));
@@ -271,53 +271,53 @@ fn trigger_center(cx: &mut VisualTestContext) -> gpui::Point<Pixels> {
 #[test]
 fn disabled_item_does_not_activate_and_keyboard_skips_it() {
     let mut app = TestAppContext::single();
-    let (harness, mut cx) = harness(&mut app);
-    draw(&mut cx);
+    let (harness, cx) = harness(&mut app);
+    draw(cx);
 
-    let trigger = trigger_center(&mut cx);
-    click(&mut cx, trigger);
-    let rows = top_level_rows(&mut cx);
+    let trigger = trigger_center(cx);
+    click(cx, trigger);
+    let rows = top_level_rows(cx);
     assert_eq!(rows.len(), 4, "four top-level item rows should be laid out");
 
     // Row zero is explicitly disabled. A real press/release must not run its
     // action and must leave the menu open.
-    click(&mut cx, rows[0].point());
+    click(cx, rows[0].point());
     assert_eq!(harness.disabled.get(), 0);
     assert_eq!(harness.child.get(), 0);
-    assert_eq!(top_level_rows(&mut cx).len(), 4);
+    assert_eq!(top_level_rows(cx).len(), 4);
 
     // The first Down from no highlight skips the disabled row and lands on
     // the enabled submenu at index 1. Enter then opens that submenu.
-    key(&mut cx, "down");
-    key(&mut cx, "enter");
-    let children = child_rows(&mut cx);
+    key(cx, "down");
+    key(cx, "enter");
+    let children = child_rows(cx);
     assert_eq!(children.len(), 2);
     assert_eq!(harness.disabled.get(), 0);
 
     // Escape closes only the deepest level. The parent and its sibling rows
     // remain mounted for a second Escape.
-    key(&mut cx, "escape");
-    assert_eq!(row_columns(&mut cx).len(), 1);
-    assert_eq!(top_level_rows(&mut cx).len(), 4);
-    key(&mut cx, "escape");
-    assert!(row_columns(&mut cx).is_empty(), "second Escape closes menu");
+    key(cx, "escape");
+    assert_eq!(row_columns(cx).len(), 1);
+    assert_eq!(top_level_rows(cx).len(), 4);
+    key(cx, "escape");
+    assert!(row_columns(cx).is_empty(), "second Escape closes menu");
     assert_eq!(harness.child.get(), 0);
 }
 
 #[test]
 fn submenu_keyboard_selection_runs_action_once_and_closes_tree() {
     let mut app = TestAppContext::single();
-    let (harness, mut cx) = harness(&mut app);
-    draw(&mut cx);
+    let (harness, cx) = harness(&mut app);
+    draw(cx);
 
-    click_trigger(&mut cx);
-    assert_eq!(top_level_rows(&mut cx).len(), 4);
+    click_trigger(cx);
+    assert_eq!(top_level_rows(cx).len(), 4);
 
     // Down selects "More"; Right opens it and focuses its first enabled row.
-    key(&mut cx, "down");
-    key(&mut cx, "right");
-    assert_eq!(child_rows(&mut cx).len(), 2);
-    key(&mut cx, "enter");
+    key(cx, "down");
+    key(cx, "right");
+    assert_eq!(child_rows(cx).len(), 2);
+    key(cx, "enter");
 
     assert_eq!(
         harness.child.get(),
@@ -326,7 +326,7 @@ fn submenu_keyboard_selection_runs_action_once_and_closes_tree() {
     );
     assert_eq!(harness.disabled.get(), 0);
     assert!(
-        row_columns(&mut cx).is_empty(),
+        row_columns(cx).is_empty(),
         "activating a child should close the whole menu tree"
     );
 }
@@ -334,11 +334,11 @@ fn submenu_keyboard_selection_runs_action_once_and_closes_tree() {
 #[test]
 fn outside_press_closes_without_reopening_or_activating_target() {
     let mut app = TestAppContext::single();
-    let (harness, mut cx) = harness(&mut app);
-    draw(&mut cx);
+    let (harness, cx) = harness(&mut app);
+    draw(cx);
 
-    click_trigger(&mut cx);
-    let stale_row = top_level_rows(&mut cx)[2];
+    click_trigger(cx);
+    let stale_row = top_level_rows(cx)[2];
     let outside_bounds = cx
         .debug_bounds("outside-target")
         .expect("outside target should have debug bounds");
@@ -346,24 +346,24 @@ fn outside_press_closes_without_reopening_or_activating_target() {
 
     // The outside mouse-down dismisses the popup and stops propagation. The
     // matching mouse-up must not produce a click on the underlying target.
-    mouse_down(&mut cx, outside);
-    draw(&mut cx);
+    mouse_down(cx, outside);
+    draw(cx);
     assert!(
-        row_columns(&mut cx).is_empty(),
+        row_columns(cx).is_empty(),
         "outside mouse-down should close the menu immediately"
     );
-    mouse_up(&mut cx, outside);
-    draw(&mut cx);
-    assert!(row_columns(&mut cx).is_empty());
+    mouse_up(cx, outside);
+    draw(cx);
+    assert!(row_columns(cx).is_empty());
     assert_eq!(harness.outside.get(), 0, "closing press is consumed");
 
     // Releasing/clicking at the now-stale row location cannot hit an unmounted
     // menu item, and no new menu may open as a result of the outside input.
-    click(&mut cx, stale_row.point());
+    click(cx, stale_row.point());
     assert_eq!(harness.child.get(), 0);
-    assert!(row_columns(&mut cx).is_empty());
+    assert!(row_columns(cx).is_empty());
 
     // An explicit trigger press still opens the menu again exactly once.
-    click_trigger(&mut cx);
-    assert_eq!(top_level_rows(&mut cx).len(), 4);
+    click_trigger(cx);
+    assert_eq!(top_level_rows(cx).len(), 4);
 }

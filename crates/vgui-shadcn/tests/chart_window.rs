@@ -37,7 +37,7 @@ fn mouse_move(cx: &mut VisualTestContext, x: f32, y: f32) {
 fn empty_and_non_finite_charts_draw_without_panicking() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let empty_line = line_chart(vec![], 220.0, 150.0);
             let nan_line = line_chart(vec![f64::NAN, f64::INFINITY, f64::NAN], 220.0, 150.0);
@@ -63,8 +63,8 @@ fn empty_and_non_finite_charts_draw_without_panicking() {
                 .into_any_element()
         })
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn pie_click_reports_slice_and_selection() {
     let selected = Rc::new(Cell::new(None::<ChartSelection>));
     let reported = selected.clone();
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(move |window, cx| {
+    let (_view, cx) = app.add_window_view(move |window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), {
             let reported = reported.clone();
             move || {
@@ -94,12 +94,12 @@ fn pie_click_reports_slice_and_selection() {
             }
         })
     });
-    draw(&mut cx);
-    click(&mut cx, 70.0, 25.0);
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 70.0, 25.0);
+    draw(cx);
     assert_eq!(selected.get(), Some(ChartSelection::new(0, 0)));
-    click(&mut cx, 70.0, 115.0);
-    draw(&mut cx);
+    click(cx, 70.0, 115.0);
+    draw(cx);
     assert_eq!(selected.get(), Some(ChartSelection::new(0, 1)));
 }
 
@@ -107,7 +107,7 @@ fn pie_click_reports_slice_and_selection() {
 fn fluent_bar_and_plot_hover_draw_tooltips_and_legends() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let state = ChartState::new();
             let bar = BarChart::new(300.0, 190.0)
@@ -129,20 +129,20 @@ fn fluent_bar_and_plot_hover_draw_tooltips_and_legends() {
                 .into_any_element()
         })
     });
-    draw(&mut cx);
-    mouse_move(&mut cx, 115.0, 100.0);
-    draw(&mut cx);
-    mouse_move(&mut cx, 460.0, 80.0);
-    draw(&mut cx);
-    mouse_move(&mut cx, 10.0, 10.0);
-    draw(&mut cx);
+    draw(cx);
+    mouse_move(cx, 115.0, 100.0);
+    draw(cx);
+    mouse_move(cx, 460.0, 80.0);
+    draw(cx);
+    mouse_move(cx, 10.0, 10.0);
+    draw(cx);
 }
 
 #[test]
 fn radar_sankey_and_candles_draw() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let radar_data = RadarData::new(vec!["a".into(), "b".into(), "c".into()])
                 .series(ChartSeries::new("one", vec![0.4, 0.8, 0.2]));
@@ -173,15 +173,15 @@ fn radar_sankey_and_candles_draw() {
                 .into_any_element()
         })
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 }
 
 #[test]
 fn sankey_error_renders_instead_of_panicking() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             sankey_chart(
                 SankeyGraph::new(
@@ -194,7 +194,7 @@ fn sankey_error_renders_instead_of_panicking() {
             .into_element()
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }
 
 #[allow(dead_code)]

@@ -85,7 +85,7 @@ fn append_reparses_complete_source_and_clamps_selection() {
 #[test]
 fn select_all_covers_unmaterialized_blocks() {
     let document = TextDocument::markdown(
-        &(0..1000)
+        (0..1000)
             .map(|index| format!("paragraph {index}"))
             .collect::<Vec<_>>()
             .join("\n\n"),

@@ -95,6 +95,7 @@ fn bench_handler_dispatch() -> u128 {
 
     // Build a vector of handlers mimicking what
     // `collect_all_key_down_handlers` produces.
+    #[allow(clippy::type_complexity)]
     let handlers: Vec<Box<dyn Fn(&KeyboardEvent)>> = (0..NUM_HANDLERS)
         .map(|idx| {
             let c = counter.clone();

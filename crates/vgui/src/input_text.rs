@@ -73,7 +73,6 @@ pub struct TextInput {
     minlength: Option<usize>,
     maxlength: Option<usize>,
     list: Option<String>,
-    form_submit: Option<crate::form::FormHandler>,
     cursor: usize,
     anchor: usize,
     marked: Option<(Range<usize>, String)>,
@@ -146,7 +145,6 @@ impl TextInput {
             pattern: None,
             minlength: None,
             maxlength: None,
-            form_submit: None,
             cursor: 0,
             anchor: 0,
             marked: None,
@@ -361,7 +359,7 @@ impl TextInput {
     fn fire_on_input(&mut self, cx: &mut Context<Self>) {
         let value = self.value.clone();
         if let Some(cb) = self.on_input.as_mut() {
-            cb(&value, &mut **cx);
+            cb(&value, cx);
         }
         cx.notify();
     }
@@ -370,7 +368,7 @@ impl TextInput {
         self.last_committed = self.value.clone();
         let value = self.value.clone();
         if let Some(cb) = self.on_change.as_mut() {
-            cb(&value, &mut **cx);
+            cb(&value, cx);
         }
     }
 
@@ -824,7 +822,7 @@ impl TextInput {
                     cx.notify();
                 } else {
                     self.fire_on_change(cx);
-                    crate::form::__form_submit(&mut **cx);
+                    crate::form::__form_submit(cx);
                 }
             }
             "escape" => {
@@ -1085,12 +1083,10 @@ impl TextInput {
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             let bounds = this.sv_scroll_handle.bounds();
-                            let local_x = (f32::from(event.position.x - bounds.origin.x))
-                                .max(0.0)
-                                .min(140.0);
-                            let local_y = (f32::from(event.position.y - bounds.origin.y))
-                                .max(0.0)
-                                .min(140.0);
+                            let local_x =
+                                (f32::from(event.position.x - bounds.origin.x)).clamp(0.0, 140.0);
+                            let local_y =
+                                (f32::from(event.position.y - bounds.origin.y)).clamp(0.0, 140.0);
                             this.picker_sat = local_x / 140.0;
                             this.picker_val = 1.0 - local_y / 140.0;
                             let (h, s, l) =
@@ -1105,11 +1101,9 @@ impl TextInput {
                             if event.pressed_button == Some(MouseButton::Left) {
                                 let bounds = this.sv_scroll_handle.bounds();
                                 let local_x = (f32::from(event.position.x - bounds.origin.x))
-                                    .max(0.0)
-                                    .min(140.0);
+                                    .clamp(0.0, 140.0);
                                 let local_y = (f32::from(event.position.y - bounds.origin.y))
-                                    .max(0.0)
-                                    .min(140.0);
+                                    .clamp(0.0, 140.0);
                                 this.picker_sat = local_x / 140.0;
                                 this.picker_val = 1.0 - local_y / 140.0;
                                 let (h, s, l) =
@@ -1147,9 +1141,8 @@ impl TextInput {
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             let bounds = this.hue_scroll_handle.bounds();
-                            let local_x = (f32::from(event.position.x - bounds.origin.x))
-                                .max(0.0)
-                                .min(180.0);
+                            let local_x =
+                                (f32::from(event.position.x - bounds.origin.x)).clamp(0.0, 180.0);
                             this.picker_hue = local_x / 180.0;
                             let (h, s, l) =
                                 hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
@@ -1163,8 +1156,7 @@ impl TextInput {
                             if event.pressed_button == Some(MouseButton::Left) {
                                 let bounds = this.hue_scroll_handle.bounds();
                                 let local_x = (f32::from(event.position.x - bounds.origin.x))
-                                    .max(0.0)
-                                    .min(180.0);
+                                    .clamp(0.0, 180.0);
                                 this.picker_hue = local_x / 180.0;
                                 let (h, s, l) =
                                     hsv_to_hsl(this.picker_hue, this.picker_sat, this.picker_val);
@@ -1416,9 +1408,7 @@ impl TextInput {
             } else {
                 gpui::black()
             };
-            let border = if is_today && !is_selected {
-                hsla(0.6, 0.6, 0.5, 1.0)
-            } else if is_highlighted {
+            let border = if (is_today && !is_selected) || is_highlighted {
                 hsla(0.6, 0.6, 0.5, 1.0)
             } else {
                 gpui::transparent_black()
@@ -1447,14 +1437,14 @@ impl TextInput {
                         }),
                     ),
             );
-            let weekday = (first_weekday + day as u32 - 1) % 7;
+            let weekday = (first_weekday + day - 1) % 7;
             if weekday == 6 {
                 day_grid = day_grid.child(week);
                 week = gpui::div().flex().flex_row();
             }
         }
         // Trailing partial week
-        let last_weekday = (first_weekday + days_in_month as u32 - 1) % 7;
+        let last_weekday = (first_weekday + days_in_month - 1) % 7;
         if last_weekday != 6 {
             for _ in (last_weekday + 1)..7 {
                 week = week.child(gpui::div().w(px(28.)).h(px(28.)));
@@ -2157,7 +2147,7 @@ pub struct TextInputProps {
 /// Called by the `view!` macro's expanded code every render.
 pub fn text_input(props: TextInputProps) -> Entity<TextInput> {
     let id = props.id.clone();
-    let entity = get_or_create_view(|cx| cx.new(|cx| TextInput::new(cx)));
+    let entity = get_or_create_view(|cx| cx.new(TextInput::new));
     with_root_cx(|cx| {
         entity.update(cx, |view, cx| view.sync_from_props(props, cx));
         let handle = entity.focus_handle(cx);
@@ -2188,7 +2178,7 @@ pub struct TextAreaProps {
 /// configured for multi-line editing.
 pub fn text_area(props: TextAreaProps) -> Entity<TextInput> {
     let id = props.id.clone();
-    let entity = get_or_create_view(|cx| cx.new(|cx| TextInput::new(cx)));
+    let entity = get_or_create_view(|cx| cx.new(TextInput::new));
     with_root_cx(|cx| {
         entity.update(cx, |view, cx| {
             view.sync_from_props(
@@ -2247,6 +2237,7 @@ pub fn str_change_cb(f: impl FnMut(&str, &mut App) + 'static) -> Box<dyn FnMut(&
 ///
 /// `pattern` is not a JS RegExp — it supports an exact literal or a single
 /// trailing/leading `*` wildcard (`foo*`, `*bar`, `foo`).
+#[allow(clippy::too_many_arguments)]
 pub fn validate_text(
     kind: TextKind,
     value: &str,
@@ -2648,7 +2639,7 @@ fn today_date() -> Option<(i32, u32, u32)> {
 fn days_to_ymd(days: i64) -> Option<(i32, u32, u32)> {
     let z = days + 719468;
     let era = if z >= 0 { z } else { z - 146096 } / 146097;
-    let doe = (z - era * 146097) as i64; // [0, 146096]
+    let doe = z - era * 146097; // [0, 146096]
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; // [0, 399]
     let y = yoe + era * 400;
     let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); // [0, 365]

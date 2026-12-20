@@ -101,7 +101,7 @@ pub fn __resolve_autocomplete(s: &str) -> Option<AutoComplete> {
         "inline" => Some(AutoComplete::Inline),
         "list" => Some(AutoComplete::List),
         "both" => Some(AutoComplete::Both),
-        "none" | _ => None,
+        _ => None,
     }
 }
 
@@ -114,7 +114,7 @@ pub fn __resolve_has_popup(s: &str) -> Option<HasPopup> {
         "tree" => Some(HasPopup::Tree),
         "grid" => Some(HasPopup::Grid),
         "dialog" => Some(HasPopup::Dialog),
-        "false" | _ => None,
+        _ => None,
     }
 }
 

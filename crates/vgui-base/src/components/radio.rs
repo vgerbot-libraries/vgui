@@ -13,6 +13,8 @@ use crate::state_style::StateStyles;
 
 /// Requests selection of a radio. Activating an enabled radio sends `true`.
 pub type RadioChangeHandler = Box<dyn Fn(bool, &mut App) + 'static>;
+/// Called with the newly selected radio-group value.
+pub type RadioGroupChangeHandler = Box<dyn Fn(String, &mut App) + 'static>;
 
 /// Presentation slots for [`radio`] and each group option.
 pub struct RadioStyles {
@@ -129,7 +131,7 @@ pub struct RadioGroupProps {
     pub orientation: Orientation,
     pub accessibility_label: Option<SharedString>,
     pub styles: RadioGroupStyles,
-    pub on_change: Box<dyn Fn(String, &mut App) + 'static>,
+    pub on_change: RadioGroupChangeHandler,
 }
 
 fn find_next_enabled(

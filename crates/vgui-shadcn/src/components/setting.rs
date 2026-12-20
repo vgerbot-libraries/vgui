@@ -4,17 +4,13 @@
 //! so inserting, removing or filtering other rows cannot reuse a text input
 //! entity belonging to a different setting.
 
-use std::rc::Rc;
-
 use gpui::{
     App, ClickEvent, InteractiveElement, IntoElement, KeyDownEvent, ParentElement,
     StatefulInteractiveElement, Styled, Window,
 };
 use vgui::prelude::*;
 use vgui::{click, input_cb, Store};
-use vgui_base::components::setting::{
-    SettingPanelActions, SettingSection, SettingsChangeHandler, SettingsController,
-};
+use vgui_base::components::setting::{SettingPanelActions, SettingsController};
 
 fn stable_id(value: &str) -> usize {
     use std::hash::{Hash, Hasher};
@@ -449,8 +445,8 @@ fn render_row(
                     on:input={input_cb(move |raw, cx| {
                         if let Ok(value) = raw.trim().parse::<f64>() {
                             if value.is_finite()
-                                && min.map_or(true, |min| value >= min)
-                                && max.map_or(true, |max| value <= max)
+                                && min.is_none_or(|min| value >= min)
+                                && max.is_none_or(|max| value <= max)
                             {
                                 controller.set_number(&id, value, cx);
                             }

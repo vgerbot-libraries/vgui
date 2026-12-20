@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 
+use html5ever::parse_document;
 use html5ever::tendril::TendrilSink;
-use html5ever::{parse_document, Attribute};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 use pulldown_cmark::{Alignment, CowStr, Event, Options, Parser, Tag, TagEnd};
 

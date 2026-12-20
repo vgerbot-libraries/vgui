@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use gpui::{px, IntoElement, Modifiers, ParentElement, Styled, TestAppContext};
+use gpui::{px, IntoElement, ParentElement, Styled, TestAppContext};
 use vgui_shadcn::prelude::*;
 
 #[test]
@@ -19,12 +19,13 @@ fn divider_keyboard_nudges_and_commits_once_per_key() {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
                 let commits = commits.clone();
                 let last = last.clone();
-                let mut options = ResizableOptions::default();
-                options.min_first = 64.0;
-                options.on_resize_end = Some(Rc::new(move |pane, _cx| {
-                    commits.set(commits.get() + 1);
-                    last.set(pane);
-                }));
+                let options = ResizableOptions {
+                    min_first: 64.0,
+                    on_resize_end: Some(Rc::new(move |pane, _cx| {
+                        commits.set(commits.get() + 1);
+                        last.set(pane);
+                    })),
+                };
                 let split = h_resizable_with_options(
                     gpui::div().w_full().h(px(80.)).into_any_element(),
                     gpui::div().w_full().h(px(80.)).into_any_element(),

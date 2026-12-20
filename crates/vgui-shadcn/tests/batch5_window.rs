@@ -77,7 +77,7 @@ fn h_resizable_drags_divider() {
     let mut app = TestAppContext::single();
     let hit = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let hit = hit.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -99,11 +99,11 @@ fn h_resizable_drags_divider() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
     // Marker is clipped before dragging.
-    click(&mut cx, 125., 14.);
-    draw(&mut cx);
+    click(cx, 125., 14.);
+    draw(cx);
     assert_eq!(
         hit.get(),
         0,
@@ -111,12 +111,12 @@ fn h_resizable_drags_divider() {
     );
 
     // Grab the divider strip (~x100) and drag +60px.
-    drag(&mut cx, 103., 20., 163., 20.);
-    draw(&mut cx);
+    drag(cx, 103., 20., 163., 20.);
+    draw(cx);
 
     // Marker now lies inside the widened (~160px) pane.
-    click(&mut cx, 125., 14.);
-    draw(&mut cx);
+    click(cx, 125., 14.);
+    draw(cx);
     assert_eq!(hit.get(), 1, "dragging the divider reveals the marker");
 }
 
@@ -126,7 +126,7 @@ fn attachment_remove_fires() {
     let mut app = TestAppContext::single();
     let removed = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let removed = removed.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -142,9 +142,9 @@ fn attachment_remove_fires() {
             })
         }
     });
-    draw(&mut cx);
-    click(&mut cx, 256., 36.);
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 256., 36.);
+    draw(cx);
     assert_eq!(removed.get(), 1, "remove button fires on_remove");
 }
 
@@ -154,7 +154,7 @@ fn menu_bar_opens_and_picks() {
     let mut app = TestAppContext::single();
     let ran = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let ran = ran.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -172,11 +172,11 @@ fn menu_bar_opens_and_picks() {
             })
         }
     });
-    draw(&mut cx);
-    click(&mut cx, 20., 16.);
-    draw(&mut cx);
-    click(&mut cx, 30., 52.);
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 20., 16.);
+    draw(cx);
+    click(cx, 30., 52.);
+    draw(cx);
     assert_eq!(ran.get(), 1, "opening a menu and picking an item runs it");
 }
 
@@ -185,7 +185,7 @@ fn canvas_and_chat_widgets_draw() {
     apply_theme(false);
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), move || {
             let spin = spinner(20., 1000);
             let bar = bar_chart(vec![3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0], 200., 120.);
@@ -215,15 +215,15 @@ fn canvas_and_chat_widgets_draw() {
             }
         })
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 }
 
 #[test]
 fn first_tier_components_draw() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let checkbox = Checkbox {
                 checked: false,
@@ -307,5 +307,5 @@ fn first_tier_components_draw() {
             }
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }

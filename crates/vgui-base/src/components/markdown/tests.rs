@@ -72,7 +72,7 @@ fn tasks_code_quotes_and_breaks() {
     assert_eq!(code, "fn main() {}\n");
     assert_eq!(language.as_deref(), Some("rust"));
     let spans = paragraph(&md.blocks()[2]);
-    assert!(spans.iter().any(|s| *s == Span::LineBreak));
+    assert!(spans.contains(&Span::LineBreak));
 }
 
 #[test]

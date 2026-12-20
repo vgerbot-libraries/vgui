@@ -1,5 +1,5 @@
 use vgui::prelude::*;
-use vgui_base::components::toggle::{toggle as base_toggle, ToggleProps};
+use vgui_base::components::toggle::{toggle as base_toggle, ToggleChangeHandler, ToggleProps};
 use vgui_base::state_style::StateStyles;
 
 /// Two-state toggle button. Renders pressed (`pressed=true`) in the accent
@@ -7,7 +7,7 @@ use vgui_base::state_style::StateStyles;
 #[vgui_component]
 pub fn toggle(
     pressed: bool,
-    on_toggle: Box<dyn Fn(bool, &mut gpui::App) + 'static>,
+    on_toggle: ToggleChangeHandler,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
     base_toggle(ToggleProps {

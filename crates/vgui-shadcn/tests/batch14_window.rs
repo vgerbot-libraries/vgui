@@ -39,7 +39,7 @@ fn diff_editor_toggle_flips_split_signal() {
     apply_theme(false);
     let signal: Rc<RefCell<Option<vgui::ReadSignal<bool>>>> = Rc::new(RefCell::new(None));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let signal = signal.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), {
@@ -55,36 +55,27 @@ fn diff_editor_toggle_flips_split_signal() {
             })
         }
     });
-    draw(&mut cx);
-    assert_eq!(
-        signal.borrow().as_ref().unwrap().get(),
-        false,
-        "starts unified"
-    );
+    draw(cx);
+    assert!(!signal.borrow().as_ref().unwrap().get(), "starts unified");
 
     // Toggle is the 96px control at the right of the 400px header (y center 15).
-    click(&mut cx, 344., 15.);
-    draw(&mut cx);
-    assert_eq!(
+    click(cx, 344., 15.);
+    draw(cx);
+    assert!(
         signal.borrow().as_ref().unwrap().get(),
-        true,
         "clicking the mode toggle enables split view"
     );
 
-    click(&mut cx, 344., 15.);
-    draw(&mut cx);
-    assert_eq!(
-        signal.borrow().as_ref().unwrap().get(),
-        false,
-        "toggles back"
-    );
+    click(cx, 344., 15.);
+    draw(cx);
+    assert!(!signal.borrow().as_ref().unwrap().get(), "toggles back");
 }
 
 #[test]
 fn unified_diff_viewer_draws() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             gpui::div()
                 .w(px(420.))
@@ -92,7 +83,7 @@ fn unified_diff_viewer_draws() {
                 .into_any_element()
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }
 
 #[test]
@@ -101,7 +92,7 @@ fn conflict_viewer_draws_both_sides() {
     let text = "context\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> branch\nend";
     let text = text.to_string();
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(move |window, cx| {
+    let (_view, cx) = app.add_window_view(move |window, cx| {
         let text = text.clone();
         vgui::VguiRoot::new(cx, window.window_handle(), move || {
             gpui::div()
@@ -110,5 +101,5 @@ fn conflict_viewer_draws_both_sides() {
                 .into_any_element()
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }

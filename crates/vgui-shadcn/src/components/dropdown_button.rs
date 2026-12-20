@@ -13,6 +13,8 @@ use crate::components::menu::dropdown_menu;
 
 /// A button showing `label` and a trailing chevron; clicking it toggles the
 /// dropdown `items`. Picking an item runs its callback and closes the menu.
+// The view! macro expands explicit prop initializers that Clippy sees as redundant.
+#[allow(clippy::redundant_field_names)]
 pub fn dropdown_button(
     label: String,
     items: impl IntoMenuItems,

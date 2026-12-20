@@ -1,7 +1,7 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
     anchored, deferred, Anchor, Display, FocusHandle, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Pixels, Point, StatefulInteractiveElement, Styled, Window,
+    ParentElement, Pixels, Point, StatefulInteractiveElement, Styled,
 };
 use std::sync::Arc;
 
@@ -84,6 +84,7 @@ pub fn dialog_with_options(
     options: DialogOptions,
 ) -> gpui::AnyElement {
     let state = crate::reactive::get_or_create_slot(|cx| {
+        #[allow(clippy::arc_with_non_send_sync)]
         Arc::new(DialogFocusState {
             content_handle: cx.focus_handle(),
             registration: std::cell::RefCell::new(None),
@@ -344,7 +345,7 @@ mod tests {
         let outside_h: Rc<RefCell<Option<FocusHandle>>> = Rc::new(RefCell::new(None));
 
         let (o, oh, c_close) = (open.clone(), outside_h.clone(), closed.clone());
-        let (_view, mut cx) = app.add_window_view(|window, cx| {
+        let (_view, cx) = app.add_window_view(|window, cx| {
             let outside = cx.focus_handle();
             *oh.borrow_mut() = Some(outside.clone());
             crate::VguiRoot::new(cx, window.window_handle(), move || {
@@ -371,7 +372,7 @@ mod tests {
                 let _ = window.draw(cx);
             });
         };
-        draw(&mut cx);
+        draw(cx);
 
         let outside = outside_h.borrow().as_ref().unwrap().clone();
 
@@ -385,9 +386,9 @@ mod tests {
         });
         // Two passes plus a deferred-callback pump so the open transition's
         // `cx.defer` focus move executes.
-        draw(&mut cx);
+        draw(cx);
         cx.update(|_, _| {});
-        draw(&mut cx);
+        draw(cx);
         cx.update(|window, _cx| {
             assert!(
                 !outside.is_focused(window),
@@ -409,9 +410,9 @@ mod tests {
 
         // Closing restores focus to the saved background element.
         open.set(false);
-        draw(&mut cx);
+        draw(cx);
         cx.update(|_, _| {});
-        draw(&mut cx);
+        draw(cx);
         cx.update(|window, _cx| {
             assert!(
                 outside.is_focused(window),

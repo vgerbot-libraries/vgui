@@ -6,8 +6,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gpui::{
-    point, px, App, IntoElement, KeyDownEvent, Keystroke, Modifiers, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, TestAppContext, VisualTestContext,
+    point, px, App, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, ParentElement, TestAppContext, VisualTestContext,
 };
 use vgui_shadcn::prelude::*;
 
@@ -55,19 +55,6 @@ fn drag(cx: &mut VisualTestContext, x0: f32, y0: f32, x1: f32, y1: f32) {
     mouse_up(cx, x1, y1);
 }
 
-fn key(cx: &mut VisualTestContext, key: &str, modifiers: Modifiers) {
-    cx.simulate_event(KeyDownEvent {
-        keystroke: Keystroke {
-            modifiers,
-            key: key.into(),
-            key_char: None,
-        },
-        is_held: false,
-        prefer_character_input: false,
-    });
-    draw(cx);
-}
-
 fn test_layout(with_edge: bool) -> DockLayout {
     let center = DockNode::horizontal(
         "root",
@@ -108,7 +95,6 @@ fn registry() -> DockPanelRegistry {
 struct Harness {
     controller: DockController,
     changes: Rc<Cell<usize>>,
-    detached: Rc<RefCell<Vec<String>>>,
 }
 
 fn update(cx: &mut VisualTestContext, f: impl FnOnce(&mut App)) {
@@ -121,7 +107,7 @@ fn mount(layout: DockLayout, test: impl FnOnce(&mut VisualTestContext, Harness))
     let slot = Rc::new(RefCell::new(None::<DockController>));
     let changes = Rc::new(Cell::new(0usize));
     let detached = Rc::new(RefCell::new(Vec::<String>::new()));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let slot = slot.clone();
         let changes = changes.clone();
         let detached = detached.clone();
@@ -143,14 +129,13 @@ fn mount(layout: DockLayout, test: impl FnOnce(&mut VisualTestContext, Harness))
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     let controller = slot.borrow().clone().expect("controller created");
     test(
-        &mut cx,
+        cx,
         Harness {
             controller,
             changes,
-            detached,
         },
     );
 }
@@ -202,7 +187,7 @@ fn dragging_tab_to_other_leaf_moves_panel_instance() {
 #[test]
 fn edge_open_close_and_zoom_are_transient() {
     mount(test_layout(true), |cx, harness| {
-        assert_eq!(harness.controller.snapshot().left.root.is_some(), true);
+        assert!(harness.controller.snapshot().left.root.is_some());
         assert_eq!(harness.changes.get(), 0);
 
         let size = harness.controller.snapshot().left.size;

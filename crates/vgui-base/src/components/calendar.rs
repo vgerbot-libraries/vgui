@@ -23,6 +23,14 @@ pub type CalendarStyle = Rc<dyn Fn() -> Css>;
 pub type CalendarDayStyle = Rc<dyn Fn(bool) -> Css>;
 /// Day-cell style factory with range and disabled state.
 pub type CalendarStateStyle = Rc<dyn Fn(CalendarDayState) -> Css>;
+/// Called when a complete date range is selected.
+pub type RangeChangeHandler = Rc<dyn Fn(DateRange, &mut App)>;
+/// Called when the first endpoint of a range is selected.
+pub type RangeStartHandler = Rc<dyn Fn(Date, &mut App)>;
+/// Called when the visible month changes.
+pub type CalendarNavigationHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+/// Called when a calendar day is activated.
+pub type CalendarDayHandler = Rc<dyn Fn(Date, &mut Window, &mut App)>;
 
 /// Visual state supplied to a day-cell style factory.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -31,15 +39,6 @@ pub struct CalendarDayState {
     pub range_endpoint: bool,
     pub in_range: bool,
     pub disabled: bool,
-}
-
-impl CalendarDayState {
-    fn selected_only(selected: bool) -> Self {
-        Self {
-            selected,
-            ..Self::default()
-        }
-    }
 }
 
 const WEEKDAYS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -203,9 +202,9 @@ pub struct RangeCalendarProps {
     /// First endpoint of a range currently being selected.
     pub range_start: Option<Date>,
     /// Called with `(start, end)` after the second valid endpoint.
-    pub on_change: Rc<dyn Fn(DateRange, &mut App)>,
+    pub on_change: RangeChangeHandler,
     /// Called after the first endpoint is chosen or a new selection starts.
-    pub on_start: Option<Rc<dyn Fn(Date, &mut App)>>,
+    pub on_start: Option<RangeStartHandler>,
     pub styles: CalendarStyles,
     pub constraints: CalendarConstraints,
     pub initial_month: Option<(i32, u32)>,
@@ -215,7 +214,7 @@ pub struct RangeCalendarProps {
 impl RangeCalendarProps {
     pub fn new(
         value: Option<DateRange>,
-        on_change: Rc<dyn Fn(DateRange, &mut App)>,
+        on_change: RangeChangeHandler,
         styles: CalendarStyles,
     ) -> Self {
         Self {
@@ -321,7 +320,7 @@ pub fn leading_days(year: i32, month: u32, first_day_of_week: u32) -> u32 {
 /// Number of week rows occupied by a month.
 pub fn week_count(year: i32, month: u32, first_day_of_week: u32) -> u32 {
     let leading = leading_days(year, month, first_day_of_week);
-    (leading + days_in_month(year, month) + 6) / 7
+    (leading + days_in_month(year, month)).div_ceil(7)
 }
 
 fn nav_button(
@@ -362,15 +361,15 @@ struct CalendarFrame {
     first_day_of_week: u32,
     constraints: CalendarConstraints,
     styles: CalendarStyles,
-    on_prev: Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
-    on_next: Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
+    on_prev: CalendarNavigationHandler,
+    on_next: CalendarNavigationHandler,
 }
 
 fn render_calendar_frame(
     frame: CalendarFrame,
     state_for_date: impl Fn(Date) -> CalendarDayState,
-    on_day: Rc<dyn Fn(Date, &mut Window, &mut App)>,
-    on_hover_day: Option<Rc<dyn Fn(Date, &mut Window, &mut App)>>,
+    on_day: CalendarDayHandler,
+    on_hover_day: Option<CalendarDayHandler>,
 ) -> AnyElement {
     let CalendarFrame {
         year,

@@ -7,13 +7,12 @@ use super::calendar::{
     CalendarProps, CalendarSelect, CalendarStyles, Date, DateRange, RangeCalendarProps,
 };
 use gpui::{
-    px, AnyElement, App, ClickEvent, Focusable, InteractiveElement, IntoElement, KeyDownEvent,
-    MouseButton, MouseDownEvent, ParentElement, Point, Role, StatefulInteractiveElement, Styled,
-    Window,
+    AnyElement, App, ClickEvent, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, ParentElement, Role, StatefulInteractiveElement, Styled, Window,
 };
 use vgui::{
-    create_signal, floating_at_with_options, next_auto_id, set_timeout, show, Css, FloatingOptions,
-    NodeRef, Placement, ReadSignal, WriteSignal,
+    create_signal, floating_at_with_options, next_auto_id, show, Css, FloatingOptions, NodeRef,
+    Placement, ReadSignal, WriteSignal,
 };
 
 /// Date selection callback receiving `(year, month, day)`.
@@ -299,7 +298,6 @@ fn trigger_element(
 fn floating_panel(
     shell: &PickerShell,
     options: &DatePickerOptions,
-    panel_style: Css,
     content: AnyElement,
 ) -> AnyElement {
     let panel_ref = shell.panel_ref.clone();
@@ -380,7 +378,7 @@ pub fn date_picker(props: DatePickerProps) -> AnyElement {
         })
         .child(calendar)
         .into_any_element();
-    let popup = floating_panel(&shell, &options, styles.panel, calendar);
+    let popup = floating_panel(&shell, &options, calendar);
 
     gpui::div()
         .relative()
@@ -499,7 +497,7 @@ pub fn range_date_picker(props: RangeDatePickerProps) -> AnyElement {
         })
         .child(calendar)
         .into_any_element();
-    let popup = floating_panel(&shell, &options, styles.panel, calendar);
+    let popup = floating_panel(&shell, &options, calendar);
 
     gpui::div()
         .relative()

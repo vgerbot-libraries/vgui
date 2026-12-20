@@ -1,9 +1,7 @@
 //! Headless drawer behavior built on the modal dialog primitive.
 
-use gpui::{AnyElement, App, IntoElement, ParentElement};
+use gpui::{AnyElement, App, ParentElement};
 use vgui::{dialog_with_options, Css, DialogAlignment, DialogOptions};
-
-use super::dialog::{dialog, DialogProps};
 
 /// The edge of the window from which a drawer enters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

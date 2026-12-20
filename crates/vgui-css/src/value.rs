@@ -183,7 +183,7 @@ pub(crate) fn parse_length(tokens: &[TokenTree]) -> Option<LengthVal> {
     }
     if tokens.len() == 1 {
         if let TokenTree::Ident(id) = &tokens[0] {
-            if id.to_string() == "auto" {
+            if id == "auto" {
                 return Some(LengthVal {
                     kind: LengthKind::Auto,
                     n: 0.0,
@@ -328,7 +328,7 @@ pub(crate) fn expand_box_edges(values: &[LengthVal]) -> syn::Result<[LengthVal; 
         ]),
         n => Err(syn::Error::new(
             values
-                .get(0)
+                .first()
                 .map(|v| v.span)
                 .unwrap_or_else(Span::call_site),
             format!("expected 1, 2, or 4 values, got {n}"),

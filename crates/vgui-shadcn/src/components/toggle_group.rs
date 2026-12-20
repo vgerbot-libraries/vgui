@@ -5,6 +5,8 @@ use vgui_base::components::toggle::{toggle as base_toggle, ToggleProps};
 use vgui_base::components::toggle_group::{
     next_toggle_states, toggle_group as base_toggle_group, ToggleGroupProps,
 };
+/// Called with the complete pressed state after a toggle-group change.
+pub type ToggleGroupChangeHandler = Box<dyn Fn(Vec<bool>, &mut gpui::App)>;
 use vgui_base::state_style::StateStyles;
 
 fn toggle_styles() -> StateStyles {
@@ -43,7 +45,7 @@ pub fn toggle_group(
     single: bool,
     disabled: bool,
     vertical: bool,
-    on_change: Box<dyn Fn(Vec<bool>, &mut gpui::App)>,
+    on_change: ToggleGroupChangeHandler,
     children: Vec<gpui::AnyElement>,
 ) -> gpui::AnyElement {
     let pressed = Rc::new(pressed);

@@ -22,6 +22,17 @@ pub const DEFAULT_EDGE_SIZE: f32 = 280.0;
 
 /// A body factory for one dock panel.
 pub type PanelBody = Rc<dyn Fn() -> AnyElement>;
+/// Registered panel bodies and persisted panel data keyed by panel id.
+pub type DockViews =
+    Rc<std::cell::RefCell<HashMap<String, (String, serde_json::Value, Rc<PanelView>)>>>;
+/// Called after a dock layout changes.
+pub type DockChangeHandler = Rc<dyn Fn(DockLayout, &mut App)>;
+/// Mutable dock layout change callback storage.
+pub type DockChangeSink = Rc<std::cell::RefCell<Option<DockChangeHandler>>>;
+/// Called when a panel is detached from the dock.
+pub type DockDetachHandler = Rc<dyn Fn(String, &mut App)>;
+/// Mutable panel detachment callback storage.
+pub type DockDetachSink = Rc<std::cell::RefCell<Option<DockDetachHandler>>>;
 
 /// Immutable factory product for a panel instance.
 pub struct PanelView {
@@ -604,8 +615,6 @@ pub struct EdgeGesture {
 #[derive(Clone, Debug)]
 pub(crate) struct ColumnGesture {
     pub node_id: String,
-    pub panel_id: String,
-    pub start_x: f32,
     pub start_order: Vec<String>,
     pub order: Vec<String>,
 }
@@ -665,7 +674,7 @@ pub struct DockRuntime {
     pub edge: Option<EdgeGesture>,
     pub focused_split: Option<String>,
     pub focused_edge: Option<DockRegion>,
-    pub column: Option<ColumnGesture>,
+    column: Option<ColumnGesture>,
     pub tab_insert: Option<(String, usize)>,
     pub zoomed_leaf: Option<String>,
     pub edge_rails: Vec<DockRegion>,
@@ -673,13 +682,13 @@ pub struct DockRuntime {
     pub tab_refs: Rc<std::cell::RefCell<HashMap<String, NodeRef>>>,
     pub tab_focus: Rc<std::cell::RefCell<HashMap<String, gpui::FocusHandle>>>,
     pub hits: Rc<std::cell::RefCell<Vec<LeafHit>>>,
-    pub views: Rc<std::cell::RefCell<HashMap<String, (String, serde_json::Value, Rc<PanelView>)>>>,
+    pub views: DockViews,
     pub root_bounds: Option<gpui::Bounds<gpui::Pixels>>,
     instance: Rc<()>,
     pub width: f32,
     pub height: f32,
-    pub on_change: Rc<std::cell::RefCell<Option<Rc<dyn Fn(DockLayout, &mut App)>>>>,
-    pub on_detach: Rc<std::cell::RefCell<Option<Rc<dyn Fn(String, &mut App)>>>>,
+    pub on_change: DockChangeSink,
+    pub on_detach: DockDetachSink,
 }
 
 impl DockRuntime {
@@ -752,10 +761,6 @@ impl DockController {
     #[doc(hidden)]
     pub fn with_state<R>(&self, f: impl FnOnce(&DockRuntime) -> R) -> R {
         self.store.with(f)
-    }
-
-    pub(crate) fn current(&self, cx: &App) -> DockRuntime {
-        self.store.get_with(cx)
     }
 
     pub fn to_json_string(&self) -> Result<String, serde_json::Error> {
@@ -1280,7 +1285,7 @@ impl DockController {
     }
 
     #[doc(hidden)]
-    pub fn preview_split(&self, position: f32, extent: f32, cx: &mut App) {
+    pub fn preview_split(&self, position: f32, _extent: f32, cx: &mut App) {
         self.set_store.update(cx, |state| {
             if let Some(gesture) = &mut state.split {
                 let delta = position - gesture.start_position;
@@ -1407,28 +1412,6 @@ impl DockController {
         });
         if changed {
             self.changed(cx);
-        }
-    }
-
-    pub(crate) fn begin_column(&self, node_id: &str, panel_id: &str, start_x: f32, cx: &mut App) {
-        let order = self.store.with(|state| {
-            find_leaf(&state.layout, node_id).map(|node| match node {
-                DockNode::Leaf { panels, .. } => {
-                    panels.iter().map(|panel| panel.id.clone()).collect()
-                }
-                DockNode::Split { .. } => Vec::new(),
-            })
-        });
-        if let Some(order) = order {
-            self.set_store.update(cx, |state| {
-                state.column = Some(ColumnGesture {
-                    node_id: node_id.to_string(),
-                    panel_id: panel_id.to_string(),
-                    start_x,
-                    start_order: order.clone(),
-                    order,
-                });
-            });
         }
     }
 
@@ -1689,13 +1672,6 @@ pub fn leaf_panels(node: &DockNode) -> Option<&[PanelState]> {
     }
 }
 
-fn leaf_panels_mut(node: &mut DockNode) -> Option<&mut Vec<PanelState>> {
-    match node {
-        DockNode::Leaf { panels, .. } => Some(panels),
-        DockNode::Split { .. } => None,
-    }
-}
-
 #[doc(hidden)]
 pub fn find_leaf<'a>(layout: &'a DockLayout, id: &str) -> Option<&'a DockNode> {
     regions(layout)
@@ -1704,8 +1680,14 @@ pub fn find_leaf<'a>(layout: &'a DockLayout, id: &str) -> Option<&'a DockNode> {
 }
 
 fn find_leaf_mut<'a>(layout: &'a mut DockLayout, id: &str) -> Option<&'a mut DockNode> {
-    for region in regions(layout) {
-        if let Some(root) = layout.root_mut(region).as_deref_mut() {
+    let roots = [
+        &mut layout.center,
+        &mut layout.left.root,
+        &mut layout.right.root,
+        &mut layout.bottom.root,
+    ];
+    for root in roots {
+        if let Some(root) = root.as_deref_mut() {
             if let Some(node) = find_node_mut(root, id) {
                 return Some(node);
             }
@@ -1817,10 +1799,6 @@ fn leaf_for_panel(layout: &DockLayout, panel_id: &str) -> Option<String> {
         .find_map(|region| layout.root(region).and_then(|root| visit(root, panel_id)))
 }
 
-fn region_of_leaf(layout: &DockLayout, leaf_id: &str) -> Option<DockRegion> {
-    leaf_region(layout, leaf_id)
-}
-
 fn leaf_region(layout: &DockLayout, leaf_id: &str) -> Option<DockRegion> {
     regions(layout).into_iter().find(|region| {
         layout
@@ -1879,9 +1857,7 @@ fn collect_ids(node: &DockNode, nodes: &mut HashSet<String>, panels: &mut HashSe
 }
 
 fn remove_panel(layout: &DockLayout, panel_id: &str) -> Option<DockLayout> {
-    if layout.panel(panel_id).is_none() {
-        return None;
-    }
+    layout.panel(panel_id)?;
     let mut next = layout.clone();
     for region in regions(&next) {
         if let Some(root) = next.root_mut(region).take() {
@@ -1945,9 +1921,7 @@ fn plan_reorder(
     index: usize,
 ) -> Option<DockLayout> {
     let source_leaf = leaf_for_panel(layout, panel_id)?;
-    if find_leaf(layout, target_leaf).is_none() {
-        return None;
-    }
+    find_leaf(layout, target_leaf)?;
     if source_leaf == target_leaf {
         let mut next = layout.clone();
         let leaf = find_leaf_mut(&mut next, target_leaf)?;

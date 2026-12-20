@@ -94,7 +94,7 @@ fn with_grid(areas: Vec<GridArea>, test: impl FnOnce(&mut VisualTestContext, Har
     let controller_slot = Rc::new(RefCell::new(None::<GridController>));
     let events = Rc::new(RefCell::new(Vec::<GridEvent>::new()));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let controller_slot = controller_slot.clone();
         let events = events.clone();
         move |window, cx| {
@@ -130,14 +130,14 @@ fn with_grid(areas: Vec<GridArea>, test: impl FnOnce(&mut VisualTestContext, Har
             })
         }
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 
     let controller = controller_slot
         .borrow()
         .clone()
         .expect("grid controller created during render");
-    test(&mut cx, Harness { controller, events });
+    test(cx, Harness { controller, events });
 }
 
 fn change_count(events: &[GridEvent]) -> usize {

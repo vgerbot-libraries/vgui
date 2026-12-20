@@ -8,7 +8,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
-    point, px, AnyElement, App, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
+    point, px, AnyElement, IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
     ParentElement, Styled, TestAppContext, VisualTestContext,
 };
 use vgui_base::components::questionnaire::QuestionnaireController;
@@ -56,7 +56,7 @@ fn nested_form_validation_and_submit_restore_the_outer_scope() {
     let inner = Rc::new(RefCell::new(None::<FormController>));
 
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let outer_submits = outer_submits.clone();
         let inner_submits = inner_submits.clone();
         let outer = outer.clone();
@@ -113,7 +113,7 @@ fn nested_form_validation_and_submit_restore_the_outer_scope() {
         }
     });
 
-    draw(&mut cx);
+    draw(cx);
     let outer = outer.borrow().clone().expect("outer controller");
     let inner = inner.borrow().clone().expect("inner controller");
 
@@ -139,7 +139,7 @@ fn questionnaire_controller_finishes_once_and_preserves_back_answers() {
     let controller_slot = Rc::new(RefCell::new(None::<QuestionnaireController>));
 
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let finishes = finishes.clone();
         let answers = answers.clone();
         let controller_slot = controller_slot.clone();
@@ -168,7 +168,7 @@ fn questionnaire_controller_finishes_once_and_preserves_back_answers() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
     let controller = controller_slot
         .borrow()
@@ -197,7 +197,7 @@ fn managed_toast_does_not_rearm_on_redraw_and_dismiss_cancels_its_timer() {
     apply_theme(false);
     let manager_slot = Rc::new(RefCell::new(None::<ToastManager>));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let manager_slot = manager_slot.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -207,25 +207,25 @@ fn managed_toast_does_not_rearm_on_redraw_and_dismiss_cancels_its_timer() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     let manager = manager_slot.borrow().clone().expect("toast manager");
 
-    let first = cx.update(|_, cx| {
+    let _first = cx.update(|_, cx| {
         manager.push(
             ToastItem::new(0, "Saved").duration(Some(Duration::from_secs(2))),
             cx,
         )
     });
-    draw(&mut cx);
+    draw(cx);
 
     // Redraw halfway through the lifetime. Rearming from the latest render
     // would move dismissal beyond two seconds from the original push.
     cx.executor().advance_clock(Duration::from_millis(1500));
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
     cx.executor().advance_clock(Duration::from_millis(600));
     cx.run_until_parked();
-    draw(&mut cx);
+    draw(cx);
     assert!(manager.toasts().is_empty());
 
     let second = cx.update(|_, cx| {
@@ -240,7 +240,7 @@ fn managed_toast_does_not_rearm_on_redraw_and_dismiss_cancels_its_timer() {
         );
         id
     });
-    draw(&mut cx);
+    draw(cx);
     assert_eq!(manager.toasts().len(), 1);
     assert_eq!(manager.toasts()[0].id, second);
 
@@ -258,7 +258,7 @@ fn managed_toast_does_not_rearm_on_redraw_and_dismiss_cancels_its_timer() {
         );
         manager.clear(cx);
     });
-    draw(&mut cx);
+    draw(cx);
     assert!(manager.toasts().is_empty());
 }
 
@@ -267,7 +267,7 @@ fn settings_text_and_number_rows_keep_their_values_independent() {
     apply_theme(false);
     let controller_slot = Rc::new(RefCell::new(None::<SettingsController>));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let controller_slot = controller_slot.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -288,7 +288,7 @@ fn settings_text_and_number_rows_keep_their_values_independent() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     let controller = controller_slot
         .borrow()
         .clone()
@@ -316,7 +316,7 @@ fn settings_text_and_number_rows_keep_their_values_independent() {
     cx.simulate_keystrokes("ctrl-a");
     cx.simulate_input("5");
     cx.run_until_parked();
-    draw(&mut cx);
+    draw(cx);
 
     let snapshot = controller.snapshot();
     assert_eq!(snapshot.string("host"), Some("example.test"));
@@ -326,7 +326,7 @@ fn settings_text_and_number_rows_keep_their_values_independent() {
 
     // Updating one key must not change another row's value.
     cx.update(|_, cx| controller.set_string("host", "example.org", cx));
-    draw(&mut cx);
+    draw(cx);
     let snapshot = controller.snapshot();
     assert_eq!(snapshot.string("host"), Some("example.org"));
     assert_eq!(snapshot.string("nickname"), Some("ada"));
@@ -339,7 +339,7 @@ fn attachment_retry_and_remove_forward_stable_ids() {
     apply_theme(false);
     let events = Rc::new(RefCell::new(Vec::<(&'static str, String)>::new()));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let events = events.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -374,14 +374,14 @@ fn attachment_retry_and_remove_forward_stable_ids() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
     // Each 280px card places Retry immediately before its remove control.
     // Activate the first retry and the second card's remove button.
-    click(&mut cx, 214., 36.);
-    draw(&mut cx);
-    click(&mut cx, 258., 91.);
-    draw(&mut cx);
+    click(cx, 214., 36.);
+    draw(cx);
+    click(cx, 258., 91.);
+    draw(cx);
 
     let events = events.borrow();
     assert_eq!(

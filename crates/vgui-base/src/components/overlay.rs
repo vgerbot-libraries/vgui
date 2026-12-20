@@ -11,6 +11,9 @@ use vgui::{
     Placement,
 };
 
+/// Called when dismissible overlay content requests closure.
+pub type OverlayCloseHandler = Rc<dyn Fn(&mut App)>;
+
 /// Props for a controlled tooltip.
 pub struct TooltipProps {
     pub open: bool,
@@ -78,7 +81,7 @@ pub fn hover_tooltip(trigger: AnyElement, text: String, style: Css) -> AnyElemen
 pub struct PopoverOptions {
     pub placement: Placement,
     /// Called for an outside mouse press or Escape when enabled.
-    pub on_close: Option<Rc<dyn Fn(&mut App)>>,
+    pub on_close: Option<OverlayCloseHandler>,
     pub close_on_escape: bool,
     /// Return focus to the anchor after dismissal.
     pub restore_focus: bool,

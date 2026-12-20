@@ -1,5 +1,7 @@
 use vgui::prelude::*;
-use vgui_base::components::slider::{slider as base_slider, SliderProps, SliderStyles};
+use vgui_base::components::slider::{
+    slider as base_slider, SliderChangeHandler, SliderProps, SliderStyles,
+};
 
 #[vgui_component]
 pub fn slider(
@@ -7,7 +9,7 @@ pub fn slider(
     min: f64,
     max: f64,
     step: f64,
-    on_change: Box<dyn Fn(f64, &mut gpui::App) + 'static>,
+    on_change: SliderChangeHandler,
 ) -> impl gpui::IntoElement {
     base_slider(SliderProps {
         value,

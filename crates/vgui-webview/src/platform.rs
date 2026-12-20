@@ -5,11 +5,16 @@ mod linux;
 #[cfg(all(feature = "native", not(target_os = "linux")))]
 mod unsupported;
 
-use std::{cell::Cell, rc::Rc};
+#[cfg(all(feature = "native", not(target_family = "wasm")))]
+use std::rc::Rc;
 
-use gpui::{App, Bounds, Pixels, Task, Window};
+#[cfg(all(feature = "native", not(target_family = "wasm")))]
+use gpui::{App, Window};
+use gpui::{Bounds, Pixels, Task};
 
-use crate::{Document, LoadEvent, WebViewError, WebViewTheme};
+#[cfg(all(feature = "native", not(target_family = "wasm")))]
+use crate::Document;
+use crate::{WebViewError, WebViewTheme};
 
 #[cfg(all(feature = "native", target_os = "linux"))]
 use linux as imp;
@@ -20,7 +25,6 @@ use unsupported as imp;
 pub(crate) struct NativeWebView {
     inner: imp::Native,
     webview: Rc<wry::WebView>,
-    scale: Cell<f32>,
 }
 
 #[cfg(all(feature = "native", not(target_family = "wasm")))]
@@ -35,7 +39,6 @@ impl NativeWebView {
         Ok(Self {
             inner,
             webview: Rc::new(webview),
-            scale: Cell::new(window.scale_factor()),
         })
     }
 
@@ -77,10 +80,13 @@ impl NativeWebView {
 
     pub fn evaluate_script(&self, script: String) -> Task<Result<String, WebViewError>> {
         let (sender, receiver) = futures::channel::oneshot::channel();
+        let sender = std::sync::Mutex::new(Some(sender));
         let submitted = self
             .webview
             .evaluate_script_with_callback(&script, move |result| {
-                let _ = sender.send(result);
+                if let Some(sender) = sender.lock().expect("script callback lock").take() {
+                    let _ = sender.send(result);
+                }
             });
         if let Err(error) = submitted {
             return Task::ready(Err(native_error(error)));
@@ -120,7 +126,6 @@ impl NativeWebView {
         visible: Bounds<Pixels>,
         scale: f32,
     ) -> Result<(), WebViewError> {
-        self.scale.set(scale);
         self.inner
             .set_geometry(&self.webview, document, visible, scale)
     }
@@ -140,17 +145,6 @@ pub(crate) struct NativeWebView;
 
 #[cfg(not(all(feature = "native", not(target_family = "wasm"))))]
 impl NativeWebView {
-    pub fn attach(
-        _document: Document,
-        _shared: Rc<crate::runtime::Shared>,
-        _window: &mut Window,
-        _cx: &mut App,
-    ) -> Result<Self, WebViewError> {
-        Err(WebViewError::Unsupported(
-            "vgui-webview was built without native support",
-        ))
-    }
-
     pub fn load_url(&self, _url: &str) -> Result<(), WebViewError> {
         Err(WebViewError::NotAttached)
     }
@@ -187,22 +181,8 @@ impl NativeWebView {
     pub fn set_visible(&self, _visible: bool) -> Result<(), WebViewError> {
         Ok(())
     }
-    pub fn set_native_visible(&self, _visible: bool) -> Result<(), WebViewError> {
-        Ok(())
-    }
     pub fn set_bounds(&self, _bounds: Bounds<Pixels>, _scale: f32) -> Result<(), WebViewError> {
-        Ok(())
-    }
-    pub fn set_geometry(
-        &self,
-        _document: Bounds<Pixels>,
-        _visible: Bounds<Pixels>,
-        _scale: f32,
-    ) -> Result<(), WebViewError> {
         Ok(())
     }
     pub fn release_keyboard(&self) {}
 }
-
-#[allow(dead_code)]
-fn _load_event_shape(_: LoadEvent) {}

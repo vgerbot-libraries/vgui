@@ -31,21 +31,11 @@ impl Selection {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SearchOptions {
     pub query: String,
     pub case_sensitive: bool,
     pub whole_word: bool,
-}
-
-impl Default for SearchOptions {
-    fn default() -> Self {
-        Self {
-            query: String::new(),
-            case_sensitive: false,
-            whole_word: false,
-        }
-    }
 }
 
 /// Find non-overlapping literal matches. All returned offsets are UTF-8 bytes.

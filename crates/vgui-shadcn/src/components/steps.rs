@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui::{px, AnyElement, IntoElement};
 use vgui::prelude::*;
 use vgui_base::components::steps::{
-    steps as base_steps, StepItem, StepStatus, StepsProps, StepsStyles,
+    steps as base_steps, StepItem, StepSelectHandler, StepStatus, StepsProps, StepsStyles,
 };
 
 pub use vgui_base::components::steps::{can_select_step, StepperState, StepsOrientation};
@@ -102,7 +102,7 @@ pub fn steps_styles() -> StepsStyles {
 pub fn steps(
     items: Vec<StepItem>,
     state: StepperState,
-    on_select: Option<Rc<dyn Fn(usize, &mut gpui::App)>>,
+    on_select: Option<StepSelectHandler>,
 ) -> AnyElement {
     base_steps(StepsProps {
         items,
@@ -117,7 +117,7 @@ pub fn steps(
 pub fn vertical_steps(
     items: Vec<StepItem>,
     current: usize,
-    on_select: Option<Rc<dyn Fn(usize, &mut gpui::App)>>,
+    on_select: Option<StepSelectHandler>,
 ) -> AnyElement {
     steps(
         items,

@@ -140,7 +140,7 @@ pub(crate) fn parse_element_or_fragment(tokens: &[TokenTree], i: &mut usize) -> 
                 ));
             }
             *i += 1;
-            if close.to_string() != tag.to_string() {
+            if tag != close {
                 return Err(syn::Error::new(close.span(), "mismatched closing tag"));
             }
             break;
@@ -238,7 +238,7 @@ pub(crate) fn parse_attr(tokens: &[TokenTree], i: &mut usize) -> syn::Result<Att
                     if *i < tokens.len() && is_punct(&tokens[*i], ':') {
                         *i += 1;
                         match tokens.get(*i) {
-                            Some(TokenTree::Ident(name)) if name.to_string() == "preview" => {
+                            Some(TokenTree::Ident(name)) if name == "preview" => {
                                 *i += 1;
                                 AttrKind::DragPreview
                             }

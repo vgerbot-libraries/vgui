@@ -20,7 +20,7 @@ pub struct LabelTarget {
 
 thread_local! {
     static REGISTRY: RefCell<HashMap<String, FocusHandle>> = RefCell::new(HashMap::new());
-    static SCOPE_STACK: RefCell<Vec<Vec<LabelTarget>>> = RefCell::new(Vec::new());
+    static SCOPE_STACK: RefCell<Vec<Vec<LabelTarget>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Register a focus handle under an id string (called by text_input/range_input

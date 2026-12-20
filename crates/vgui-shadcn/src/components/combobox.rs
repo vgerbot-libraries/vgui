@@ -7,10 +7,11 @@
 
 use std::rc::Rc;
 
-use gpui::{AnyElement, App, Refineable, StyleRefinement, Styled};
+use gpui::{AnyElement, Refineable, StyleRefinement, Styled};
 use vgui::{css, Css};
 use vgui_base::components::combobox::{
-    combobox as base_combobox, ComboboxProps as BaseComboboxProps, ComboboxStyles,
+    combobox as base_combobox, ComboboxChangeHandler, ComboboxProps as BaseComboboxProps,
+    ComboboxStyles,
 };
 use vgui_base::state_style::chain;
 
@@ -24,7 +25,7 @@ pub fn combobox(
     options: Vec<String>,
     initial: impl Into<String>,
     placeholder: impl Into<String>,
-    on_change: Rc<dyn Fn(String, &mut App)>,
+    on_change: ComboboxChangeHandler,
 ) -> AnyElement {
     let option = Rc::new(|highlighted: bool| {
         let layout = css! {

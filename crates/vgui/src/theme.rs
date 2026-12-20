@@ -8,7 +8,9 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::{Path, PathBuf};
+#[cfg(not(target_family = "wasm"))]
+use std::path::Path;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -693,7 +695,7 @@ pub enum ThemePreset {
 
 impl ThemePreset {
     /// Find a built-in preset by name, or a custom definition in `custom`.
-    pub fn lookup<'a>(name: &str, custom: &'a [Rc<ThemeDefinition>]) -> Option<Self> {
+    pub fn lookup(name: &str, custom: &[Rc<ThemeDefinition>]) -> Option<Self> {
         let name = name.trim();
         match name.to_ascii_lowercase().as_str() {
             "light" | "default-light" | "default light" => Some(Self::Light),
@@ -1490,6 +1492,43 @@ fn read_theme_bytes(path: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>, ThemeErro
 }
 
 #[cfg(not(target_family = "wasm"))]
+fn parse_theme_files(
+    files: &BTreeMap<PathBuf, Vec<u8>>,
+) -> Result<BTreeMap<String, RegistryEntry>, ThemeError> {
+    let mut all = Vec::new();
+    for (path, bytes) in files {
+        let json = std::str::from_utf8(bytes).map_err(|_| ThemeError::InvalidToken {
+            theme: path.display().to_string(),
+            token: "encoding".into(),
+            message: "theme JSON must be UTF-8".into(),
+        })?;
+        let set = ThemeSet::from_json(json).map_err(|error| match error {
+            ThemeError::Json { source, .. } => ThemeError::Json {
+                path: Some(path.clone()),
+                source,
+            },
+            other => other,
+        })?;
+        all.extend(set.themes.into_iter().map(|definition| {
+            let mut definition = definition;
+            definition.name = definition.name.trim().to_owned();
+            (definition, path.clone())
+        }));
+    }
+    let mut prepared = BTreeMap::new();
+    for (definition, path) in all {
+        let mut one = prepare_definitions([definition])?;
+        let (name, mut entry) = one.pop_first().expect("one definition");
+        if prepared.contains_key(&name) {
+            return Err(ThemeError::DuplicateName(name));
+        }
+        entry.source = Some(path);
+        prepared.insert(name, entry);
+    }
+    Ok(prepared)
+}
+
+#[cfg(not(target_family = "wasm"))]
 #[cfg(test)]
 mod registry_tests {
     use super::*;
@@ -1536,40 +1575,4 @@ mod registry_tests {
         assert_eq!(definition.mode, ThemeMode::Dark);
         assert!(!definition.tokens.is_empty());
     }
-}
-
-fn parse_theme_files(
-    files: &BTreeMap<PathBuf, Vec<u8>>,
-) -> Result<BTreeMap<String, RegistryEntry>, ThemeError> {
-    let mut all = Vec::new();
-    for (path, bytes) in files {
-        let json = std::str::from_utf8(bytes).map_err(|_| ThemeError::InvalidToken {
-            theme: path.display().to_string(),
-            token: "encoding".into(),
-            message: "theme JSON must be UTF-8".into(),
-        })?;
-        let set = ThemeSet::from_json(json).map_err(|error| match error {
-            ThemeError::Json { source, .. } => ThemeError::Json {
-                path: Some(path.clone()),
-                source,
-            },
-            other => other,
-        })?;
-        all.extend(set.themes.into_iter().map(|definition| {
-            let mut definition = definition;
-            definition.name = definition.name.trim().to_owned();
-            (definition, path.clone())
-        }));
-    }
-    let mut prepared = BTreeMap::new();
-    for (definition, path) in all {
-        let mut one = prepare_definitions([definition])?;
-        let (name, mut entry) = one.pop_first().expect("one definition");
-        if prepared.contains_key(&name) {
-            return Err(ThemeError::DuplicateName(name));
-        }
-        entry.source = Some(path);
-        prepared.insert(name, entry);
-    }
-    Ok(prepared)
 }

@@ -47,7 +47,7 @@ fn table_header_cycles_sort() {
     apply_theme(false);
     let mut app = TestAppContext::single();
     let handle: TableHandle = Rc::new(RefCell::new(None));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let handle = handle.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -64,21 +64,21 @@ fn table_header_cycles_sort() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     let state = || handle.borrow().as_ref().unwrap().get();
 
-    click(&mut cx, 40., 12.);
-    draw(&mut cx);
+    click(cx, 40., 12.);
+    draw(cx);
     assert_eq!(state().sort_col, Some(0));
     assert!(state().sort_asc, "first header click sorts ascending");
 
-    click(&mut cx, 40., 12.);
-    draw(&mut cx);
+    click(cx, 40., 12.);
+    draw(cx);
     assert_eq!(state().sort_col, Some(0));
     assert!(!state().sort_asc, "second click sorts descending");
 
-    click(&mut cx, 40., 12.);
-    draw(&mut cx);
+    click(cx, 40., 12.);
+    draw(cx);
     assert_eq!(state().sort_col, None, "third click clears the sort");
 }
 
@@ -88,7 +88,7 @@ fn table_selection_tracks_original_index_through_sort() {
     apply_theme(false);
     let mut app = TestAppContext::single();
     let handle: TableHandle = Rc::new(RefCell::new(None));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let handle = handle.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -105,26 +105,26 @@ fn table_selection_tracks_original_index_through_sort() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     let selected = || handle.borrow().as_ref().unwrap().get().selected;
 
-    click(&mut cx, 40., 12.); // sort asc -> Alice(1), Bob(2), Carol(0)
-    draw(&mut cx);
+    click(cx, 40., 12.); // sort asc -> Alice(1), Bob(2), Carol(0)
+    draw(cx);
 
-    click(&mut cx, 40., 47.); // first visible body row = Alice
-    draw(&mut cx);
+    click(cx, 40., 47.); // first visible body row = Alice
+    draw(cx);
     assert_eq!(
         selected(),
         vec![1],
         "first visible ascending row is original 1"
     );
 
-    click(&mut cx, 40., 77.); // second visible row = Bob
-    draw(&mut cx);
+    click(cx, 40., 77.); // second visible row = Bob
+    draw(cx);
     assert_eq!(selected(), vec![1, 2], "toggling another row accumulates");
 
-    click(&mut cx, 40., 47.); // toggle Alice back off
-    draw(&mut cx);
+    click(cx, 40., 47.); // toggle Alice back off
+    draw(cx);
     assert_eq!(selected(), vec![2], "clicking a selected row deselects it");
 }
 
@@ -133,7 +133,7 @@ fn table_selection_tracks_original_index_through_sort() {
 fn table_draws_multi_column() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let (el, _store) = table(DataTable::new(
                 vec![
@@ -149,6 +149,6 @@ fn table_draws_multi_column() {
             gpui::div().w(px(340.)).child(el).into_any_element()
         })
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 }

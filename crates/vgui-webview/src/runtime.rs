@@ -1,30 +1,21 @@
 use std::{
     cell::{Cell, RefCell},
-    rc::{Rc, Weak},
+    rc::Rc,
 };
 
-use gpui::{App, AsyncApp, Bounds, Pixels, Task, Window};
+use gpui::{App, Bounds, Pixels, Window};
+#[cfg(all(feature = "native", not(target_family = "wasm")))]
+use gpui::{AppContext, AsyncApp};
 
-use crate::{
-    model::{LoadEvent, NavigationHistory, WebViewError, WebViewMessage, WebViewTheme},
-    WebViewState,
-};
+use crate::model::{LoadEvent, NavigationHistory, WebViewError, WebViewMessage, WebViewTheme};
 
 pub(crate) type MessageCallback = Rc<dyn Fn(WebViewMessage, &mut Window, &mut App)>;
 pub(crate) type LoadCallback = Rc<dyn Fn(Result<LoadEvent, WebViewError>, &mut Window, &mut App)>;
 
+#[derive(Default)]
 pub(crate) struct Listeners {
     pub message: Option<MessageCallback>,
     pub load: Option<LoadCallback>,
-}
-
-impl Default for Listeners {
-    fn default() -> Self {
-        Self {
-            message: None,
-            load: None,
-        }
-    }
 }
 
 pub(crate) struct Shared {
@@ -41,6 +32,7 @@ pub(crate) struct Shared {
 }
 
 impl Shared {
+    #[cfg(all(feature = "native", not(target_family = "wasm")))]
     pub fn new(url: String) -> Rc<Self> {
         Rc::new(Self {
             listeners: RefCell::new(Listeners::default()),
@@ -60,6 +52,7 @@ impl Shared {
         self.dirty.set(true);
     }
 
+    #[cfg(all(feature = "native", not(target_family = "wasm")))]
     pub fn emit_message(&self, message: WebViewMessage, window: &mut Window, cx: &mut App) {
         let callback = self.listeners.borrow().message.clone();
         if let Some(callback) = callback {
@@ -67,6 +60,7 @@ impl Shared {
         }
     }
 
+    #[cfg(all(feature = "native", not(target_family = "wasm")))]
     pub fn emit_load(
         &self,
         event: Result<LoadEvent, WebViewError>,
@@ -89,26 +83,15 @@ impl Shared {
     }
 }
 
-use gpui::AppContext;
-
+#[cfg(all(feature = "native", not(target_family = "wasm")))]
 pub(crate) fn dispatch_on_window(
     cx: &AsyncApp,
     window: gpui::AnyWindowHandle,
     f: impl FnOnce(&mut Window, &mut App) + 'static,
 ) {
-    let mut cx = cx.clone();
+    let cx = cx.clone();
     cx.spawn(async move |cx| {
         let _ = cx.update_window(window, |_, window, cx| f(window, cx));
     })
     .detach();
-}
-
-pub(crate) fn weak_shared(state: &WebViewState) -> Weak<Shared> {
-    Rc::downgrade(&state.shared)
-}
-
-pub(crate) fn ready_script(
-    result: Result<String, WebViewError>,
-) -> Task<Result<String, WebViewError>> {
-    Task::ready(result)
 }

@@ -177,13 +177,13 @@ pub(crate) fn set_viewport_size(width: f32, height: f32) {
 /// Get the current viewport width, or `None` if outside a render scope.
 #[doc(hidden)]
 pub fn get_viewport_width() -> Option<f32> {
-    VIEWPORT_WIDTH.with(|w| w.borrow().clone())
+    VIEWPORT_WIDTH.with(|w| *w.borrow())
 }
 
 /// Get the current viewport height, or `None` if outside a render scope.
 #[doc(hidden)]
 pub fn get_viewport_height() -> Option<f32> {
-    VIEWPORT_HEIGHT.with(|h| h.borrow().clone())
+    VIEWPORT_HEIGHT.with(|h| *h.borrow())
 }
 
 pub(crate) fn set_window_handle(handle: gpui::AnyWindowHandle) {
@@ -316,7 +316,7 @@ impl<T: Clone + PartialEq + 'static> WriteSignal<T> {
             }
         }
         *self.cache.borrow_mut() = value.clone();
-        let _ = self.entity.update(cx, |cell, cx| {
+        self.entity.update(cx, |cell, cx| {
             cell.0 = value;
             cx.notify();
         });
@@ -503,7 +503,7 @@ impl<T: Clone + 'static> SetStore<T> {
     /// equality-skipping should use [`create_signal`] instead.
     pub fn set<C: AppContext>(&self, cx: &mut C, value: T) {
         *self.cache.borrow_mut() = value.clone();
-        let _ = self.entity.update(cx, |cell, cx| {
+        self.entity.update(cx, |cell, cx| {
             cell.0 = value;
             cx.notify();
         });
@@ -720,6 +720,7 @@ pub fn __bind_ref(node_ref: &crate::ref_handle::NodeRef) -> bool {
         return false;
     }
     let handles: std::sync::Arc<crate::ref_handle::NodeRefHandles> = get_or_create_slot(|cx| {
+        #[allow(clippy::arc_with_non_send_sync)]
         std::sync::Arc::new(crate::ref_handle::NodeRefHandles {
             focus: cx.focus_handle(),
             scroll: gpui::ScrollHandle::new(),
@@ -777,7 +778,7 @@ pub fn create_memo<T: Clone + PartialEq + 'static>(f: impl Fn() -> T + 'static) 
                 let old = runtime.cell.cache.borrow().clone();
                 if old != new_value {
                     *runtime.cell.cache.borrow_mut() = new_value.clone();
-                    let _ = runtime.cell.entity.update(cx, |cell, cx| {
+                    runtime.cell.entity.update(cx, |cell, cx| {
                         cell.0 = new_value;
                         cx.notify();
                     });

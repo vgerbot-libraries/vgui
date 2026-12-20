@@ -9,7 +9,7 @@ use std::rc::Rc;
 use gpui::{
     div, point, prelude::FluentBuilder, px, AnyElement, App, ClickEvent, FontWeight,
     InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ParentElement, Role, StatefulInteractiveElement, Styled, Window,
+    ParentElement, Role, StatefulInteractiveElement, Styled, Window,
 };
 use vgui::NodeRef;
 use vgui_base::components::dock::{
@@ -94,7 +94,7 @@ fn render_dock(area: DockArea, window: &mut Window, cx: &mut App) -> AnyElement 
         width,
         height,
     } = area;
-    let mut state = controller.with_state(|state| state.clone());
+    let state = controller.with_state(|state| state.clone());
     state.hits.borrow_mut().clear();
     let root_ref = controller.focus();
     let rooted = vgui::__bind_ref(&root_ref);
@@ -325,7 +325,6 @@ fn render_dock(area: DockArea, window: &mut Window, cx: &mut App) -> AnyElement 
     let out_context = context.clone();
     let key_context = context.clone();
     let root_ref_move = root_ref.clone();
-    let root_ref_up = root_ref.clone();
     root = root
         .on_mouse_move(move |event: &MouseMoveEvent, _window, cx| {
             handle_move(&move_context, event, &root_ref_move, cx);
@@ -355,6 +354,7 @@ fn color(name: &str, fallback: f32) -> gpui::Hsla {
     vgui::__var_color(name, Some(gpui::hsla(0.0, 0.0, fallback, 1.0)))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_node(
     node: &DockNode,
     region: DockRegion,
@@ -488,6 +488,7 @@ fn render_node(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_leaf(
     leaf_id: &str,
     region: DockRegion,
@@ -555,7 +556,6 @@ fn render_leaf(
         let selected = index == active;
         let controller = context.controller.clone();
         let panel_id = panel.id.clone();
-        let region = region;
         let tab_leaf = leaf_id.to_string();
         let tab_focus = controller.tab_focus(&panel_id, cx);
         let mut tab = div()
@@ -682,7 +682,7 @@ fn render_leaf(
                     .justify_center()
                     .text_color(color("--muted-foreground", 0.45))
                     .aria_label("Close panel")
-                    .on_mouse_down(MouseButton::Left, |event, _window, cx| {
+                    .on_mouse_down(MouseButton::Left, |_event, _window, cx| {
                         cx.stop_propagation();
                     })
                     .on_mouse_up(MouseButton::Left, move |_event, _window, cx| {

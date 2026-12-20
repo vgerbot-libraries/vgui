@@ -53,13 +53,14 @@ pub struct SelectProps {
 
 thread_local! {
     static RADIO_SCOPE: std::cell::RefCell<Vec<Arc<std::cell::RefCell<Vec<FocusHandle>>>>> =
-        std::cell::RefCell::new(Vec::new());
+        const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Push a new handle-collection onto the radio scope stack. Returns the
 /// shared handle vector for passing to `radiogroup()`.
 #[doc(hidden)]
 pub fn __radiogroup_scope_enter() -> Arc<std::cell::RefCell<Vec<FocusHandle>>> {
+    #[allow(clippy::arc_with_non_send_sync)]
     let handles = Arc::new(std::cell::RefCell::new(Vec::new()));
     RADIO_SCOPE.with(|s| s.borrow_mut().push(handles.clone()));
     handles
@@ -393,7 +394,7 @@ impl RangeInput {
     fn fire_change(&mut self, cx: &mut Context<Self>) {
         let v = self.value;
         if let Some(cb) = self.on_change.as_mut() {
-            cb(v, &mut **cx);
+            cb(v, cx);
         }
     }
 
@@ -637,7 +638,7 @@ pub struct RangeProps {
 /// Get-or-create the persistent `RangeInput` entity and sync props.
 pub fn range_input(props: RangeProps) -> Entity<RangeInput> {
     let id = props.id.clone();
-    let entity = get_or_create_view(|cx| cx.new(|cx| RangeInput::new(cx)));
+    let entity = get_or_create_view(|cx| cx.new(RangeInput::new));
     with_root_cx(|cx| {
         entity.update(cx, |view, cx| view.sync_from_props(props, cx));
         let handle = entity.focus_handle(cx);

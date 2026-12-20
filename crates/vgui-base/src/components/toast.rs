@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
-    accesskit::Role, AnyElement, App, AsyncApp, InteractiveElement, IntoElement, ParentElement,
+    accesskit::Role, AnyElement, App, InteractiveElement, IntoElement, ParentElement,
     StatefulInteractiveElement,
 };
 use vgui::{create_store, next_auto_id, portal, Css, SetStore, Store, TimeoutHandle};
@@ -23,11 +23,14 @@ pub enum ToastTone {
     Error,
 }
 
+/// Called with the id of the activated toast.
+pub type ToastClickHandler = Rc<dyn Fn(u64, &mut App)>;
+
 /// Optional action rendered beside the dismiss control.
 #[derive(Clone)]
 pub struct ToastAction {
     pub label: String,
-    pub on_click: Rc<dyn Fn(u64, &mut App)>,
+    pub on_click: ToastClickHandler,
 }
 
 impl std::fmt::Debug for ToastAction {
@@ -283,6 +286,12 @@ pub struct ToastManager {
     timers: Rc<RefCell<Vec<(u64, TimeoutHandle)>>>,
 }
 
+impl Default for ToastManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ToastManager {
     /// Create an empty manager inside a vgui render scope.
     pub fn new() -> Self {
@@ -386,7 +395,7 @@ impl ToastManager {
                     .timers
                     .borrow_mut()
                     .retain(|(candidate, _)| *candidate != id);
-                let _ = cx.update(|cx| {
+                cx.update(|cx| {
                     manager
                         .set_toasts
                         .update(cx, |items| items.retain(|item| item.id != id));

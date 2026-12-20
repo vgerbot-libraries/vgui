@@ -16,6 +16,10 @@ pub enum GridEvent {
     Select(Option<String>),
 }
 
+/// Called when a grid layout or selection changes.
+pub type GridEventHandler = Rc<dyn Fn(GridEvent, &mut App)>;
+pub(crate) type EventSink = Rc<RefCell<Option<GridEventHandler>>>;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum GestureKind {
     Move,
@@ -39,7 +43,7 @@ pub(crate) struct GridState {
     pub gesture: Option<Gesture>,
     pub width: Option<f32>,
     pub root_ref: NodeRef,
-    pub event_sink: Rc<RefCell<Option<Rc<dyn Fn(GridEvent, &mut App)>>>>,
+    pub event_sink: EventSink,
     pub(crate) drag_enabled: Rc<Cell<bool>>,
 }
 
@@ -205,11 +209,11 @@ impl GridController {
         changed
     }
 
-    fn event_handler(&self, cx: &App) -> Option<Rc<dyn Fn(GridEvent, &mut App)>> {
+    fn event_handler(&self, cx: &App) -> Option<GridEventHandler> {
         self.current(cx).event_sink.borrow().clone()
     }
 
-    pub(crate) fn set_event_handler(&self, handler: Option<Rc<dyn Fn(GridEvent, &mut App)>>) {
+    pub(crate) fn set_event_handler(&self, handler: Option<GridEventHandler>) {
         self.store
             .with(|state| *state.event_sink.borrow_mut() = handler);
     }

@@ -3,6 +3,8 @@
 //! Provides the `view!` macro for JSX-like views, `css!`/`tw!` for styling,
 //! SolidJS-style reactivity (`create_signal`, `create_memo`, `create_effect`),
 //! and built-in control-flow and input components.
+#![allow(clippy::type_complexity)]
+
 extern crate self as vgui;
 
 pub use vgui_css::css;
@@ -69,10 +71,10 @@ pub use crate::direction::{
     __tw_margin_start, __tw_padding_end, __tw_padding_start,
 };
 pub use crate::direction::{
-    direction, global_direction, provide_direction, resolve_edge, set_direction,
+    direction, global_direction, provide_direction, resolve_edge, row_direction, set_direction,
     set_global_direction, set_logical_margin, set_logical_padding, set_tree_indent, use_direction,
-    Direction, DirectionContext, DirectionProvider, LogicalDirectionExt, LogicalEdge,
-    LogicalTextAlign, PhysicalEdge, DIRECTION_CONTEXT,
+    with_direction, Direction, DirectionContext, DirectionProvider, LogicalDirectionExt,
+    LogicalEdge, LogicalTextAlign, PhysicalEdge, DIRECTION_CONTEXT,
 };
 pub use crate::event::{
     has_active_drag, KeyboardEvent, PointerEvent, PointerType, ResizeEvent, WheelEvent,
@@ -122,8 +124,13 @@ pub use crate::virtual_list::{
 pub use gpui::{CursorStyle, DragMoveEvent, ExternalPaths};
 // Hidden macro-facing converters wrapping user closures into gpui listeners.
 pub use crate::animation::{
-    apply_animation, apply_animation_expr, apply_transition, interpolate_refinement, Easing,
-    TransitionProperties, TwAnimation, TwTransition,
+    animate_motion, apply_animation, apply_animation_expr, apply_transition,
+    clear_reduce_motion_override, init_reduced_motion, interpolate_refinement, reduce_motion,
+    set_reduce_motion, set_reduce_motion_in_app, Easing, Motion, MotionDirection, MotionDuration,
+    MotionEasing, MotionInterpolate, MotionKind, MotionSample, MotionStatus, MotionTokens,
+    Presence, PresencePhase, PresenceSample, Sequence, SequenceSample, SequenceStep,
+    SlideDirection, Stagger, Transition, TransitionProperties, TransitionSample, TwAnimation,
+    TwTransition,
 };
 pub use crate::event::{
     __dom_contextmenu, __dom_dblclick, __dom_hover, __dom_key_down, __dom_key_up,

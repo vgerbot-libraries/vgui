@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use gpui::{App, ExternalPaths, IntoElement};
+use gpui::{App, IntoElement};
 use vgui::css;
 use vgui_base::components::attachment::{
     attachment_card as base_attachment_card, attachment_dropzone as base_attachment_dropzone,
     attachment_list as base_attachment_list, attachment_view as base_attachment_view,
     AttachmentCardProps, AttachmentDropzoneProps, AttachmentListProps, AttachmentStyles,
-    AttachmentViewProps,
+    AttachmentViewProps, ExternalPathsHandler,
 };
 
 pub use vgui_base::components::attachment::{Attachment, AttachmentHandler, AttachmentStatus};
@@ -208,7 +208,7 @@ pub fn attachment_dropzone(children: Vec<gpui::AnyElement>) -> gpui::AnyElement 
 /// Dropzone with an external-path callback.
 pub fn attachment_dropzone_with_paths(
     children: Vec<gpui::AnyElement>,
-    on_external_paths: Option<Rc<dyn Fn(ExternalPaths, &mut App)>>,
+    on_external_paths: Option<ExternalPathsHandler>,
 ) -> gpui::AnyElement {
     base_attachment_dropzone(AttachmentDropzoneProps {
         children,

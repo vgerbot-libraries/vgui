@@ -2,8 +2,9 @@ use std::rc::Rc;
 
 use vgui::prelude::*;
 use vgui_base::components::radio::{
-    radio_group_with_indicator, radio_with_indicator, RadioChangeHandler, RadioGroupOption,
-    RadioGroupProps, RadioGroupStyles, RadioIndicatorRenderer, RadioProps, RadioStyles,
+    radio_group_with_indicator, radio_with_indicator, RadioChangeHandler, RadioGroupChangeHandler,
+    RadioGroupOption, RadioGroupProps, RadioGroupStyles, RadioIndicatorRenderer, RadioProps,
+    RadioStyles,
 };
 use vgui_base::state_style::StateStyles;
 
@@ -74,7 +75,7 @@ pub fn radio(
     checked: bool,
     disabled: bool,
     accessibility_label: Option<String>,
-    on_change: Box<dyn Fn(bool, &mut gpui::App) + 'static>,
+    on_change: RadioChangeHandler,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
     radio_with_indicator(
@@ -95,7 +96,7 @@ pub fn radio_group(
     options: Vec<RadioOption>,
     disabled: bool,
     orientation: gpui::accesskit::Orientation,
-    on_change: Box<dyn Fn(String, &mut gpui::App) + 'static>,
+    on_change: RadioGroupChangeHandler,
 ) -> gpui::AnyElement {
     let vertical = orientation == gpui::accesskit::Orientation::Vertical;
     let group_options = options

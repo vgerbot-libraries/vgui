@@ -8,8 +8,7 @@ use std::rc::Rc;
 use gpui::{px, AnyElement, Styled};
 use vgui::{prelude::*, Css};
 use vgui_base::components::menu::{
-    context_menu as base_context_menu, dropdown_menu as base_dropdown_menu, ContextMenuProps,
-    DropdownMenuProps, IntoMenuItems, MenuStyles,
+    context_menu as base_context_menu, dropdown_menu as base_dropdown_menu,
 };
 
 pub use vgui_base::components::menu::*;

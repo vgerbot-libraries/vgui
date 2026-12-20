@@ -3,10 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gpui::{
-    px, InteractiveElement, IntoElement, Modifiers, ParentElement, StatefulInteractiveElement,
-    Styled,
-};
+use gpui::{px, InteractiveElement, IntoElement, Modifiers, StatefulInteractiveElement, Styled};
 use vgui::headless;
 
 #[test]

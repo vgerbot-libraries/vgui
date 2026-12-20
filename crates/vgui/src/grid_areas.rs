@@ -13,7 +13,7 @@ pub struct GridAreasGuard {
 }
 
 thread_local! {
-    static GRID_AREAS_STACK: RefCell<Vec<Vec<Vec<String>>>> = RefCell::new(Vec::new());
+    static GRID_AREAS_STACK: RefCell<Vec<Vec<Vec<String>>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Push a grid-template-areas map onto the thread-local stack.

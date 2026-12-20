@@ -17,12 +17,16 @@ pub struct TextBuffer {
 }
 
 impl TextBuffer {
+    /// Build a buffer from UTF-8 text.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(text: &str) -> Self {
         Self {
             rope: Rope::from_str(text),
         }
     }
 
+    /// Return the complete buffer as UTF-8 text.
+    #[allow(clippy::inherent_to_string)]
     pub fn to_string(&self) -> String {
         self.rope.to_string()
     }

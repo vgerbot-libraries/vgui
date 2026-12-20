@@ -2,8 +2,8 @@
 //! a clamped tooltip. Data auto-scales unless an explicit domain is supplied.
 
 use gpui::{
-    hsla, px, App, Hsla, InteractiveElement, IntoElement, MouseExitEvent, MouseMoveEvent,
-    ParentElement, StatefulInteractiveElement, Styled, Window,
+    hsla, px, Hsla, InteractiveElement, IntoElement, MouseExitEvent, MouseMoveEvent, ParentElement,
+    StatefulInteractiveElement, Styled,
 };
 use vgui::{
     __var_color, canvas_element, create_signal, next_auto_id, NodeRef, ReadSignal, WriteSignal,

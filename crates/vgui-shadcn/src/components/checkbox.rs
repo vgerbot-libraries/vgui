@@ -14,7 +14,7 @@ pub fn checkbox(
     indeterminate: bool,
     disabled: bool,
     accessibility_label: Option<String>,
-    on_change: Box<dyn Fn(bool, &mut gpui::App) + 'static>,
+    on_change: CheckboxChangeHandler,
     children: Vec<gpui::AnyElement>,
 ) -> impl gpui::IntoElement {
     let state = if indeterminate {

@@ -111,6 +111,8 @@ impl AttachmentStatus {
 pub type AttachmentHandler = Rc<dyn Fn(&str, &mut App)>;
 /// Click callback for the legacy remove control (no id argument).
 pub type AttachmentRemoveHandler = Rc<dyn Fn(&mut App)>;
+/// Called with paths dropped or selected through the external file picker.
+pub type ExternalPathsHandler = Rc<dyn Fn(ExternalPaths, &mut App)>;
 
 /// Visual slots for an attachment card.
 pub struct AttachmentStyles {
@@ -402,7 +404,7 @@ pub struct AttachmentDropzoneProps {
     pub style: Css,
     /// Receives only platform-provided external paths. The component performs
     /// no filesystem reads and does not upload anything.
-    pub on_external_paths: Option<Rc<dyn Fn(ExternalPaths, &mut App)>>,
+    pub on_external_paths: Option<ExternalPathsHandler>,
 }
 
 /// Render a drop target surface. File picking remains a host responsibility;

@@ -175,7 +175,7 @@ pub(crate) fn emit(
                 "none" => {
                     quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(0.))) }
                 }
-                "auto" | _ => {
+                _ => {
                     quote! { ::std::option::Option::Some(::gpui::AbsoluteLength::Pixels(::gpui::px(12.))) }
                 }
             };
@@ -334,7 +334,7 @@ fn parse_grid_placement(tokens: &[TokenTree], span: Span) -> syn::Result<TokenSt
     // Check for "span N"
     if tokens.len() >= 2 {
         if let TokenTree::Ident(id) = &tokens[0] {
-            if id.to_string() == "span" {
+            if id == "span" {
                 if let Some(n) = parse_number(&tokens[1]) {
                     return Ok(quote! { ::gpui::GridPlacement::Span(#n as u16) });
                 }

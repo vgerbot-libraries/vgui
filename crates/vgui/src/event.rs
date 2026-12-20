@@ -110,6 +110,7 @@ pub struct WheelEvent {
 impl KeyboardEvent {
     /// Construct a `KeyboardEvent` from web-style fields. Useful for testing
     /// and custom event dispatching.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         key: impl Into<String>,
         code: impl Into<String>,

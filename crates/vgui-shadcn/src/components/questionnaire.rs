@@ -3,12 +3,12 @@
 //! One question is shown at a time. Answers survive Back navigation, choice
 //! answers use their option label, and completion is emitted once per run.
 
-use std::rc::Rc;
-
-use gpui::{App, IntoElement, ParentElement};
+use gpui::{IntoElement, ParentElement};
 use vgui::prelude::*;
 use vgui::{click, input_cb};
-use vgui_base::components::questionnaire::{CancelHandler, QuestionKind, QuestionnaireController};
+use vgui_base::components::questionnaire::{
+    CancelHandler, FinishHandler, QuestionKind, QuestionnaireController,
+};
 
 pub use vgui_base::components::questionnaire::{Advance, Question, QuestionnaireState};
 
@@ -16,15 +16,12 @@ pub use vgui_base::components::questionnaire::{Advance, Question, QuestionnaireS
 pub struct QuestionnaireProps {
     pub questions: Vec<Question>,
     pub initial_answers: Vec<String>,
-    pub on_finish: Rc<dyn Fn(&Vec<String>, &mut App)>,
+    pub on_finish: FinishHandler,
     pub on_cancel: Option<CancelHandler>,
 }
 
 /// Render an interactive questionnaire.
-pub fn questionnaire(
-    questions: Vec<Question>,
-    on_finish: Rc<dyn Fn(&Vec<String>, &mut App)>,
-) -> gpui::AnyElement {
+pub fn questionnaire(questions: Vec<Question>, on_finish: FinishHandler) -> gpui::AnyElement {
     questionnaire_with_options(QuestionnaireProps {
         questions,
         initial_answers: Vec::new(),
@@ -37,7 +34,7 @@ pub fn questionnaire(
 pub fn questionnaire_with_initial<I, S>(
     questions: Vec<Question>,
     initial_answers: I,
-    on_finish: Rc<dyn Fn(&Vec<String>, &mut App)>,
+    on_finish: FinishHandler,
 ) -> gpui::AnyElement
 where
     I: IntoIterator<Item = S>,

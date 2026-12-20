@@ -33,6 +33,13 @@ pub use types::{
     SelectLoadState, SelectProps, SelectStyles,
 };
 
+type MultiState<V> = (
+    MultiView<V>,
+    MultiChangeHandler<V>,
+    Option<QueryChangeHandler>,
+    Duration,
+);
+
 struct MultiView<V> {
     value: Vec<V>,
     selected_items: Vec<SelectItem<V>>,
@@ -141,15 +148,7 @@ where
     )
 }
 
-fn render_select<V>(
-    props: SelectProps<V>,
-    multi: Option<(
-        MultiView<V>,
-        MultiChangeHandler<V>,
-        Option<QueryChangeHandler>,
-        Duration,
-    )>,
-) -> AnyElement
+fn render_select<V>(props: SelectProps<V>, multi: Option<MultiState<V>>) -> AnyElement
 where
     V: Clone + PartialEq + 'static,
 {
@@ -563,7 +562,10 @@ where
         .as_ref()
         .map(|view| view.load_state.clone())
         .unwrap_or(SelectLoadState::Ready);
-    let status_row = if multi.is_some() && load_state != SelectLoadState::Ready {
+    let status_row = if let Some(multi) = multi
+        .as_ref()
+        .filter(|_| load_state != SelectLoadState::Ready)
+    {
         let mut status = gpui::div()
             .w_full()
             .flex()
@@ -574,15 +576,12 @@ where
         status = match &load_state {
             SelectLoadState::Loading => status.child("Loading…"),
             SelectLoadState::Error(message) => {
-                let error_style = multi.as_ref().expect("multi").error.clone();
+                let error_style = multi.error.clone();
                 status.child(error_style.apply(gpui::div().child(message.clone())))
             }
             SelectLoadState::Ready => status,
         };
-        if let (SelectLoadState::Error(_), Some(on_retry)) = (
-            &load_state,
-            multi.as_ref().and_then(|view| view.on_retry.clone()),
-        ) {
+        if let (SelectLoadState::Error(_), Some(on_retry)) = (&load_state, multi.on_retry.clone()) {
             let retry = gpui::div()
                 .id(("base-select-retry", next_auto_id()))
                 .role(Role::Button)
@@ -595,10 +594,10 @@ where
                     },
                 )
                 .child("Retry");
-            let retry = multi.as_ref().expect("multi").retry.clone().apply(retry);
+            let retry = multi.retry.clone().apply(retry);
             status = status.child(retry);
         }
-        let status = multi.as_ref().expect("multi").status.clone().apply(status);
+        let status = multi.status.clone().apply(status);
         Some(status.into_any_element())
     } else {
         None

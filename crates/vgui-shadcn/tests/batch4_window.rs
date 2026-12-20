@@ -61,7 +61,7 @@ fn nav_stack_push_and_pop() {
     let mut app = TestAppContext::single();
     let current = Rc::new(Cell::new(0u32));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let current = current.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -96,16 +96,16 @@ fn nav_stack_push_and_pop() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     assert_eq!(current.get(), 0, "starts at root page");
 
     // One click pushes to the detail page; a second pops back to root.
-    click(&mut cx, 10., 15., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 10., 15., MouseButton::Left);
+    draw(cx);
     assert_eq!(current.get(), 1, "click pushes page 1");
 
-    click(&mut cx, 10., 15., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 10., 15., MouseButton::Left);
+    draw(cx);
     assert_eq!(current.get(), 0, "click on detail pops back to root");
 }
 
@@ -115,7 +115,7 @@ fn carousel_prev_wraps_to_last() {
     let mut app = TestAppContext::single();
     let visible = Rc::new(Cell::new(99u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let visible = visible.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -136,14 +136,14 @@ fn carousel_prev_wraps_to_last() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
     // Prev arrow (left edge, vertically centered) wraps index 0 -> 2.
-    click(&mut cx, 14., 44., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 14., 44., MouseButton::Left);
+    draw(cx);
     // Press the slide body; the marker reports which slide is mounted.
-    click(&mut cx, 10., 10., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 10., 10., MouseButton::Left);
+    draw(cx);
     assert_eq!(visible.get(), 2, "prev on first slide wraps to last");
 }
 
@@ -153,7 +153,7 @@ fn combobox_filters_and_picks() {
     let mut app = TestAppContext::single();
     let picked = Rc::new(std::cell::RefCell::new(String::new()));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let picked = picked.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -170,11 +170,11 @@ fn combobox_filters_and_picks() {
             })
         }
     });
-    draw(&mut cx);
-    click(&mut cx, 20., 18., MouseButton::Left);
-    draw(&mut cx);
-    click(&mut cx, 30., 56., MouseButton::Left);
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 20., 18., MouseButton::Left);
+    draw(cx);
+    click(cx, 30., 56., MouseButton::Left);
+    draw(cx);
     assert_eq!(
         *picked.borrow(),
         "Alpha",
@@ -188,7 +188,7 @@ fn searchable_select_lays_out_options_for_mouse_selection() {
     let mut app = TestAppContext::single();
     let picked = Rc::new(Cell::new(None));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let picked = picked.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -210,11 +210,11 @@ fn searchable_select_lays_out_options_for_mouse_selection() {
             })
         }
     });
-    draw(&mut cx);
-    click(&mut cx, 20., 16., MouseButton::Left);
-    draw(&mut cx);
-    click(&mut cx, 20., 158., MouseButton::Left);
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 20., 16., MouseButton::Left);
+    draw(cx);
+    click(cx, 20., 158., MouseButton::Left);
+    draw(cx);
     assert_eq!(
         picked.get(),
         Some(3),
@@ -228,7 +228,7 @@ fn command_palette_ctrl_k_runs_command() {
     let mut app = TestAppContext::single();
     let ran = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let ran = ran.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -240,13 +240,13 @@ fn command_palette_ctrl_k_runs_command() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     assert_eq!(ran.get(), 0);
 
-    key(&mut cx, "k", true);
-    draw(&mut cx);
-    key(&mut cx, "enter", false);
-    draw(&mut cx);
+    key(cx, "k", true);
+    draw(cx);
+    key(cx, "enter", false);
+    draw(cx);
     assert_eq!(
         ran.get(),
         1,
@@ -259,7 +259,7 @@ fn text_entry_widgets_draw_without_panic() {
     apply_theme(false);
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), move || {
             let otp = otp_input(
                 4,
@@ -280,5 +280,5 @@ fn text_entry_widgets_draw_without_panic() {
             }
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }

@@ -124,7 +124,7 @@ fn ime_preedit_not_doubled() {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 },
-                |_, cx| cx.new(|cx| ReproRoot::new(cx)),
+                |_, cx| cx.new(ReproRoot::new),
             )
             .unwrap();
 

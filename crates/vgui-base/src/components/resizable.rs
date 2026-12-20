@@ -13,6 +13,9 @@ use gpui::{
 };
 use vgui::{create_signal, next_auto_id, Css, NodeRef, ReadSignal, WriteSignal};
 
+/// Called with the final first-pane ratio after a resize.
+pub type ResizeEndHandler = Rc<dyn Fn(f32, &mut App)>;
+
 /// Minimum first-pane extent in pixels.
 pub const MIN_PANE: f32 = 48.0;
 /// Divider hit extent in pixels.
@@ -143,7 +146,7 @@ pub struct ResizableProps {
     /// Minimum first-pane extent.
     pub min_first: f32,
     /// Called when pointer drag ends or the divider is adjusted by keyboard.
-    pub on_resize_end: Option<Rc<dyn Fn(f32, &mut App)>>,
+    pub on_resize_end: Option<ResizeEndHandler>,
 }
 
 /// Render a pointer-resizable two-pane split.

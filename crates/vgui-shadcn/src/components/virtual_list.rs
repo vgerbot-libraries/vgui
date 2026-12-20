@@ -88,6 +88,7 @@ pub fn v_virtual_list_controlled(
 }
 
 /// Full option entry point while retaining the simple wrappers above.
+#[allow(clippy::too_many_arguments)]
 pub fn virtual_list_with_load_more(
     count: usize,
     row_height: f32,

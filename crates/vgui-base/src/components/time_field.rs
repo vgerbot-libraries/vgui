@@ -333,7 +333,7 @@ pub fn time_field(props: TimeFieldProps) -> AnyElement {
             set_pm_sync.set(cx, is_pm);
             set_sync_value.set(cx, value);
         };
-        vgui::__with_root_cx(|cx| cx.defer(move |cx| updates(cx)));
+        vgui::__with_root_cx(|cx| cx.defer(updates));
     }
 
     let emit = {
@@ -428,6 +428,7 @@ pub fn time_field(props: TimeFieldProps) -> AnyElement {
     root_style.apply(root).into_any_element()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn segment_box(
     kind: Segment,
     read: ReadSignal<String>,

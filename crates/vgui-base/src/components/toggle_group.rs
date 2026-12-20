@@ -16,9 +16,7 @@ pub fn next_toggle_states(current: &[bool], index: usize, single: bool) -> Vec<b
 
     if single {
         let was_pressed = next[index];
-        for pressed in &mut next {
-            *pressed = false;
-        }
+        next.fill(false);
         next[index] = !was_pressed;
     } else {
         next[index] = !next[index];

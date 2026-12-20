@@ -505,7 +505,7 @@ thread_local! {
     static CORE: RefCell<I18nCore> = RefCell::new(I18nCore::default());
     static REVISION: Cell<u64> = const { Cell::new(0) };
     static NEXT_SUB_ID: Cell<u64> = const { Cell::new(1) };
-    static SUBSCRIBERS: RefCell<Vec<(u64, WriteSignal<u64>)>> = RefCell::new(Vec::new());
+    static SUBSCRIBERS: RefCell<Vec<(u64, WriteSignal<u64>)>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Register application messages for one locale.

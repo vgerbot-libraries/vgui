@@ -20,7 +20,7 @@ fn code_editor_draws() {
     apply_theme(false);
     let src = "/* multi\n   line comment */\nfn main() {\n    let name = \"vgui\";\n    let count = 42;\n    let s = String::new();\n    println!(\"{}\", name);\n}";
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), move || {
             div()
                 .w(px(480.))
@@ -28,5 +28,5 @@ fn code_editor_draws() {
                 .into_any_element()
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }

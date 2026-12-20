@@ -271,13 +271,13 @@ fn try_parse_linear_gradient(
     }
     // Check for "linear-gradient" pattern (3 tokens: ident, punct, ident)
     let group_idx = if tokens.len() >= 4
-        && matches!(&tokens[0], TokenTree::Ident(id) if id.to_string() == "linear")
+        && matches!(&tokens[0], TokenTree::Ident(id) if id == "linear")
         && matches!(&tokens[1], TokenTree::Punct(p) if p.as_char() == '-')
-        && matches!(&tokens[2], TokenTree::Ident(id) if id.to_string() == "gradient")
+        && matches!(&tokens[2], TokenTree::Ident(id) if id == "gradient")
     {
         3
     } else if tokens.len() >= 2
-        && matches!(&tokens[0], TokenTree::Ident(id) if id.to_string() == "linear_gradient")
+        && matches!(&tokens[0], TokenTree::Ident(id) if id == "linear_gradient")
     {
         1
     } else {
@@ -317,7 +317,7 @@ fn parse_gradient_angle(tokens: &[TokenTree], span: Span) -> syn::Result<TokenSt
     // "to right" / "to left" / "to top" / "to bottom"
     if tokens.len() == 2 {
         if let TokenTree::Ident(id) = &tokens[0] {
-            if id.to_string() == "to" {
+            if id == "to" {
                 if let TokenTree::Ident(dir) = &tokens[1] {
                     return Ok(match dir.to_string().as_str() {
                         "right" => quote! { 90f32 },

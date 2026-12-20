@@ -68,7 +68,7 @@ fn settings_toggle_and_choice_update_store() {
     apply_theme(false);
     let mut app = TestAppContext::single();
     let handle: Rc<RefCell<Option<vgui::Store<Settings>>>> = Rc::new(RefCell::new(None));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let handle = handle.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -86,18 +86,18 @@ fn settings_toggle_and_choice_update_store() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     assert!(!handle.borrow().as_ref().unwrap().get().toggle("wifi"));
     // Toggle pill (verified coordinate).
-    click(&mut cx, 274., 56.);
-    draw(&mut cx);
+    click(cx, 274., 56.);
+    draw(cx);
     assert!(
         handle.borrow().as_ref().unwrap().get().toggle("wifi"),
         "toggle pill click must flip the wifi preference"
     );
     // "Dark" option.
-    click(&mut cx, 90., 138.);
-    draw(&mut cx);
+    click(cx, 90., 138.);
+    draw(cx);
     assert_eq!(
         handle.borrow().as_ref().unwrap().get().choice("theme"),
         1,
@@ -111,7 +111,7 @@ fn questionnaire_blocks_empty_answer() {
     apply_theme(false);
     let mut app = TestAppContext::single();
     let finished = Rc::new(Cell::new(0u8));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let finished = finished.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -126,10 +126,10 @@ fn questionnaire_blocks_empty_answer() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     for _ in 0..3 {
-        click(&mut cx, 86., 118.);
-        draw(&mut cx);
+        click(cx, 86., 118.);
+        draw(cx);
     }
     assert_eq!(finished.get(), 0, "empty answer must never finish");
 }
@@ -141,7 +141,7 @@ fn questionnaire_advances_and_finishes() {
     apply_theme(false);
     let mut app = TestAppContext::single();
     let finished = Rc::new(Cell::new(0u8));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let finished = finished.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -159,14 +159,14 @@ fn questionnaire_advances_and_finishes() {
             })
         }
     });
-    draw(&mut cx);
-    click(&mut cx, 86., 118.); // Next -> step 2
-    draw(&mut cx);
+    draw(cx);
+    click(cx, 86., 118.); // Next -> step 2
+    draw(cx);
     assert_eq!(finished.get(), 0, "first press advances, does not finish");
-    click(&mut cx, 86., 118.); // Finish
-    draw(&mut cx);
+    click(cx, 86., 118.); // Finish
+    draw(cx);
     assert_eq!(finished.get(), 1, "second press on the last step finishes");
-    draw(&mut cx); // post-finish render must not panic on hook order
+    draw(cx); // post-finish render must not panic on hook order
 }
 
 /// Dragging the end caret left clamps and orders the reported selection range.
@@ -175,7 +175,7 @@ fn touch_selection_drag_reports_ordered_range() {
     apply_theme(false);
     let mut app = TestAppContext::single();
     let last = Rc::new(Cell::new((0usize, 0usize)));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let last = last.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -190,10 +190,10 @@ fn touch_selection_drag_reports_ordered_range() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
     // Grab the right caret and drag it to the middle: end index ~10.
-    drag(&mut cx, 180., 24., 90., 24.);
-    draw(&mut cx);
+    drag(cx, 180., 24., 90., 24.);
+    draw(cx);
     let (s, e) = last.get();
     assert_eq!(s, 0, "start caret stays at 0");
     assert!(
@@ -208,7 +208,7 @@ fn touch_selection_drag_reports_ordered_range() {
 fn plot_draws_two_frames() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let p = plot(
                 Plot::new(220., 140.)
@@ -223,8 +223,8 @@ fn plot_draws_two_frames() {
             gpui::div().w(px(240.)).child(p).into_any_element()
         })
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 }
 
 /// An inspector with nested nodes and state draws without panicking.
@@ -232,7 +232,7 @@ fn plot_draws_two_frames() {
 fn inspector_draws_tree() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let tree = InspectNode::new("Root", "view")
                 .state("open = true")
@@ -246,6 +246,6 @@ fn inspector_draws_tree() {
             gpui::div().w(px(320.)).child(panel).into_any_element()
         })
     });
-    draw(&mut cx);
-    draw(&mut cx);
+    draw(cx);
+    draw(cx);
 }

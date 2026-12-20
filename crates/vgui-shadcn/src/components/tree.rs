@@ -9,7 +9,8 @@ use gpui::{
 use vgui::prelude::*;
 use vgui::{next_auto_id, Css, NodeRef, VirtualListController};
 use vgui_base::components::tree::{
-    tree_accessible_name, TreeController, TreeExpansion, TreeRow, TreeSelection, TreeToggleHandler,
+    tree_accessible_name, TreeController, TreeExpansion, TreeRow, TreeSelectHandler, TreeSelection,
+    TreeToggleHandler,
 };
 use vgui_base::components::virtual_list::{virtual_list_with_controller, VirtualListProps};
 
@@ -38,7 +39,7 @@ struct TreeItem {
 }
 
 impl RenderOnce for TreeItem {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let TreeItem {
             node,
             row,
@@ -95,7 +96,7 @@ impl RenderOnce for TreeItem {
             .aria_position_in_set(row.position_in_set)
             .aria_size_of_set(row.set_size)
             .aria_selected(is_selected)
-            .aria_expanded(has_children.then_some(expanded).unwrap_or(false))
+            .aria_expanded(if has_children { expanded } else { false })
             .aria_label(tree_accessible_name(&node))
             .on_click(move |_: &ClickEvent, _window: &mut Window, cx: &mut App| {
                 if node.disabled {
@@ -139,7 +140,7 @@ fn surface() -> Css {
 fn render_tree(
     nodes: Vec<TreeNodeData>,
     selected: u64,
-    on_select: Rc<dyn Fn(u64, &mut App)>,
+    on_select: TreeSelectHandler,
     controller: Option<TreeController>,
     renderer: Option<TreeRowRenderer>,
     viewport_height: Option<f32>,
@@ -163,7 +164,7 @@ fn render_tree(
             let Some(row) = rows.get(index).cloned() else {
                 return gpui::div().into_any_element();
             };
-            fn find<'a>(nodes: &'a [TreeNodeData], id: u64) -> Option<&'a TreeNodeData> {
+            fn find(nodes: &[TreeNodeData], id: u64) -> Option<&TreeNodeData> {
                 for node in nodes {
                     if node.id == id {
                         return Some(node);
@@ -250,7 +251,7 @@ fn render_tree(
 pub fn tree(
     nodes: Vec<TreeNodeData>,
     selected: u64,
-    on_select: Rc<dyn Fn(u64, &mut gpui::App)>,
+    on_select: TreeSelectHandler,
 ) -> gpui::AnyElement {
     render_tree(nodes, selected, on_select, None, None, None, None)
 }
@@ -259,7 +260,7 @@ pub fn tree(
 pub fn tree_with_renderer(
     nodes: Vec<TreeNodeData>,
     selected: u64,
-    on_select: Rc<dyn Fn(u64, &mut App)>,
+    on_select: TreeSelectHandler,
     renderer: TreeRowRenderer,
 ) -> AnyElement {
     render_tree(nodes, selected, on_select, None, Some(renderer), None, None)
@@ -269,7 +270,7 @@ pub fn tree_with_renderer(
 pub fn tree_virtual(
     nodes: Vec<TreeNodeData>,
     selected: u64,
-    on_select: Rc<dyn Fn(u64, &mut App)>,
+    on_select: TreeSelectHandler,
     controller: TreeController,
     viewport_height: f32,
     on_toggle: Option<TreeToggleHandler>,

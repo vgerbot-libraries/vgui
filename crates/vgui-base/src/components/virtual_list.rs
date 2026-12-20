@@ -5,9 +5,9 @@ use std::rc::Rc;
 
 use gpui::{
     px, AnyElement, App, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, ScrollDelta,
-    ScrollWheelEvent, StatefulInteractiveElement, Styled, Window,
+    ScrollWheelEvent, Styled, Window,
 };
-use vgui::{create_store, next_auto_id, Css, NodeRef, VirtualListController};
+use vgui::{create_store, next_auto_id, Css, VirtualListController};
 
 /// Factory for the visible item at an index.
 pub type VirtualListMakeItem = Rc<dyn Fn(usize) -> AnyElement>;
@@ -40,7 +40,6 @@ pub struct VirtualListRuntime {
 }
 
 struct RuntimePersistent {
-    viewport: NodeRef,
     requested: Cell<bool>,
     last_count: Cell<usize>,
     was_loading: Cell<bool>,
@@ -51,7 +50,6 @@ impl VirtualListRuntime {
     pub fn new(count: usize, item_extent: f32) -> Self {
         let controller = VirtualListController::new(count, item_extent);
         let (persistent, _) = create_store(Rc::new(RuntimePersistent {
-            viewport: NodeRef::new(),
             requested: Cell::new(false),
             last_count: Cell::new(usize::MAX),
             was_loading: Cell::new(false),
@@ -270,7 +268,6 @@ pub fn virtual_list_with_controller(
     controller: VirtualListController,
 ) -> AnyElement {
     let (persistent, _) = create_store(Rc::new(RuntimePersistent {
-        viewport: NodeRef::new(),
         requested: Cell::new(false),
         last_count: Cell::new(usize::MAX),
         was_loading: Cell::new(false),

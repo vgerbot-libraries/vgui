@@ -3,8 +3,8 @@
 use gpui::{AnyElement, IntoElement, ParentElement};
 use vgui::css;
 use vgui_base::components::marker::{
-    marker as base_marker, Marker as BaseMarker, MarkerAlignment, MarkerContent, MarkerIcon,
-    MarkerLoadingStyle, MarkerStyles, MarkerVariant,
+    Marker as BaseMarker, MarkerAlignment, MarkerContent, MarkerIcon, MarkerLoadingStyle,
+    MarkerStyles, MarkerVariant,
 };
 
 fn styles() -> MarkerStyles {

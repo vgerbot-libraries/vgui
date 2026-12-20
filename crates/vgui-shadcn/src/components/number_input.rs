@@ -5,12 +5,10 @@
 //! in-range finite numbers. Steppers snap to the nearest whole `step` and clamp
 //! to `min`/`max`.
 
-use std::rc::Rc;
-
-use gpui::{AnyElement, App};
+use gpui::AnyElement;
 use vgui::prelude::*;
 use vgui_base::components::number_input::{
-    number_input as base_number_input, NumberInputProps, NumberInputStyles,
+    number_input as base_number_input, NumberChangeHandler, NumberInputProps, NumberInputStyles,
 };
 
 /// Controlled numeric field with steppers.
@@ -24,7 +22,7 @@ pub fn number_input(
     step: f64,
     min: Option<f64>,
     max: Option<f64>,
-    on_change: Rc<dyn Fn(f64, &mut App)>,
+    on_change: NumberChangeHandler,
 ) -> AnyElement {
     base_number_input(NumberInputProps {
         value,

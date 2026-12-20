@@ -7,16 +7,18 @@
 
 use std::rc::Rc;
 
-use gpui::{AnyElement, App};
+use gpui::AnyElement;
 use vgui::css;
-use vgui_base::components::otp::{otp_input as base_otp_input, OtpProps, OtpStyles};
+use vgui_base::components::otp::{
+    otp_input as base_otp_input, OtpCompleteHandler, OtpProps, OtpStyles,
+};
 
 /// Controlled-ish OTP field of `length` single-character boxes.
 ///
 /// `on_complete(code, cx)` fires whenever all boxes hold a digit/character,
 /// with the concatenated code. Editing a box to empty clears completion until
 /// the code is whole again.
-pub fn otp_input(length: usize, on_complete: Rc<dyn Fn(String, &mut App)>) -> AnyElement {
+pub fn otp_input(length: usize, on_complete: OtpCompleteHandler) -> AnyElement {
     base_otp_input(OtpProps {
         length,
         on_complete,

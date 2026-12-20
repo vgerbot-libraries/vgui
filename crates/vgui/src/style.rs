@@ -80,6 +80,7 @@ impl TwClass {
 
     /// Append a class source. Accepts `&str`, `String`, `Option<&str>`,
     /// `Option<String>`, nested `TwClass`, or any `TwClassSource`.
+    #[allow(clippy::should_implement_trait)]
     pub fn add(mut self, source: impl TwClassSource) -> Self {
         source.append_to(&mut self);
         self

@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use vgui::prelude::*;
 use vgui_base::components::pagination::{
-    pagination as base_pagination, PageStyle, PaginationProps,
+    pagination as base_pagination, PageChangeHandler, PageStyle, PaginationProps,
 };
 
 use crate::icons;
@@ -51,7 +51,7 @@ fn page_button_style(active: bool) -> vgui::Css {
 pub fn pagination(
     page: usize,
     page_count: usize,
-    on_change: Box<dyn Fn(usize, &mut gpui::App) + 'static>,
+    on_change: PageChangeHandler,
 ) -> impl gpui::IntoElement {
     let page_style: PageStyle = Rc::new(page_button_style);
     base_pagination(PaginationProps {

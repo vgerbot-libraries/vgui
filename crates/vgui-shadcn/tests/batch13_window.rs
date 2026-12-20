@@ -60,7 +60,7 @@ fn drag(cx: &mut VisualTestContext, x0: f32, y0: f32, x1: f32, y1: f32) {
     draw(cx);
 }
 
-fn registry(bodies: Vec<(&'static str, Rc<dyn Fn() -> gpui::AnyElement>)>) -> DockPanelRegistry {
+fn registry(bodies: Vec<(&'static str, PanelBody)>) -> DockPanelRegistry {
     let mut registry = DockPanelRegistry::new();
     for (name, body) in bodies {
         registry.register(name, move |_, _, _| {
@@ -95,7 +95,7 @@ fn dock_tab_switch_changes_body() {
     apply_theme(false);
     let seen = Rc::new(Cell::new(0u8));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let seen = seen.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), {
@@ -117,16 +117,16 @@ fn dock_tab_switch_changes_body() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click(&mut cx, 56., 76.);
-    draw(&mut cx);
+    click(cx, 56., 76.);
+    draw(cx);
     assert_eq!(seen.get(), 1, "active panel A marker should be hit");
 
-    click(&mut cx, 162., 15.);
-    draw(&mut cx);
-    click(&mut cx, 56., 76.);
-    draw(&mut cx);
+    click(cx, 162., 15.);
+    draw(cx);
+    click(cx, 56., 76.);
+    draw(cx);
     assert_eq!(seen.get(), 2, "after switching, panel B marker is hit");
 }
 
@@ -135,7 +135,7 @@ fn dock_divider_drag_resizes_pane() {
     apply_theme(false);
     let hit = Rc::new(Cell::new(0u8));
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let hit = hit.clone();
         move |window, cx| {
             let hit = hit.clone();
@@ -177,17 +177,17 @@ fn dock_divider_drag_resizes_pane() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click(&mut cx, 136., 76.);
-    draw(&mut cx);
+    click(cx, 136., 76.);
+    draw(cx);
     assert_eq!(hit.get(), 0, "marker clipped before resize");
 
-    drag(&mut cx, 103., 100., 183., 100.);
-    draw(&mut cx);
+    drag(cx, 103., 100., 183., 100.);
+    draw(cx);
 
-    click(&mut cx, 136., 76.);
-    draw(&mut cx);
+    click(cx, 136., 76.);
+    draw(cx);
     assert_eq!(hit.get(), 1, "marker revealed after divider drag");
 }
 
@@ -195,7 +195,7 @@ fn dock_divider_drag_resizes_pane() {
 fn dock_nested_splits_draw() {
     apply_theme(false);
     let mut app = TestAppContext::single();
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), || {
             let pane =
                 |id: &str, panel: &str| DockNode::leaf(id, vec![DockPanelState::new(panel, panel)]);
@@ -214,5 +214,5 @@ fn dock_nested_splits_draw() {
             dock(dock_area(controller, registry, 480., 320.))
         })
     });
-    draw(&mut cx);
+    draw(cx);
 }

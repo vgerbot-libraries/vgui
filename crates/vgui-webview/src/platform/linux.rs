@@ -1,8 +1,8 @@
 use std::{cell::Cell, ffi::c_ulong, rc::Rc, time::Duration};
 
 use gpui::{
-    point, px, AnyWindowHandle, App, Bounds, Global, Modifiers, MouseButton, MouseDownEvent,
-    MouseUpEvent, Pixels, PlatformInput, Point, Window,
+    point, px, AnyWindowHandle, App, AppContext, Bounds, Global, Modifiers, MouseButton,
+    MouseDownEvent, MouseUpEvent, Pixels, PlatformInput, Point, Window,
 };
 use gtk::{glib::Propagation, prelude::*};
 use raw_window_handle::{HandleError, HasWindowHandle, RawWindowHandle, XlibWindowHandle};
@@ -13,7 +13,8 @@ use wry::{
 
 use super::native_error;
 use crate::{
-    runtime::{checked_message, dispatch_on_window, Shared},
+    model::checked_message,
+    runtime::{dispatch_on_window, Shared},
     Document, LoadEvent, LoadStatus, WebViewError, WebViewTheme,
 };
 
@@ -26,7 +27,6 @@ pub(crate) struct Native {
     host: c_ulong,
     origin: Rc<Cell<Point<Pixels>>>,
     async_cx: gpui::AsyncApp,
-    window: AnyWindowHandle,
     _focus_subscription: gpui::Subscription,
 }
 
@@ -40,7 +40,7 @@ pub(crate) fn attach(
     ensure_gtk(cx)?;
     let host = parent.0.window;
     let async_cx = cx.to_async();
-    let window_handle = window.window_handle();
+    let window_handle = Window::window_handle(window);
 
     let event_shared = shared.clone();
     let event_cx = async_cx.clone();
@@ -79,8 +79,9 @@ pub(crate) fn attach(
                     wry::PageLoadEvent::Started => LoadStatus::Started,
                     wry::PageLoadEvent::Finished => LoadStatus::Finished,
                 };
+                let event_shared = shared.clone();
                 dispatch_on_window(&cx, event_window, move |window, cx| {
-                    shared.emit_load(Ok(LoadEvent { url, status }), window, cx);
+                    event_shared.emit_load(Ok(LoadEvent { url, status }), window, cx);
                 });
             }
         });
@@ -98,13 +99,11 @@ pub(crate) fn attach(
     let page = keyboard::page(&webview);
     keyboard::register(&page, host);
     let focus_page = page.downgrade();
-    let focus_cx = async_cx.clone();
     let focus_subscription = window.on_focus_out(&cx.focus_handle(), cx, move |_, _, _| {
         if let Some(page) = focus_page.upgrade() {
             keyboard::release(&page, host);
         }
     });
-    let _ = focus_cx;
 
     Ok((
         webview,
@@ -112,7 +111,6 @@ pub(crate) fn attach(
             host,
             origin,
             async_cx,
-            window: window_handle,
             _focus_subscription: focus_subscription,
         },
     ))
@@ -127,17 +125,13 @@ fn connect_load_failed(
     use webkit2gtk::WebViewExt as _;
     webview
         .webview()
-        .connect_load_failed(move |_, _, uri, error| {
-            let event = LoadEvent {
-                url: uri.to_string(),
-                status: LoadStatus::Failed,
-            };
+        .connect_load_failed(move |_, _, _uri, error| {
             let error = WebViewError::Native(error.to_string());
+            let event_shared = shared.clone();
             dispatch_on_window(&cx, window, move |window, cx| {
-                shared.emit_load(Err(error), window, cx);
-                let _ = event;
+                event_shared.emit_load(Err(error), window, cx);
             });
-            Propagation::Proceed
+            Propagation::Proceed.into()
         });
 }
 
@@ -321,6 +315,7 @@ mod keyboard {
         glib::{translate::ToGlibPtr as _, Propagation},
         prelude::*,
     };
+    use wry::WebViewExtUnix as _;
     use x11::xlib;
 
     pub fn page(webview: &wry::WebView) -> gtk::Widget {

@@ -226,6 +226,6 @@ fn selected_items_cache_supplies_titles_for_async_values() {
             .iter()
             .any(|title| title == "Loaded asynchronously"),
         "selected value absent from current items should use cached title; saw {:?}",
-        &*rendered_titles.borrow()
+        *rendered_titles.borrow()
     );
 }

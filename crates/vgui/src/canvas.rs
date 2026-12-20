@@ -181,9 +181,13 @@ pub struct Context2D<'a> {
 
 impl<'a> Context2D<'a> {
     fn new(bounds: Bounds<Pixels>, window: &'a mut Window, cx: &'a mut App) -> Self {
-        let mut state = CanvasState::default();
-        state.transform =
-            Transform2D::translate(f32::from(bounds.origin.x), f32::from(bounds.origin.y));
+        let state = CanvasState {
+            transform: Transform2D::translate(
+                f32::from(bounds.origin.x),
+                f32::from(bounds.origin.y),
+            ),
+            ..CanvasState::default()
+        };
         Context2D {
             bounds,
             window,
@@ -887,50 +891,6 @@ fn parse_oklch(s: &str) -> Result<Hsla, ColorParseError> {
     Ok(oklch_to_hsla(lightness, chroma, hue, alpha))
 }
 
-#[cfg(test)]
-mod color_parser_tests {
-    use super::*;
-
-    #[test]
-    fn parses_supported_colors_and_rejects_malformed_values() {
-        for value in [
-            "#abc",
-            "#abcd",
-            "#aabbcc",
-            "#aabbccdd",
-            "rgb(1 2 3)",
-            "rgba(1, 2, 3, 50%)",
-            "hsl(120 50% 50%)",
-            "hsla(120deg, 50%, 50%, .5)",
-            "oklch(0.7 0.1 200 / 40%)",
-            "transparent",
-            "rebeccapurple",
-        ] {
-            assert!(parse_color(value).is_ok(), "should parse {value}");
-        }
-        for value in [
-            "",
-            "#abcd5",
-            "#xyzxyz",
-            "rgb(1 2)",
-            "rgb(1 2 3 4 5)",
-            "hsl(no 50% 50%)",
-            "oklch(0.1 0.2)",
-            "lab(50% 0 0)",
-            "not-a-color",
-        ] {
-            assert!(parse_color(value).is_err(), "should reject {value}");
-        }
-    }
-
-    #[test]
-    fn canvas_color_keeps_its_black_fallback() {
-        assert_eq!(color("not-a-color").a, 1.0);
-        assert_eq!(color("not-a-color").l, 0.0);
-        assert_eq!(color("").a, 0.0);
-    }
-}
-
 fn linear_to_srgb(c: f32) -> f32 {
     if c <= 0.0031308 {
         12.92 * c
@@ -943,15 +903,15 @@ fn oklch_to_hsla(l: f32, c: f32, h_deg: f32, a: f32) -> Hsla {
     let h_rad = h_deg * std::f32::consts::PI / 180.0;
     let a_ok = c * h_rad.cos();
     let b_ok = c * h_rad.sin();
-    let l_ = l + 0.3963377774 * a_ok + 0.2158037573 * b_ok;
-    let m_ = l - 0.1055613458 * a_ok - 0.0638541728 * b_ok;
-    let s_ = l - 0.0894841775 * a_ok - 1.2914855480 * b_ok;
+    let l_ = l + 0.396_337_78 * a_ok + 0.215_803_76 * b_ok;
+    let m_ = l - 0.105_561_346 * a_ok - 0.063_854_17 * b_ok;
+    let s_ = l - 0.089_484_18 * a_ok - 1.291_485_5 * b_ok;
     let l3 = l_ * l_ * l_;
     let m3 = m_ * m_ * m_;
     let s3 = s_ * s_ * s_;
-    let r_lin = 4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3;
-    let g_lin = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3;
-    let b_lin = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3;
+    let r_lin = 4.076_741_7 * l3 - 3.307_711_6 * m3 + 0.230_969_94 * s3;
+    let g_lin = -1.268_438 * l3 + 2.609_757_4 * m3 - 0.341_319_38 * s3;
+    let b_lin = -0.0041960863 * l3 - 0.703_418_6 * m3 + 1.707_614_7 * s3;
     let r = linear_to_srgb(r_lin).clamp(0.0, 1.0);
     let g = linear_to_srgb(g_lin).clamp(0.0, 1.0);
     let b = linear_to_srgb(b_lin).clamp(0.0, 1.0);
@@ -1059,4 +1019,48 @@ fn named_hex(name: &str) -> Option<(u32, bool)> {
         _ => return None,
     };
     Some((hex, false))
+}
+
+#[cfg(test)]
+mod color_parser_tests {
+    use super::*;
+
+    #[test]
+    fn parses_supported_colors_and_rejects_malformed_values() {
+        for value in [
+            "#abc",
+            "#abcd",
+            "#aabbcc",
+            "#aabbccdd",
+            "rgb(1 2 3)",
+            "rgba(1, 2, 3, 50%)",
+            "hsl(120 50% 50%)",
+            "hsla(120deg, 50%, 50%, .5)",
+            "oklch(0.7 0.1 200 / 40%)",
+            "transparent",
+            "rebeccapurple",
+        ] {
+            assert!(parse_color(value).is_ok(), "should parse {value}");
+        }
+        for value in [
+            "",
+            "#abcd5",
+            "#xyzxyz",
+            "rgb(1 2)",
+            "rgb(1 2 3 4 5)",
+            "hsl(no 50% 50%)",
+            "oklch(0.1 0.2)",
+            "lab(50% 0 0)",
+            "not-a-color",
+        ] {
+            assert!(parse_color(value).is_err(), "should reject {value}");
+        }
+    }
+
+    #[test]
+    fn canvas_color_keeps_its_black_fallback() {
+        assert_eq!(color("not-a-color").a, 1.0);
+        assert_eq!(color("not-a-color").l, 0.0);
+        assert_eq!(color("").a, 0.0);
+    }
 }

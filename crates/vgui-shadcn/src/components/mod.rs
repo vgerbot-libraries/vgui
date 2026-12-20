@@ -116,11 +116,11 @@ pub use input_group::*;
 pub use inspector::*;
 pub use kbd::*;
 pub use link::*;
+#[allow(ambiguous_glob_reexports)]
 pub use markdown::*;
 pub use marker::*;
 pub use menu::*;
 pub use menu_bar::menu_bar;
-pub use menu_bar::*;
 pub use message::*;
 pub use nav_stack::*;
 pub use notification::*;

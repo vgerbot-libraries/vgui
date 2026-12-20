@@ -12,7 +12,7 @@ fn ten_thousand_line_editor_materializes_only_visible_rows() {
         .collect::<Vec<_>>()
         .join("\n");
     let state = app.update(|cx| code_editor_entity(cx, source));
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let state = state.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {

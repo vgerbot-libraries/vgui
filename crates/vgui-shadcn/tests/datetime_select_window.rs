@@ -15,7 +15,9 @@ use vgui_base::components::calendar::{
     leading_days, CalendarStyles, DateRange, RangeCalendarProps,
 };
 use vgui_base::components::date_picker::{DatePickerStyles, RangeDatePickerProps};
-use vgui_base::components::time_field::{TimeFieldProps, TimeFieldStyles, TimeValue};
+use vgui_base::components::time_field::{
+    TimeChangeHandler, TimeFieldProps, TimeFieldStyles, TimeValue,
+};
 const YEAR: i32 = 2026;
 const MONTH: u32 = 1;
 const DAY_WIDTH: f32 = 32.0;
@@ -109,7 +111,7 @@ fn time_styles() -> TimeFieldStyles {
 
 type Times = Rc<RefCell<Vec<(u32, u32, u32)>>>;
 
-fn recorded_times() -> (Times, Rc<dyn Fn(u32, u32, u32, &mut App)>) {
+fn recorded_times() -> (Times, TimeChangeHandler) {
     let values = Rc::new(RefCell::new(Vec::new()));
     let callback = {
         let values = values.clone();
@@ -126,7 +128,7 @@ fn range_calendar_rejects_disabled_endpoints_and_swaps_reversed_range() {
     let ranges = Rc::new(RefCell::new(Vec::<DateRange>::new()));
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let starts = starts.clone();
         let ranges = ranges.clone();
         move |window, cx| {
@@ -166,24 +168,24 @@ fn range_calendar_rejects_disabled_endpoints_and_swaps_reversed_range() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click_day(&mut cx, 10, 0.0);
+    click_day(cx, 10, 0.0);
     assert!(
         starts.borrow().is_empty(),
         "disabled first endpoint is ignored"
     );
 
-    click_day(&mut cx, 20, 0.0);
+    click_day(cx, 20, 0.0);
     assert_eq!(*starts.borrow(), vec![(YEAR, MONTH, 20)]);
 
-    click_day(&mut cx, 10, 0.0);
+    click_day(cx, 10, 0.0);
     assert!(
         ranges.borrow().is_empty(),
         "disabled date cannot complete the range"
     );
 
-    click_day(&mut cx, 3, 0.0);
+    click_day(cx, 3, 0.0);
     assert_eq!(
         *ranges.borrow(),
         vec![DateRange {
@@ -200,7 +202,7 @@ fn range_date_picker_keeps_draft_open_after_disabled_day_and_commits_swapped_ran
     let starts = Rc::new(RefCell::new(Vec::new()));
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let ranges = ranges.clone();
         let starts = starts.clone();
         move |window, cx| {
@@ -229,20 +231,20 @@ fn range_date_picker_keeps_draft_open_after_disabled_day_and_commits_swapped_ran
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
-    click(&mut cx, 20.0, 18.0);
-    draw(&mut cx);
+    click(cx, 20.0, 18.0);
+    draw(cx);
     const PICKER_CALENDAR_Y: f32 = 8.0;
-    click_day(&mut cx, 10, PICKER_CALENDAR_Y);
+    click_day(cx, 10, PICKER_CALENDAR_Y);
     assert!(starts.borrow().is_empty());
-    click_day(&mut cx, 20, PICKER_CALENDAR_Y);
+    click_day(cx, 20, PICKER_CALENDAR_Y);
     assert_eq!(*starts.borrow(), vec![(YEAR, MONTH, 20)]);
 
-    click_day(&mut cx, 10, PICKER_CALENDAR_Y);
+    click_day(cx, 10, PICKER_CALENDAR_Y);
     assert!(ranges.borrow().is_empty());
 
-    click_day(&mut cx, 3, PICKER_CALENDAR_Y);
+    click_day(cx, 3, PICKER_CALENDAR_Y);
     assert_eq!(
         *ranges.borrow(),
         vec![DateRange {
@@ -257,7 +259,7 @@ fn time_field_auto_advances_and_empty_backspace_returns_to_hour() {
     let (values, on_change) = recorded_times();
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(move |window, cx| {
+    let (_view, cx) = app.add_window_view(move |window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), {
             let on_change = on_change.clone();
             move || {
@@ -267,8 +269,8 @@ fn time_field_auto_advances_and_empty_backspace_returns_to_hour() {
             }
         })
     });
-    draw(&mut cx);
-    click(&mut cx, 16.0, 16.0);
+    draw(cx);
+    click(cx, 16.0, 16.0);
 
     cx.simulate_keystrokes("0 1");
     cx.simulate_keystrokes("3");
@@ -277,7 +279,7 @@ fn time_field_auto_advances_and_empty_backspace_returns_to_hour() {
     cx.simulate_keystrokes("arrowup");
     cx.simulate_keystrokes("right");
     cx.simulate_keystrokes("4 5");
-    draw(&mut cx);
+    draw(cx);
 
     assert_eq!(
         values.borrow().last().copied(),
@@ -291,7 +293,7 @@ fn time_field_arrows_emit_clamped_hour_changes() {
     let (values, on_change) = recorded_times();
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(move |window, cx| {
+    let (_view, cx) = app.add_window_view(move |window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), {
             let on_change = on_change.clone();
             move || {
@@ -301,12 +303,12 @@ fn time_field_arrows_emit_clamped_hour_changes() {
             }
         })
     });
-    draw(&mut cx);
-    click(&mut cx, 16.0, 16.0);
+    draw(cx);
+    click(cx, 16.0, 16.0);
 
     cx.simulate_keystrokes("arrowup");
     cx.simulate_keystrokes("arrowdown");
-    draw(&mut cx);
+    draw(cx);
 
     assert_eq!(
         &*values.borrow(),
@@ -320,7 +322,7 @@ fn time_field_twelve_hour_auto_advances_to_period_and_arrows_change_ampm() {
     let (values, on_change) = recorded_times();
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(move |window, cx| {
+    let (_view, cx) = app.add_window_view(move |window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), {
             let on_change = on_change.clone();
             move || {
@@ -331,8 +333,8 @@ fn time_field_twelve_hour_auto_advances_to_period_and_arrows_change_ampm() {
             }
         })
     });
-    draw(&mut cx);
-    click(&mut cx, 16.0, 16.0);
+    draw(cx);
+    click(cx, 16.0, 16.0);
 
     cx.simulate_keystrokes("arrowup");
     cx.simulate_keystrokes("right");
@@ -341,7 +343,7 @@ fn time_field_twelve_hour_auto_advances_to_period_and_arrows_change_ampm() {
     cx.simulate_keystrokes("p");
     cx.simulate_keystrokes("arrowdown");
     cx.simulate_keystrokes("arrowup");
-    draw(&mut cx);
+    draw(cx);
 
     assert_eq!(values.borrow().first().copied(), Some((0, 30, 0)));
     assert_eq!(values.borrow().last().copied(), Some((12, 0, 0)));

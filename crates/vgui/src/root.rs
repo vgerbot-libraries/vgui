@@ -80,7 +80,7 @@ pub(crate) fn dispose_scope(scope: &Rc<RefCell<Scope>>) {
         dispose_scope(&child);
     }
     // Run cleanups (own only — children already ran theirs).
-    let cleanups: Vec<Rc<dyn Fn()>> = scope.borrow().cleanups.iter().cloned().collect();
+    let cleanups: Vec<Rc<dyn Fn()>> = scope.borrow().cleanups.to_vec();
     for cleanup in cleanups {
         cleanup();
     }

@@ -52,15 +52,12 @@ pub(crate) fn emit_for(el: &Element) -> syn::Result<TokenStream2> {
         ));
     }
     let closure = match &el.children[0] {
-        Node::Interp(expr) => {
-            if looks_like_closure(expr) {
-                expr.clone()
-            } else {
-                return Err(syn::Error::new(
-                    el.tag.span(),
-                    "<For> child must be a closure",
-                ));
-            }
+        Node::Interp(expr) if looks_like_closure(expr) => expr.clone(),
+        Node::Interp(_) => {
+            return Err(syn::Error::new(
+                el.tag.span(),
+                "<For> child must be a closure",
+            ));
         }
         _ => {
             return Err(syn::Error::new(
@@ -105,7 +102,7 @@ pub(crate) fn emit_switch(el: &Element) -> syn::Result<TokenStream2> {
     let mut branches: Vec<(TokenStream2, TokenStream2)> = Vec::new();
     for child in &el.children {
         match child {
-            Node::Element(match_el) if match_el.tag.to_string() == "Match" => {
+            Node::Element(match_el) if match_el.tag == "Match" => {
                 let mut when = None;
                 for attr in &match_el.attrs {
                     match &attr.kind {
@@ -290,15 +287,12 @@ pub(crate) fn emit_for_into(el: &Element, parent: &Ident) -> syn::Result<TokenSt
         ));
     }
     let closure = match &el.children[0] {
-        Node::Interp(expr) => {
-            if looks_like_closure(expr) {
-                expr.clone()
-            } else {
-                return Err(syn::Error::new(
-                    el.tag.span(),
-                    "<For> child must be a closure",
-                ));
-            }
+        Node::Interp(expr) if looks_like_closure(expr) => expr.clone(),
+        Node::Interp(_) => {
+            return Err(syn::Error::new(
+                el.tag.span(),
+                "<For> child must be a closure",
+            ));
         }
         _ => {
             return Err(syn::Error::new(
@@ -353,7 +347,7 @@ pub(crate) fn emit_switch_into(el: &Element, parent: &Ident) -> syn::Result<Toke
     let mut branches: Vec<(TokenStream2, Vec<Node>)> = Vec::new();
     for child in &el.children {
         match child {
-            Node::Element(match_el) if match_el.tag.to_string() == "Match" => {
+            Node::Element(match_el) if match_el.tag == "Match" => {
                 let mut when = None;
                 for attr in &match_el.attrs {
                     match &attr.kind {

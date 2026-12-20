@@ -1,7 +1,9 @@
 use std::rc::Rc;
 
 use vgui::prelude::*;
-use vgui_base::components::rating::{rating as base_rating, RatingProps, RatingStyles};
+use vgui_base::components::rating::{
+    rating as base_rating, RatingChangeHandler, RatingProps, RatingStyles,
+};
 
 /// Star rating. Controlled by `value` (rounded to the nearest whole star).
 /// When `on_change` is supplied the stars are interactive buttons, otherwise
@@ -10,7 +12,7 @@ use vgui_base::components::rating::{rating as base_rating, RatingProps, RatingSt
 pub fn rating(
     value: f32,
     count: usize,
-    on_change: Option<Box<dyn Fn(usize, &mut gpui::App) + 'static>>,
+    on_change: Option<RatingChangeHandler>,
 ) -> impl gpui::IntoElement {
     base_rating(RatingProps {
         value,

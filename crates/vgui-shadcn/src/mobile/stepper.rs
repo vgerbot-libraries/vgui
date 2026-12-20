@@ -2,7 +2,8 @@ use std::rc::Rc;
 
 use vgui::prelude::*;
 use vgui_base::components::stepper::{
-    stepper as base_stepper, StepperButtonRenderer, StepperProps, StepperStyles,
+    stepper as base_stepper, StepperButtonRenderer, StepperChangeHandler, StepperProps,
+    StepperStyles,
 };
 
 use crate::components::{Button, ButtonSize, ButtonVariant};
@@ -13,7 +14,7 @@ pub fn stepper(
     value: i32,
     min: i32,
     max: i32,
-    on_change: Box<dyn Fn(i32, &mut gpui::App) + 'static>,
+    on_change: StepperChangeHandler,
 ) -> impl gpui::IntoElement {
     let button: StepperButtonRenderer = Rc::new(|on_click, children| {
         Button {

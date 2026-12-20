@@ -19,7 +19,7 @@ pub use layout::{
     grid_rows, move_area, normalize, reflowed, resize_area, GridArea, GridCompaction, GridLayout,
     GridMetrics,
 };
-pub use state::{GridController, GridEvent};
+pub use state::{GridController, GridEvent, GridEventHandler};
 
 use state::GestureKind;
 
@@ -90,7 +90,7 @@ pub struct GridLayoutProps {
     pub resizable: bool,
     pub reflow_columns: Option<usize>,
     pub accessibility_label: String,
-    pub on_event: Option<Rc<dyn Fn(GridEvent, &mut App)>>,
+    pub on_event: Option<GridEventHandler>,
     pub styles: GridStyles,
 }
 

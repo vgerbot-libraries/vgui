@@ -16,8 +16,8 @@ pub use buffer::{BufferPosition, TextBuffer};
 pub use provider::*;
 pub use selection::{find_matches, SearchOptions, Selection};
 pub use state::{
-    editor_entity, CodeActionState, CompletionState, EditorSnapshot, EditorState, HoverState,
-    SearchFocus, SearchState,
+    editor_entity, CodeActionState, CompletionState, DefinitionOpenHandler, EditorChangeHandler,
+    EditorSnapshot, EditorState, HoverState, SearchFocus, SearchState,
 };
 
 /// Languages the lexer has keyword/comment rules for.
@@ -307,7 +307,7 @@ pub fn tokenize(source: &str, lang: Language) -> Vec<Vec<Token>> {
 #[cfg(test)]
 mod editor_state_tests {
     use super::*;
-    use gpui::{AppContext, Context, Entity, TestAppContext};
+    use gpui::{AppContext, Entity, TestAppContext};
 
     fn state(cx: &mut TestAppContext) -> Entity<EditorState> {
         cx.new(|cx| EditorState::new(cx).with_text("one two\nthree\n"))

@@ -33,6 +33,7 @@ pub fn __img_with_events(
     let source = source.into();
     let on_load = Arc::new(on_load) as Arc<dyn Fn(&mut App)>;
     let on_error = Arc::new(on_error) as Arc<dyn Fn(&mut App)>;
+    #[allow(clippy::arc_with_non_send_sync)]
     let state = Arc::new(Cell::new(ImgLoadState::Loading));
 
     match source {

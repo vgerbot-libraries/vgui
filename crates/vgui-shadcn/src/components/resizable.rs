@@ -4,12 +4,10 @@
 //! and clamping live in `vgui-base`; this module preserves the shadcn divider
 //! color and the public horizontal/vertical entry points.
 
-use std::rc::Rc;
-
-use gpui::{AnyElement, App};
+use gpui::AnyElement;
 use vgui::css;
 pub use vgui_base::components::resizable::{
-    clamp_pane_min, drag_pane_min, nudge_pane, nudge_pane_min, ResizableState,
+    clamp_pane_min, drag_pane_min, nudge_pane, nudge_pane_min, ResizableState, ResizeEndHandler,
 };
 use vgui_base::components::resizable::{resizable, ResizableProps};
 
@@ -17,7 +15,7 @@ use vgui_base::components::resizable::{resizable, ResizableProps};
 #[derive(Clone)]
 pub struct ResizableOptions {
     pub min_first: f32,
-    pub on_resize_end: Option<Rc<dyn Fn(f32, &mut App)>>,
+    pub on_resize_end: Option<ResizeEndHandler>,
 }
 
 impl Default for ResizableOptions {

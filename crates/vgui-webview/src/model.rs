@@ -131,6 +131,9 @@ impl NavigationHistory {
 
     pub fn navigate(&mut self, url: String) {
         if self.current().is_some_and(|current| current == url) {
+            if let Some(cursor) = self.cursor {
+                self.entries.truncate(cursor + 1);
+            }
             return;
         }
         if let Some(cursor) = self.cursor {
@@ -181,6 +184,7 @@ impl NavigationHistory {
     }
 }
 
+#[cfg(any(test, all(feature = "native", target_os = "linux")))]
 pub fn checked_message(body: String, origin: String) -> Result<WebViewMessage, WebViewError> {
     if body.len() > MAX_MESSAGE_BYTES {
         return Err(WebViewError::MessageTooLarge {
@@ -248,7 +252,7 @@ mod tests {
 
     #[test]
     fn message_limit_is_utf8_byte_based() {
-        let body = "é".repeat(MAX_MESSAGE_BYTES / 2);
+        let body = "é".repeat(MAX_MESSAGE_BYTES / 2 + 1);
         assert!(body.len() > MAX_MESSAGE_BYTES);
         assert!(matches!(
             checked_message(body, "https://example.com".into()),

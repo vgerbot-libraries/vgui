@@ -198,11 +198,11 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
             let v = attr_tokens(&src.value);
             let on_load = events
                 .iter()
-                .find(|(ev, _, _)| ev.to_string() == "load")
+                .find(|(ev, _, _)| ev == "load")
                 .map(|(_, h, _)| h.clone());
             let on_error = events
                 .iter()
-                .find(|(ev, _, _)| ev.to_string() == "error")
+                .find(|(ev, _, _)| ev == "error")
                 .map(|(_, h, _)| h.clone());
             if on_load.is_some() || on_error.is_some() {
                 let on_load = on_load.unwrap_or_else(|| quote! { move |_cx: &mut ::gpui::App| {} });
@@ -226,7 +226,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "value" {
+                        if id == "value" {
                             return Some(attr_tokens(&a.value));
                         }
                     }
@@ -238,7 +238,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "max" {
+                        if id == "max" {
                             return Some(attr_tokens(&a.value));
                         }
                     }
@@ -254,7 +254,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "value" {
+                        if id == "value" {
                             return Some(attr_tokens(&a.value));
                         }
                     }
@@ -266,7 +266,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "min" {
+                        if id == "min" {
                             return Some(attr_tokens(&a.value));
                         }
                     }
@@ -278,7 +278,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "max" {
+                        if id == "max" {
                             return Some(attr_tokens(&a.value));
                         }
                     }
@@ -290,7 +290,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "low" {
+                        if id == "low" {
                             return Some(f64_opt_expr(&a.value));
                         }
                     }
@@ -302,7 +302,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "high" {
+                        if id == "high" {
                             return Some(f64_opt_expr(&a.value));
                         }
                     }
@@ -314,7 +314,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "optimum" {
+                        if id == "optimum" {
                             return Some(f64_opt_expr(&a.value));
                         }
                     }
@@ -330,7 +330,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
                 .iter()
                 .find_map(|a| {
                     if let AttrKind::Ident(id) = &a.kind {
-                        if id.to_string() == "open" {
+                        if id == "open" {
                             return Some(attr_tokens(&a.value));
                         }
                     }
@@ -355,7 +355,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
     // drop them from `events` so they don't reach `emit_event` (which would
     // reject them as unsupported) or count toward `needs_stateful`/`needs_id`.
     if name == "img" {
-        events.retain(|(ev, _, _)| ev.to_string() != "load" && ev.to_string() != "error");
+        events.retain(|(ev, _, _)| ev != "load" && ev != "error");
     }
     if name != "img" && name != "svg" {
         if let Some(src) = src {
@@ -619,7 +619,7 @@ pub(crate) fn emit_builtin(el: &Element) -> syn::Result<TokenStream2> {
 fn emit_cell(el: &Element, is_header: bool) -> syn::Result<TokenStream2> {
     let colspan: Option<TokenStream2> = el.attrs.iter().find_map(|a| {
         if let AttrKind::Ident(id) = &a.kind {
-            if id.to_string() == "colspan" {
+            if id == "colspan" {
                 return Some(attr_tokens(&a.value));
             }
         }
@@ -685,7 +685,7 @@ fn emit_event(
 // ── <input> dispatch ─────────────────────────────────────────────────
 
 /// Return the `AttrKind::Type` attribute's value.
-fn type_attr_value<'a>(el: &'a Element) -> Option<&'a AttrValue> {
+fn type_attr_value(el: &Element) -> Option<&AttrValue> {
     for attr in &el.attrs {
         if matches!(attr.kind, AttrKind::Type) {
             return Some(&attr.value);
@@ -726,6 +726,7 @@ fn tabindex_expr(v: &AttrValue) -> TokenStream2 {
 
 /// Apply style/class/hover/active/focus/id/events chaining on a div-returning
 /// element, reusing the same logic as `emit_builtin`.
+#[allow(clippy::too_many_arguments)]
 fn chain_div_extras(
     mut ctor: TokenStream2,
     el: &Element,
@@ -1342,14 +1343,14 @@ fn emit_input(el: &Element) -> syn::Result<TokenStream2> {
             let mut ctor = quote! { ::gpui::div().cursor_pointer() };
 
             // Use `value` attr as button label text.
-            let label = value.map(|v| attr_tokens(v));
+            let label = value.map(attr_tokens);
 
             if tabindex.is_none() {
                 ctor = quote! { #ctor.tab_index(0) };
             }
             // Auto-bind form submit/reset when the user hasn't provided on:click.
             // The on_click is added after chain_div_extras (which may add .id()).
-            let has_click = events.iter().any(|(ev, _, _)| ev.to_string() == "click");
+            let has_click = events.iter().any(|(ev, _, _)| ev == "click");
 
             let force_id = !has_click && (ty_str == "submit" || ty_str == "reset");
             ctor = chain_div_extras(ctor, el, style, class, hover, active, focus, ref_attr, id, tabindex, force_id, &events);
@@ -2025,10 +2026,10 @@ fn emit_dialog(el: &Element) -> syn::Result<TokenStream2> {
     let mut on_close = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id.to_string() == "open" => {
+            AttrKind::Ident(id) if id == "open" => {
                 open = Some(attr_tokens(&attr.value));
             }
-            AttrKind::On(ev) if ev.to_string() == "close" => {
+            AttrKind::On(ev) if ev == "close" => {
                 on_close = Some(attr_tokens(&attr.value));
             }
             _ => {
@@ -2055,7 +2056,7 @@ fn emit_portal(el: &Element) -> syn::Result<TokenStream2> {
     let mut priority = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id.to_string() == "priority" => {
+            AttrKind::Ident(id) if id == "priority" => {
                 priority = Some(attr_tokens(&attr.value));
             }
             _ => {
@@ -2082,7 +2083,7 @@ fn emit_floating(el: &Element) -> syn::Result<TokenStream2> {
     let mut position = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id.to_string() == "position" => {
+            AttrKind::Ident(id) if id == "position" => {
                 position = Some(attr_tokens(&attr.value));
             }
             _ => {
@@ -2135,7 +2136,7 @@ fn emit_datalist(el: &Element) -> syn::Result<TokenStream2> {
     for attr in &el.attrs {
         match &attr.kind {
             AttrKind::Id => id = Some(attr),
-            AttrKind::Ident(id2) if id2.to_string() == "options" => {
+            AttrKind::Ident(id2) if id2 == "options" => {
                 options = Some(&attr.value);
             }
             _ => {
@@ -2170,7 +2171,7 @@ fn emit_canvas(el: &Element) -> syn::Result<TokenStream2> {
     let mut class = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id.to_string() == "paint" => {
+            AttrKind::Ident(id) if id == "paint" => {
                 paint = Some(&attr.value);
             }
             AttrKind::Style => style = Some(attr),
@@ -2227,13 +2228,13 @@ fn emit_virtual_list(el: &Element) -> syn::Result<TokenStream2> {
     let mut class = None;
     for attr in &el.attrs {
         match &attr.kind {
-            AttrKind::Ident(id) if id.to_string() == "count" => {
+            AttrKind::Ident(id) if id == "count" => {
                 count = Some(&attr.value);
             }
-            AttrKind::Ident(id) if id.to_string() == "render" => {
+            AttrKind::Ident(id) if id == "render" => {
                 render = Some(&attr.value);
             }
-            AttrKind::Ident(id) if id.to_string() == "scroll_handle" => {
+            AttrKind::Ident(id) if id == "scroll_handle" => {
                 scroll_handle = Some(&attr.value);
             }
             AttrKind::Style => style = Some(attr),

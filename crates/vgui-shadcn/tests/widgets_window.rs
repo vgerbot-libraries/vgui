@@ -118,7 +118,7 @@ fn date_picker_opens_and_selects_day() {
     let mut app = TestAppContext::single();
     let picked = Rc::new(Cell::new((0i32, 0u32, 0u32)));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let picked = picked.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -133,16 +133,16 @@ fn date_picker_opens_and_selects_day() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
     // Open the popover by pressing the trigger.
-    click(&mut cx, 20., 18., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 20., 18., MouseButton::Left);
+    draw(cx);
 
     // Default month is Jan 2026; the 1st (Thursday) cell sits in the first
     // day row of the calendar anchored below the trigger.
-    click(&mut cx, 152., 96., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 152., 96., MouseButton::Left);
+    draw(cx);
     assert_eq!(
         picked.get(),
         (2026, 1, 1),
@@ -163,7 +163,7 @@ fn dropdown_button_opens_and_picks() {
     let mut app = TestAppContext::single();
     let picked = Rc::new(Cell::new(0u8));
 
-    let (_view, mut cx) = app.add_window_view({
+    let (_view, cx) = app.add_window_view({
         let picked = picked.clone();
         move |window, cx| {
             vgui::VguiRoot::new(cx, window.window_handle(), move || {
@@ -177,13 +177,13 @@ fn dropdown_button_opens_and_picks() {
             })
         }
     });
-    draw(&mut cx);
+    draw(cx);
 
     // Open via the trigger button, then pick the first panel row.
-    click(&mut cx, 20., 18., MouseButton::Left);
-    draw(&mut cx);
-    click(&mut cx, 20., 56., MouseButton::Left);
-    draw(&mut cx);
+    click(cx, 20., 18., MouseButton::Left);
+    draw(cx);
+    click(cx, 20., 56., MouseButton::Left);
+    draw(cx);
     assert_eq!(picked.get(), 1, "dropdown button item should fire");
 }
 
@@ -192,7 +192,7 @@ fn hover_card_renders_without_panic() {
     apply_theme(false);
     let mut app = TestAppContext::single();
 
-    let (_view, mut cx) = app.add_window_view(|window, cx| {
+    let (_view, cx) = app.add_window_view(|window, cx| {
         vgui::VguiRoot::new(cx, window.window_handle(), move || {
             let trigger = gpui::div()
                 .id("hc-trigger")
@@ -208,5 +208,5 @@ fn hover_card_renders_without_panic() {
     });
     // Construct + layout the closed card (the open branch is gated by a
     // signal-driven `show`); must not panic on hook slots.
-    draw(&mut cx);
+    draw(cx);
 }

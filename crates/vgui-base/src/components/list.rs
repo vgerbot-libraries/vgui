@@ -161,7 +161,7 @@ impl ListController {
     /// Create state in the current render scope.
     pub fn new(estimated_row_height: f32) -> Self {
         let (store, set_store) = create_store(ListState::default());
-        let search_input = vgui::__with_root_cx(|cx| cx.new(|cx| TextInput::new(cx)));
+        let search_input = vgui::__with_root_cx(|cx| cx.new(TextInput::new));
         let virtual_controller = VirtualListController::new(0, estimated_row_height);
         Self {
             store,
@@ -592,7 +592,7 @@ pub fn searchable_list<D: AsyncSearchDelegate>(
     cx: &mut App,
 ) -> (AnyElement, ListController) {
     let SearchableListProps {
-        list: mut props,
+        list: props,
         search_placeholder,
         show_search,
     } = props;

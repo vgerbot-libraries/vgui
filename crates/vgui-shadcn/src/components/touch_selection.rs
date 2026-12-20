@@ -12,11 +12,10 @@
 
 use std::rc::Rc;
 
-use gpui::App;
 use vgui::css;
 use vgui_base::components::touch_selection::{
-    touch_selection as base_touch_selection, TouchSelectionGeometry, TouchSelectionProps,
-    TouchSelectionStyles,
+    touch_selection as base_touch_selection, TouchSelectionChangeHandler, TouchSelectionGeometry,
+    TouchSelectionProps, TouchSelectionStyles,
 };
 
 pub use vgui_base::components::touch_selection::TouchSelection;
@@ -25,7 +24,7 @@ pub use vgui_base::components::touch_selection::TouchSelection;
 /// handle is dragged.
 pub fn touch_selection(
     config: TouchSelection,
-    on_change: Rc<dyn Fn(usize, usize, &mut App)>,
+    on_change: TouchSelectionChangeHandler,
 ) -> gpui::AnyElement {
     base_touch_selection(TouchSelectionProps {
         config,

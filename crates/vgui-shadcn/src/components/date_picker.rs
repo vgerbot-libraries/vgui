@@ -4,12 +4,10 @@
 //! `vgui-base`. The calendar is still constructed on every render and only
 //! its deferred panel mount is gated, preserving reactive hook-slot order.
 
-use std::rc::Rc;
-
-use gpui::{AnyElement, App};
+use gpui::AnyElement;
 use vgui::prelude::*;
 use vgui_base::components::date_picker::{
-    date_picker as base_date_picker, DatePickerProps, DatePickerStyles,
+    date_picker as base_date_picker, DatePickerChange, DatePickerProps, DatePickerStyles,
 };
 
 use super::calendar::calendar_styles;
@@ -18,10 +16,7 @@ use super::calendar::calendar_styles;
 ///
 /// - `value` — selected `(year, month, day)`, if any (shows a placeholder).
 /// - `on_change(year, month, day, cx)` — fired when a day is chosen.
-pub fn date_picker(
-    value: Option<(i32, u32, u32)>,
-    on_change: Rc<dyn Fn(i32, u32, u32, &mut App)>,
-) -> AnyElement {
+pub fn date_picker(value: Option<(i32, u32, u32)>, on_change: DatePickerChange) -> AnyElement {
     let styles = DatePickerStyles {
         trigger: css! {
             display: flex;

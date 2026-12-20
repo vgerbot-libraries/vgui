@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gpui::{App, ClickEvent, Div, Window};
+use gpui::{App, Div};
 
 pub(crate) type FormHandler = Rc<RefCell<Option<Box<dyn FnMut(&mut App)>>>>;
 
@@ -65,20 +65,4 @@ pub fn __form_reset(cx: &mut App) {
     if let Some(ctx) = top() {
         invoke(&ctx.on_reset, cx);
     }
-}
-
-pub(crate) fn current_form_submit() -> Option<FormHandler> {
-    top().and_then(|ctx| ctx.on_submit)
-}
-
-/// Click listener bound to the form that is current during construction.
-pub fn __form_bind_submit() -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
-    let handler = current_form_submit();
-    move |_, _, cx| invoke(&handler, cx)
-}
-
-/// Click listener bound to the form that is current during construction.
-pub fn __form_bind_reset() -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
-    let handler = top().and_then(|ctx| ctx.on_reset);
-    move |_, _, cx| invoke(&handler, cx)
 }

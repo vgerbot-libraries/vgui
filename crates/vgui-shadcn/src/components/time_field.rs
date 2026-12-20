@@ -7,20 +7,16 @@
 
 use std::rc::Rc;
 
-use gpui::App;
 use vgui::css;
 use vgui_base::components::time_field::{
-    time_field as base_time_field, TimeFieldProps, TimeFieldStyles,
+    time_field as base_time_field, TimeChangeHandler, TimeFieldProps, TimeFieldStyles,
 };
 
 /// Controlled-ish `HH:MM` or `HH:MM:SS` field.
 ///
 /// `on_change(hour, minute, second, cx)` fires when every visible segment
 /// parses; `second` is `0` when `with_seconds` is false.
-pub fn time_field(
-    with_seconds: bool,
-    on_change: Rc<dyn Fn(u32, u32, u32, &mut App)>,
-) -> gpui::AnyElement {
+pub fn time_field(with_seconds: bool, on_change: TimeChangeHandler) -> gpui::AnyElement {
     base_time_field(TimeFieldProps {
         with_seconds,
         on_change,

@@ -1,7 +1,7 @@
 //! Shadcn input-group styling and count shorthand.
 
 use vgui::prelude::*;
-use vgui_base::components::input::TextFieldStyles;
+use vgui_base::components::input::{TextFieldStyles, TextInputHandler};
 use vgui_base::components::input_group::{
     input_with_count as base_input_with_count, InputAddon, InputGroup as BaseInputGroup,
     InputGroupStyles, InputWithCountProps,
@@ -109,7 +109,7 @@ pub fn trailing_text(text: impl Into<String>) -> InputAddon {
 pub fn input_with_count(
     value: String,
     maxlength: usize,
-    on_change: Box<dyn Fn(String, &mut gpui::App) + 'static>,
+    on_change: TextInputHandler,
 ) -> gpui::AnyElement {
     let mut text_styles = text_field_styles();
     text_styles.shell = css! {

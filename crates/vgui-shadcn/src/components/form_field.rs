@@ -15,6 +15,9 @@ pub use vgui_base::components::form::{
     FormController, Validator,
 };
 
+/// Validates a field value and returns its error, if invalid.
+pub type FieldValidator = Rc<dyn Fn(&str) -> Option<String>>;
+
 /// A validation form. The latest submit callback is retained across renders.
 pub fn form(on_submit: Rc<dyn Fn(&mut App)>, content: impl Fn() -> Div + 'static) -> Div {
     base_form(on_submit, content)
@@ -41,7 +44,7 @@ pub fn form_field(
     label: impl Into<String>,
     control: gpui::AnyElement,
     value: String,
-    validate: Rc<dyn Fn(&str) -> Option<String>>,
+    validate: FieldValidator,
 ) -> gpui::AnyElement {
     form_field_with_id(label, control, value, validate, None)
 }
@@ -51,8 +54,8 @@ pub fn form_field_with_id(
     label: impl Into<String>,
     control: gpui::AnyElement,
     value: String,
-    validate: Rc<dyn Fn(&str) -> Option<String>>,
-    id: Option<String>,
+    validate: FieldValidator,
+    _id: Option<String>,
 ) -> gpui::AnyElement {
     base_form_field(FormFieldProps {
         label: label.into(),

@@ -1233,7 +1233,7 @@ impl Presence {
             } else {
                 PresencePhase::Absent
             },
-            from: if open { 0.0 } else { 0.0 },
+            from: 0.0,
             to: if open { 1.0 } else { 0.0 },
             started_at: Duration::ZERO,
             duration,
@@ -1510,8 +1510,10 @@ mod tests {
     #[test]
     fn reduced_transition_applies_hover_target_immediately() {
         let _ = REDUCE_MOTION_OVERRIDE.with(Cell::take);
-        let mut base = StyleRefinement::default();
-        base.opacity = Some(0.25);
+        let base = StyleRefinement {
+            opacity: Some(0.25),
+            ..StyleRefinement::default()
+        };
         let mut hover = base.clone();
         hover.opacity = Some(1.0);
 

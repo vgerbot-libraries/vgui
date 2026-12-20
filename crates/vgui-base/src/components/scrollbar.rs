@@ -1,9 +1,9 @@
 //! Scrollbar geometry and adapters for GPUI scroll containers and lists.
 
 use gpui::{
-    point, px, AnyElement, App, Axis, Bounds, ElementId, InteractiveElement, IntoElement,
-    ListState, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels,
-    Point, ScrollHandle, SharedString, StatefulInteractiveElement, Styled, Window,
+    point, px, AnyElement, App, Axis, Bounds, InteractiveElement, IntoElement, ListState,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point,
+    ScrollHandle, StatefulInteractiveElement, Styled, Window,
 };
 use vgui::{next_auto_id, Css};
 
@@ -183,11 +183,6 @@ impl ScrollbarHandle for ListState {
     fn end_drag(&self) {
         self.scrollbar_drag_ended();
     }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum DragState {
-    Thumb { grab: f32 },
 }
 
 /// Persistent interaction state for a scrollbar.
