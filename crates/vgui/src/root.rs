@@ -319,6 +319,7 @@ pub fn mount<R: IntoElement + 'static>(
     cx: &mut App,
     render: impl FnMut() -> R + 'static,
 ) -> Entity<VguiRoot> {
+    crate::web::install_fonts(cx);
     let window_handle = window.window_handle();
     cx.new(|cx| VguiRoot::new(cx, window_handle, render))
 }
