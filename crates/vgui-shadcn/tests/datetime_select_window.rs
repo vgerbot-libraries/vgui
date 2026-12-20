@@ -235,7 +235,7 @@ fn range_date_picker_keeps_draft_open_after_disabled_day_and_commits_swapped_ran
 
     click(cx, 20.0, 18.0);
     draw(cx);
-    const PICKER_CALENDAR_Y: f32 = 8.0;
+    const PICKER_CALENDAR_Y: f32 = 40.0;
     click_day(cx, 10, PICKER_CALENDAR_Y);
     assert!(starts.borrow().is_empty());
     click_day(cx, 20, PICKER_CALENDAR_Y);

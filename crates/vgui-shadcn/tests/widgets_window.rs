@@ -140,8 +140,8 @@ fn date_picker_opens_and_selects_day() {
     draw(cx);
 
     // Default month is Jan 2026; the 1st (Thursday) cell sits in the first
-    // day row of the calendar anchored below the trigger.
-    click(cx, 152., 96., MouseButton::Left);
+    // day row of the calendar below the 36px trigger and its 4px offset.
+    click(cx, 152., 136., MouseButton::Left);
     draw(cx);
     assert_eq!(
         picked.get(),
