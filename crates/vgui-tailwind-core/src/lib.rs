@@ -37,23 +37,19 @@ pub fn parse_class(class: &str) -> Option<ParsedClass> {
     let mut variant = Variant::Base;
     let mut rest = class;
 
-    loop {
-        if let Some(pos) = rest.find(':') {
-            let prefix = &rest[..pos];
-            match prefix {
-                "hover" => variant = Variant::Hover,
-                "focus" => variant = Variant::Focus,
-                "active" => variant = Variant::Active,
-                "sm" => variant = Variant::Sm,
-                "md" => variant = Variant::Md,
-                "lg" => variant = Variant::Lg,
-                "xl" => variant = Variant::Xl,
-                _ => break,
-            }
-            rest = &rest[pos + 1..];
-        } else {
-            break;
+    while let Some(pos) = rest.find(':') {
+        let prefix = &rest[..pos];
+        match prefix {
+            "hover" => variant = Variant::Hover,
+            "focus" => variant = Variant::Focus,
+            "active" => variant = Variant::Active,
+            "sm" => variant = Variant::Sm,
+            "md" => variant = Variant::Md,
+            "lg" => variant = Variant::Lg,
+            "xl" => variant = Variant::Xl,
+            _ => break,
         }
+        rest = &rest[pos + 1..];
     }
 
     // Split on `/` for opacity modifier
@@ -209,28 +205,28 @@ fn named_color(name: &str, shade: Option<&str>) -> Option<(u8, u8, u8)> {
 
 fn palette(name: &str) -> Option<&'static [(&'static str, u8, u8, u8)]> {
     Some(match name {
-        "slate" => &SLATE,
-        "gray" => &GRAY,
-        "zinc" => &ZINC,
-        "neutral" => &NEUTRAL,
-        "stone" => &STONE,
-        "red" => &RED,
-        "orange" => &ORANGE,
-        "amber" => &AMBER,
-        "yellow" => &YELLOW,
-        "lime" => &LIME,
-        "green" => &GREEN,
-        "emerald" => &EMERALD,
-        "teal" => &TEAL,
-        "cyan" => &CYAN,
-        "sky" => &SKY,
-        "blue" => &BLUE,
-        "indigo" => &INDIGO,
-        "violet" => &VIOLET,
-        "purple" => &PURPLE,
-        "fuchsia" => &FUCHSIA,
-        "pink" => &PINK,
-        "rose" => &ROSE,
+        "slate" => SLATE,
+        "gray" => GRAY,
+        "zinc" => ZINC,
+        "neutral" => NEUTRAL,
+        "stone" => STONE,
+        "red" => RED,
+        "orange" => ORANGE,
+        "amber" => AMBER,
+        "yellow" => YELLOW,
+        "lime" => LIME,
+        "green" => GREEN,
+        "emerald" => EMERALD,
+        "teal" => TEAL,
+        "cyan" => CYAN,
+        "sky" => SKY,
+        "blue" => BLUE,
+        "indigo" => INDIGO,
+        "violet" => VIOLET,
+        "purple" => PURPLE,
+        "fuchsia" => FUCHSIA,
+        "pink" => PINK,
+        "rose" => ROSE,
         _ => return None,
     })
 }
