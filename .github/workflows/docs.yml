@@ -55,6 +55,14 @@ jobs:
         run: npm run build --prefix website
       - name: Test documentation site
         run: npm run test:e2e --prefix website
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: website/test-results
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
