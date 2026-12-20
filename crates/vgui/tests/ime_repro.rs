@@ -11,14 +11,11 @@
 use std::sync::Arc;
 
 use gpui::{
-    px, size, App, Bounds, Entity, EntityInputHandler, Focusable, Render, Window, WindowBounds,
-    WindowOptions,
+    App, AppContext, Entity, EntityInputHandler, Focusable, Render, TestAppContext, Window,
 };
 use parking_lot::Mutex;
 use vgui::prelude::*;
 use vgui::{TextInput, TextInputProps};
-
-use gpui_platform::application;
 
 struct ReproRoot {
     input: Entity<TextInput>,
@@ -112,48 +109,17 @@ fn drive_ime(root: &mut ReproRoot, window: &mut Window, cx: &mut gpui::Context<R
 
 #[test]
 fn ime_preedit_not_doubled() {
-    let gpui_app = application();
-    let result: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
-
-    let result_clone = result.clone();
-    let launch = move |cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(400.), px(120.0)), cx);
-        let window = cx
-            .open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    ..Default::default()
-                },
-                |_, cx| cx.new(ReproRoot::new),
-            )
-            .unwrap();
-
-        let value = window
-            .update(cx, |root, window, cx| {
+    let mut app = TestAppContext::single();
+    let (root, cx) = app.add_window_view(|_, cx| ReproRoot::new(cx));
+    let window = cx.windows()[0];
+    let value = cx
+        .update_window(window, |_, window, cx| {
+            root.update(cx, |root, cx| {
                 drive_ime(root, window, cx);
                 root.last_value.lock().clone()
             })
-            .unwrap();
-        *result_clone.lock() = Some(value);
-        // Defer `quit` onto the running event loop. Calling `cx.quit()` synchronously
-        // here would be a no-op: calloop's `EventLoop::run` resets the stop signal to
-        // `false` *after* this launch callback returns and before it enters the
-        // dispatch loop, so the quit would be lost and the visible window would hang
-        // until manually closed. Spawning the quit lets it run on the foreground
-        // executor (a calloop source) once the loop is actually turning, so the stop
-        // flag is set while the loop is live and the app exits promptly.
-        cx.spawn(async move |cx| {
-            cx.update(|cx| cx.quit());
         })
-        .detach();
-    };
-
-    gpui_app.run(launch);
-
-    let value = result
-        .lock()
-        .clone()
-        .expect("IME sequence did not produce a value");
+        .unwrap();
     assert_eq!(
         value, "你好",
         "IME sequence should produce \"你好\" without preedit doubling"
