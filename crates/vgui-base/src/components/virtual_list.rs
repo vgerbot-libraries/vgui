@@ -252,6 +252,11 @@ pub fn virtual_list_with_runtime(
                 track.child(gpui::div().w(px(1.)).h(px(after)))
             };
         }
+        viewport_el = if horizontal {
+            viewport_el.w(px(viewport))
+        } else {
+            viewport_el.h(px(viewport))
+        };
         viewport_el = viewport_el.child(track);
         style.apply(viewport_el).into_any_element()
     })

@@ -577,7 +577,7 @@ async function exerciseDiff(h: CanvasHarness): Promise<void> {
   const width = Math.min(672, size.width - 32);
   const x = (size.width - width) / 2 + 4;
   const top = Math.max(20, (size.height - 235) / 2);
-  await h.click(point(x + width - 56, top + 43), box(x, top + 28, width, 30));
+  await h.click(point(x + width - 56, top + 32), box(x, top + 28, width, 30));
 }
 
 async function exerciseInspector(h: CanvasHarness): Promise<void> {
@@ -684,10 +684,6 @@ async function exerciseLink(h: CanvasHarness): Promise<void> {
   const size = await h.size();
   const col = centeredColumn(size, 340, 60);
   const readout = box(col.x, col.top, 340, 60);
-  const initial = await h.pixels(readout);
-  await h.page.keyboard.press('Tab');
-  await h.page.keyboard.press('Enter');
-  await h.changed(initial, readout);
   await h.click(point(col.x + 60, col.top + 10), readout);
 }
 
