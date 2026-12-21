@@ -13,8 +13,8 @@ keywords = ["gui", "gpui", "reactive", "css", "tailwind"]
 categories = ["gui", "rust-patterns", "macro"]
 
 [workspace.dependencies]
-gpui = { git = "https://github.com/zed-industries/zed" }
-gpui-platform = { git = "https://github.com/zed-industries/zed", package = "gpui_platform", features = ["wayland", "x11"] }
+gpui = { git = "https://github.com/zed-industries/zed", rev = "93d745668805029476e6d7fbb19652116fed51de" }
+gpui-platform = { git = "https://github.com/zed-industries/zed", package = "gpui_platform", rev = "93d745668805029476e6d7fbb19652116fed51de", features = ["wayland", "x11"] }
 vgui-css = { path = "crates/vgui-css" }
 vgui-view = { path = "crates/vgui-view" }
 vgui-tailwind-core = { path = "crates/vgui-tailwind-core" }

@@ -304,7 +304,7 @@ pub fn tokenize(source: &str, lang: Language) -> Vec<Vec<Token>> {
     source.lines().map(|line| hl.tokenize_line(line)).collect()
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_family = "wasm")))]
 mod editor_state_tests {
     use super::*;
     use gpui::{AppContext, Entity, TestAppContext};

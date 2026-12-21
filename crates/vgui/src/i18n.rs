@@ -708,6 +708,7 @@ macro_rules! i18n {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(target_family = "wasm"))]
     use std::rc::Rc;
 
     use super::*;
@@ -852,6 +853,7 @@ mod tests {
         assert_eq!(core.translate_count("rows", 2, &[]), "other");
     }
 
+    #[cfg(not(target_family = "wasm"))]
     #[test]
     fn locale_notification_reaches_render_subscribers() {
         let observed = Rc::new(Cell::new(0));

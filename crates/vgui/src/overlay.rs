@@ -324,7 +324,7 @@ pub fn floating_at(anchor: &crate::NodeRef, content: impl gpui::IntoElement) -> 
         .expect("bound anchor became unavailable")
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_family = "wasm")))]
 mod tests {
     use super::*;
     use gpui::{

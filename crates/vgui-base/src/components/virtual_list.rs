@@ -214,7 +214,10 @@ pub fn virtual_list_with_runtime(
                 gpui::div()
                     .flex_shrink_0()
                     .on_children_prepainted(move |bounds, _window, cx| {
-                        #[cfg(any(test, feature = "test-support"))]
+                        #[cfg(all(
+                            not(target_family = "wasm"),
+                            any(test, feature = "test-support")
+                        ))]
                         vgui::headless::record_rendered_row(index);
                         let Some(bounds) = bounds.first() else {
                             return;

@@ -18,11 +18,11 @@ mod imp {
 
     impl gpui::Global for FontsInstalled {}
 
-    /// Register the symbol and emoji fonts used by built-in controls.
+    /// Register the symbol fonts used by built-in controls.
     ///
-    /// The web text system starts with an empty system font database and only
-    /// bundles its UI and monospace fonts. Cosmic Text falls back among all
-    /// registered faces, so adding these fonts covers glyphs missing from the
+    /// The web text system starts with an empty font database. Register the
+    /// UI, monospace and symbol faces needed by built-in controls. Cosmic Text
+    /// falls back among all registered faces, covering glyphs missing from the
     /// primary font without changing every component's font family.
     ///
     /// Called by [`crate::mount`] before the first frame.
@@ -31,11 +31,26 @@ mod imp {
             return;
         }
         let fonts = vec![
+            Cow::Borrowed(
+                include_bytes!("../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf") as &[u8],
+            ),
+            Cow::Borrowed(
+                include_bytes!("../assets/fonts/ibm-plex-sans/IBMPlexSans-Italic.ttf") as &[u8],
+            ),
+            Cow::Borrowed(
+                include_bytes!("../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf") as &[u8],
+            ),
+            Cow::Borrowed(include_bytes!(
+                "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBoldItalic.ttf"
+            ) as &[u8]),
+            Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Regular.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Bold.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Italic.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-BoldItalic.ttf").as_slice()),
             Cow::Borrowed(include_bytes!("../assets/fonts/DejaVuSans-Symbols.ttf").as_slice()),
             Cow::Borrowed(include_bytes!("../assets/fonts/NotoSansSymbols-Subset.ttf").as_slice()),
             Cow::Borrowed(include_bytes!("../assets/fonts/NotoSansSymbols2-Subset.ttf").as_slice()),
             Cow::Borrowed(include_bytes!("../assets/fonts/NotoSansMath-Subset.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../assets/fonts/NotoColorEmoji-Subset.ttf").as_slice()),
         ];
         if let Err(error) = cx.text_system().add_fonts(fonts) {
             eprintln!("failed to load vgui symbol fonts: {error:#}");

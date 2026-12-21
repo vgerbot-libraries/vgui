@@ -942,6 +942,7 @@ mod tests {
         assert_eq!(assertive.live, Some(Live::Assertive));
     }
 
+    #[cfg(not(target_family = "wasm"))]
     #[test]
     fn accessible_element_draws() {
         use crate::reactive::next_auto_id;
