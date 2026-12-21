@@ -41,7 +41,19 @@ jobs:
             libwayland-dev libgl-dev libegl-dev
       - uses: Swatinem/rust-cache@v2
       - name: Check quick-start example
-        run: cargo check -p vgui --example counter --locked
+        id: quick_start
+        continue-on-error: true
+        run: cargo check -p vgui --example counter --locked 2>&1 | tee /tmp/quick-start.log
+      - name: Report quick-start failure
+        if: steps.quick_start.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          message = Path('/tmp/quick-start.log').read_text(errors='replace')[-10000:]
+          message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print(f'::error title=Quick start::{message}')
+          PY
+          exit 1
       - name: Check component examples
         run: cargo check -p vgui-shadcn --examples --locked
       - name: Install wasm-bindgen CLI
