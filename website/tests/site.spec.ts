@@ -436,7 +436,6 @@ test('quick start and counter example render interactive WASM', async ({ page })
     await canvas.scrollIntoViewIfNeeded();
     const bounds = await canvas.boundingBox();
     expect(bounds).not.toBeNull();
-    const before = await canvas.screenshot();
     const x = bounds!.x + bounds!.width / 2;
     const y = bounds!.y + bounds!.height / 2 + 16;
     await page.mouse.move(x, y, { steps: 8 });
