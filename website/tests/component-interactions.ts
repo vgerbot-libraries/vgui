@@ -414,8 +414,8 @@ async function exerciseDatePicker(h: CanvasHarness): Promise<void> {
   const size = await h.size();
   const col = centeredColumn(size, 248, 68);
   const trigger = point(col.x + 84, col.top + 18);
-  await h.click(trigger, box(col.x, col.top, 248, 40));
   const panel = box(col.x, col.top + 40, 248, 230);
+  await h.click(trigger, panel);
   await h.click(point(col.x + 156, col.top + 188), panel);
 }
 
